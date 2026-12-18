@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Almae Pilotage — Ambulance Payan &amp; Taxi ACM</title>
+  <title>Pilotage SEYAXO — Ambulance Payan &amp; Taxi ACM</title>
 
   <!-- Police Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,6 +21,10 @@
 
   <!-- Client Supabase JS v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+  <!-- Export PDF complet (jsPDF + AutoTable) -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 
   <style>
     body {
@@ -67,97 +71,88 @@
   <!-- EN-TÊTE PRINCIPAL FIXE -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 space-y-3">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <!-- Logo & Titre -->
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-700 to-slate-900 flex items-center justify-center text-white font-extrabold shadow-md shrink-0">
-              AP
-            </div>
-            <div>
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">
-                Almae Pilotage
-              </h1>
-              <p class="text-xs text-slate-500 font-medium">
-                Ambulance Payan • Taxi ACM • Holding Almae
-              </p>
-            </div>
+      <!-- Ligne 1 : Identité SEYAXO + Statut mémoire + Téléchargement PDF -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-700 to-slate-900 flex items-center justify-center text-white font-extrabold shadow-md shrink-0">
+            SX
           </div>
-
-          <div class="flex items-center gap-2">
-            <!-- Badge état synchronisation -->
-            <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
-              <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span id="sync-label">Mémoire locale</span>
-            </span>
-
-            <!-- Bouton Sauvegarder Cloud rapide -->
-            <button onclick="quickCloudSave()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition shrink-0" title="Sauvegarder vers Supabase Cloud">
-              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
-              <span class="hidden sm:inline">Sauvegarder Cloud</span>
-            </button>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight truncate">
+              Pilotage SEYAXO
+            </h1>
+            <p class="text-xs text-slate-500 font-medium truncate">
+              Ambulance Payan • Taxi ACM • Holding SEYAXO
+            </p>
           </div>
         </div>
 
-        <!-- Filtres Globaux : Exercice, Période, Société, HT/TTC, Reset -->
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Sélecteur d'Exercice Annuel (2026, 2027, 2028...) -->
-          <div class="flex items-center bg-blue-50 rounded-xl px-2.5 py-1.5 border border-blue-200">
-            <i data-lucide="folder-kanban" class="w-4 h-4 text-blue-700 mr-1.5"></i>
-            <select id="filter-year" onchange="switchYear(this.value)" class="bg-transparent text-xs sm:text-sm font-extrabold text-blue-900 focus:outline-none cursor-pointer">
-              <option value="2026">Exercice 2026</option>
-              <option value="2027">Exercice 2027</option>
-              <option value="2028">Exercice 2028</option>
-              <option value="2029">Exercice 2029</option>
-              <option value="2030">Exercice 2030</option>
-            </select>
-          </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="sync-label">Mémoire locale</span>
+          </span>
 
-          <!-- Sélecteur Période -->
-          <div class="flex items-center bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
-            <i data-lucide="calendar" class="w-4 h-4 text-slate-500 mr-1.5"></i>
-            <select id="filter-period" onchange="handleFilterChange()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer">
-              <option value="all">Année complète (12 mois)</option>
-              <option value="0">Janvier</option>
-              <option value="1">Février</option>
-              <option value="2">Mars</option>
-              <option value="3">Avril</option>
-              <option value="4">Mai</option>
-              <option value="5">Juin</option>
-              <option value="6">Juillet</option>
-              <option value="7">Août</option>
-              <option value="8">Septembre</option>
-              <option value="9">Octobre</option>
-              <option value="10">Novembre</option>
-              <option value="11">Décembre</option>
-            </select>
-          </div>
+          <button onclick="exportCompletePDF()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition shrink-0" title="Télécharger tout le dossier en PDF">
+            <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+            <span>Télécharger PDF</span>
+          </button>
+        </div>
+      </div>
 
-          <!-- Sélecteur Société -->
-          <div class="flex items-center bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
-            <i data-lucide="building-2" class="w-4 h-4 text-slate-500 mr-1.5"></i>
-            <select id="filter-scope" onchange="handleFilterChange()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer">
-              <option value="all">Consolidé Groupe (3 entités)</option>
-              <option value="payan">Ambulance Payan (Amb + VSL + Fin.)</option>
-              <option value="acm">Taxi ACM (Taxis)</option>
-              <option value="almae">Holding Almae &amp; Commun</option>
-            </select>
-          </div>
+      <!-- Ligne 2 : Filtres Globaux sur une ligne dédiée (zéro chevauchement) -->
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+        <!-- Sélecteur d'Exercice Annuel (2026, 2027, 2028...) -->
+        <div class="flex items-center bg-blue-50 rounded-xl px-2.5 py-1.5 border border-blue-200">
+          <i data-lucide="folder-kanban" class="w-4 h-4 text-blue-700 mr-1.5 shrink-0"></i>
+          <select id="filter-year" onchange="switchYear(this.value)" class="bg-transparent text-xs sm:text-sm font-extrabold text-blue-900 focus:outline-none cursor-pointer">
+            <option value="2026">Exercice 2026</option>
+            <option value="2027">Exercice 2027</option>
+            <option value="2028">Exercice 2028</option>
+            <option value="2029">Exercice 2029</option>
+            <option value="2030">Exercice 2030</option>
+          </select>
+        </div>
 
-          <!-- Switch HT / TTC -->
-          <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
-            <button id="btn-tax-ht" onclick="setTaxBasis('ht')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">
-              CA HT
-            </button>
-            <button id="btn-tax-ttc" onclick="setTaxBasis('ttc')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
-              CA TTC
-            </button>
-          </div>
+        <!-- Sélecteur Période -->
+        <div class="flex items-center bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
+          <i data-lucide="calendar" class="w-4 h-4 text-slate-500 mr-1.5 shrink-0"></i>
+          <select id="filter-period" onchange="handleFilterChange()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer">
+            <option value="all">Année complète (12 mois)</option>
+            <option value="ytd">Cumul mois saisis (CA &gt; 0)</option>
+            <option value="0">Janvier</option>
+            <option value="1">Février</option>
+            <option value="2">Mars</option>
+            <option value="3">Avril</option>
+            <option value="4">Mai</option>
+            <option value="5">Juin</option>
+            <option value="6">Juillet</option>
+            <option value="7">Août</option>
+            <option value="8">Septembre</option>
+            <option value="9">Octobre</option>
+            <option value="10">Novembre</option>
+            <option value="11">Décembre</option>
+          </select>
+        </div>
 
-          <!-- Bouton Réinitialiser -->
-          <button onclick="promptResetDefaults()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 transition" title="Réinitialiser l'exercice affiché">
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-            <span class="hidden md:inline">Réinitialiser</span>
+        <!-- Sélecteur Société -->
+        <div class="flex items-center bg-slate-100 rounded-xl px-2.5 py-1.5 border border-slate-200">
+          <i data-lucide="building-2" class="w-4 h-4 text-slate-500 mr-1.5 shrink-0"></i>
+          <select id="filter-scope" onchange="handleFilterChange()" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer">
+            <option value="all">Consolidé Groupe (3 entités)</option>
+            <option value="payan">Ambulance Payan (Amb + VSL + Fin.)</option>
+            <option value="acm">Taxi ACM (Taxis)</option>
+            <option value="almae">Holding SEYAXO &amp; Commun</option>
+          </select>
+        </div>
+
+        <!-- Switch HT / TTC -->
+        <div class="flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+          <button id="btn-tax-ht" onclick="setTaxBasis('ht')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">
+            CA HT
+          </button>
+          <button id="btn-tax-ttc" onclick="setTaxBasis('ttc')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+            CA TTC
           </button>
         </div>
       </div>
@@ -228,7 +223,7 @@
               Qu'est-ce qui reste une fois tout payé ?
             </h2>
             <p id="hero-subtitle" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Chiffre d'affaires aligné face aux salaires (Payan, ACM, Holding Almae), charges fixes mémorisées (32 000 €/mois) et frais de route (32 000 €/mois, retours à vide 50 % pris en compte).
+              Chiffre d'affaires aligné face aux salaires (Payan, ACM, Holding SEYAXO), charges fixes mémorisées HT (32 000 €/mois) et frais de route (32 000 €/mois, retours à vide 50 % pris en compte).
             </p>
           </div>
 
@@ -265,6 +260,9 @@
           </div>
         </div>
       </div>
+
+      <!-- Carte Comparatif Performance N vs N-1 (affichée automatiquement sur 2027, 2028...) -->
+      <div id="yoy-performance-card" class="hidden glass-card rounded-2xl p-5 border-2"></div>
 
       <!-- 4 Cartes KPI Alignées -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -313,7 +311,7 @@
         </div>
       </div>
 
-      <!-- Comparatif par Entité : Payan / ACM / Holding Almae -->
+      <!-- Comparatif par Entité : Payan / ACM / Holding SEYAXO -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="glass-card rounded-2xl p-5 border-l-4 border-l-blue-600">
           <div class="flex items-center justify-between mb-3">
@@ -321,7 +319,7 @@
               <h3 class="text-sm font-extrabold text-slate-900">Ambulance Payan</h3>
               <p class="text-xs text-slate-500">Ambulances + VSL + Financière</p>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">Jumpy / Master</span>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">Payan</span>
           </div>
           <div id="entity-card-payan" class="space-y-1.5 text-xs tabular"></div>
         </div>
@@ -332,7 +330,7 @@
               <h3 class="text-sm font-extrabold text-slate-900">Taxi ACM</h3>
               <p class="text-xs text-slate-500">Activité Taxi conventionné &amp; libre</p>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">C4 / Superb / Mercedes</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">ACM</span>
           </div>
           <div id="entity-card-acm" class="space-y-1.5 text-xs tabular"></div>
         </div>
@@ -340,10 +338,10 @@
         <div class="glass-card rounded-2xl p-5 border-l-4 border-l-slate-700">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h3 class="text-sm font-extrabold text-slate-900">Holding Almae &amp; Commun</h3>
+              <h3 class="text-sm font-extrabold text-slate-900">Holding SEYAXO &amp; Commun</h3>
               <p class="text-xs text-slate-500">Bureaux, locaux &amp; RC groupe</p>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Structure</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Holding</span>
           </div>
           <div id="entity-card-almae" class="space-y-1.5 text-xs tabular"></div>
         </div>
@@ -387,10 +385,16 @@
             <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Synthèse mois par mois ("Qu'est-ce qui reste ?")</h3>
             <p class="text-xs text-slate-500">Cliquez sur un mois dans le sélecteur en haut pour isoler ses indicateurs</p>
           </div>
-          <button onclick="exportSummaryCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition self-start sm:self-auto">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            Exporter Bilan CSV
-          </button>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            <button onclick="exportCompletePDF()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              Télécharger PDF complet
+            </button>
+            <button onclick="exportSummaryCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Exporter CSV
+            </button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm tabular">
@@ -509,7 +513,7 @@
             <select id="road-split-mode" onchange="setRoadSplitMode(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800">
               <option value="km">Au prorata des km réels (≈ 39,5 % Payan / 60,5 % ACM)</option>
               <option value="5050">Répartition 50 / 50 (6 000 €/mois Payan • 6 000 €/mois ACM)</option>
-              <option value="6040">Fourgons renforcés : 60 % Payan / 40 % ACM</option>
+              <option value="6040">Répartition 60 % Payan / 40 % ACM</option>
             </select>
           </div>
         </div>
@@ -531,7 +535,7 @@
             <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-3.5 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-extrabold text-blue-950">Carburant Payan</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Jumpy / Master</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Payan</span>
               </div>
               <div class="flex items-center gap-2">
                 <input id="def-fuel-payan" type="number" step="100" class="num-input w-full px-3 py-1.5 rounded-lg border border-blue-200 bg-white text-sm font-bold" value="10000" />
@@ -546,7 +550,7 @@
             <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-extrabold text-emerald-950">Carburant ACM</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">C4 / Superb / Merc.</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ACM</span>
               </div>
               <div class="flex items-center gap-2">
                 <input id="def-fuel-acm" type="number" step="100" class="num-input w-full px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-sm font-bold" value="10000" />
@@ -611,33 +615,11 @@
         <div class="glass-card rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-sm font-extrabold text-slate-900">Repère Parc Véhicules &amp; Coût Complet</h3>
-              <p class="text-xs text-slate-500">Comparatif route seule vs flotte complète (avec crédits &amp; assurances)</p>
+              <h3 class="text-sm font-extrabold text-slate-900">Repère Coût Complet de la Flotte</h3>
+              <p class="text-xs text-slate-500">Comparatif frais de route seuls vs coût complet (avec crédits &amp; assurances)</p>
             </div>
           </div>
           <div id="fleet-tco-box" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 text-[11px]">
-            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-              <div class="font-bold text-emerald-950">Citroën C4</div>
-              <div class="text-emerald-700">Taxi ACM</div>
-            </div>
-            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-              <div class="font-bold text-emerald-950">Skoda Superb</div>
-              <div class="text-emerald-700">Taxi ACM</div>
-            </div>
-            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-              <div class="font-bold text-emerald-950">Mercedes</div>
-              <div class="text-emerald-700">Taxi ACM</div>
-            </div>
-            <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200">
-              <div class="font-bold text-blue-950">Jumpy</div>
-              <div class="text-blue-700">Amb. Payan</div>
-            </div>
-            <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200">
-              <div class="font-bold text-blue-950">Master</div>
-              <div class="text-blue-700">Amb. Payan</div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -675,9 +657,9 @@
       <div class="glass-card rounded-2xl p-5 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Charges Fixes Mensuelles Mémorisées</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Charges Fixes Mémorisées (Saisie Mensuelle ou Annuelle &amp; Recalcul HT)</h2>
             <p class="text-xs sm:text-sm text-slate-500">
-              Ces charges restent enregistrées mois après mois (et se reconduisent sur 2027+). Ajoutez librement vos charges diverses, remboursement d'emprunt de rachat, comptable, logiciel...
+              Saisissez librement un montant <strong>au mois</strong> ou <strong>à l'année</strong> et sélectionnez le taux de <strong>TVA</strong> : l'application recalcule automatiquement le <strong>montant Hors Taxe (HT)</strong> pris en compte dans votre bilan.
             </p>
           </div>
           <button onclick="addFixedChargeItem()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition shrink-0">
@@ -694,9 +676,11 @@
               <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
                 <th class="py-3 px-4 font-bold">Libellé de la charge</th>
                 <th class="py-3 px-3 font-bold">Société imputée</th>
-                <th class="py-3 px-3 text-right font-bold">Montant Mensuel (€)</th>
-                <th class="py-3 px-3 text-right font-bold">Total Annuel (×12)</th>
-                <th class="py-3 px-3 text-center font-bold">Action</th>
+                <th class="py-3 px-2 font-bold text-center">TVA</th>
+                <th class="py-3 px-3 text-right font-bold">Mensuel saisi (€)</th>
+                <th class="py-3 px-3 text-right font-bold">Annuel saisi (€)</th>
+                <th class="py-3 px-3 text-right font-bold text-blue-800">Retenu HT (Mois / An)</th>
+                <th class="py-3 px-2 text-center font-bold">Action</th>
               </tr>
             </thead>
             <tbody id="fixed-items-tbody" class="divide-y divide-slate-100"></tbody>
@@ -714,13 +698,13 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- ONGLET 5 : SALAIRES (PAYAN, ACM & HOLDING ALMAE)                    -->
+    <!-- ONGLET 5 : SALAIRES (PAYAN, ACM & HOLDING SEYAXO)                   -->
     <!-- =================================================================== -->
     <section id="view-salaries" class="hidden space-y-6">
       <div class="glass-card rounded-2xl p-5 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Coût Salarial Mensuel (Payan, ACM &amp; Holding Almae)</h2>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Coût Salarial Mensuel (Payan, ACM &amp; Holding SEYAXO)</h2>
             <p class="text-xs sm:text-sm text-slate-500">
               Vos masses salariales de janvier à décembre sont pré-remplies et modifiables. Ajoutez un champ libre pour vos rémunérations de gérance ou primes exceptionnelles.
             </p>
@@ -740,7 +724,7 @@
                 <th class="py-3 px-4 font-bold">Mois</th>
                 <th class="py-3 px-4 text-right font-bold text-blue-700">Ambulance Payan (€)</th>
                 <th class="py-3 px-4 text-right font-bold text-emerald-700">Taxi ACM (€)</th>
-                <th class="py-3 px-4 text-right font-bold text-slate-800">Holding Almae Bureaux (€)</th>
+                <th class="py-3 px-4 text-right font-bold text-slate-800">Holding SEYAXO Bureaux (€)</th>
                 <th class="py-3 px-4 text-right font-bold text-indigo-700">Champs libres (€)</th>
                 <th class="py-3 px-4 text-right font-bold">Total Salaires Mois</th>
               </tr>
@@ -782,7 +766,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="font-bold text-slate-700 block mb-1">Identifiant de dossier (auto par année)</label>
-                <input id="sb-workspace" type="text" value="almae-2026" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
+                <input id="sb-workspace" type="text" value="seyaxo-2026" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-semibold focus:outline-none focus:border-emerald-600" />
               </div>
               <div class="flex items-end">
                 <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 w-full cursor-pointer">
@@ -819,17 +803,17 @@
                 Copier SQL
               </button>
             </div>
-            <pre id="supabase-sql-block" class="p-3.5 rounded-xl bg-slate-900 text-emerald-300 text-[11px] overflow-x-auto leading-relaxed">create table if not exists public.almae_pilotage (
+            <pre id="supabase-sql-block" class="p-3.5 rounded-xl bg-slate-900 text-emerald-300 text-[11px] overflow-x-auto leading-relaxed">create table if not exists public.seyaxo_pilotage (
   workspace_id text primary key,
   payload jsonb not null,
   updated_at timestamptz default now()
 );
 
-alter table public.almae_pilotage enable row level security;
+alter table public.seyaxo_pilotage enable row level security;
 
-drop policy if exists "almae_public_rw" on public.almae_pilotage;
-create policy "almae_public_rw"
-  on public.almae_pilotage
+drop policy if exists "seyaxo_public_rw" on public.seyaxo_pilotage;
+create policy "seyaxo_public_rw"
+  on public.seyaxo_pilotage
   for all
   using (true)
   with check (true);</pre>
@@ -851,7 +835,7 @@ create policy "almae_public_rw"
           <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 space-y-3">
             <div class="text-xs font-extrabold text-blue-950">Télécharger le fichier prêt à déposer sur GitHub :</div>
             <p class="text-xs text-blue-900 leading-relaxed">
-              Ce bouton génère votre fichier <strong>index.html</strong> autonome contenant vos données actuelles et vos identifiants Supabase (si renseignés à gauche) pour que Alexis se connecte automatiquement.
+              Ce bouton génère votre fichier <strong>index.html</strong> autonome contenant vos données actuelles et vos identifiants Supabase (si renseignés à gauche) pour qu'Alexis se connecte automatiquement.
             </p>
             <button onclick="downloadStandaloneHTML()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-700 text-white text-xs sm:text-sm font-extrabold hover:bg-blue-800 shadow-md transition">
               <i data-lucide="download" class="w-4 h-4"></i>
@@ -860,10 +844,10 @@ create policy "almae_public_rw"
           </div>
 
           <ol class="space-y-2.5 text-xs text-slate-700 list-decimal list-inside bg-slate-50 border border-slate-200 rounded-2xl p-4">
-            <li>Sur <strong>github.com</strong>, créez un nouveau dépôt (ex. <code class="bg-white px-1.5 py-0.5 rounded border">almae-pilotage</code>) en mode <strong>Public</strong>.</li>
+            <li>Sur <strong>github.com</strong>, créez un nouveau dépôt (ex. <code class="bg-white px-1.5 py-0.5 rounded border">pilotage-seyaxo</code>) en mode <strong>Public</strong>.</li>
             <li>Cliquez sur <strong>Add file → Upload files</strong>, glissez le fichier <strong>index.html</strong> téléchargé ci-dessus, puis validez avec <strong>Commit changes</strong>.</li>
             <li>Allez dans <strong>Settings → Pages</strong>, choisissez <strong>Branch: main</strong> / <strong>/(root)</strong> puis cliquez sur <strong>Save</strong>.</li>
-            <li>En 1 à 2 minutes, votre lien internet <code class="bg-white px-1.5 py-0.5 rounded border">https://votre-pseudo.github.io/almae-pilotage/</code> est en ligne !</li>
+            <li>En 1 à 2 minutes, votre lien internet <code class="bg-white px-1.5 py-0.5 rounded border">https://votre-pseudo.github.io/pilotage-seyaxo/</code> est en ligne !</li>
           </ol>
 
           <div class="pt-3 border-t border-slate-200 space-y-3">
@@ -889,8 +873,8 @@ create policy "almae_public_rw"
   <!-- PIED DE PAGE -->
   <footer class="border-t border-slate-200 bg-white mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <div><strong>Almae Pilotage</strong> — Ambulance Payan, Taxi ACM &amp; Holding Almae</div>
-      <div>Suivi multi-exercices (2026, 2027+) • Stockage local + Supabase Cloud</div>
+      <div><strong>Pilotage SEYAXO</strong> — Ambulance Payan, Taxi ACM &amp; Holding SEYAXO</div>
+      <div>Suivi multi-exercices (2026, 2027+) • Comparatif N/N-1 • Export PDF &amp; Cloud</div>
     </div>
   </footer>
 
@@ -914,6 +898,9 @@ create policy "almae_public_rw"
   <div id="toast-box" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
+    // =========================================================================
+    // 1. CONSTANTES & ÉTAT INITIAL 2026 EXACT (VÉRIFIÉ)
+    // =========================================================================
     const STORAGE_KEY = 'almae_pilotage_v2_32k';
     const ACTIVE_YEAR_KEY = 'almae_pilotage_active_year_v2';
     const SB_CONFIG_KEY = 'almae_pilotage_sb_cfg_v2';
@@ -929,21 +916,15 @@ create policy "almae_public_rw"
     let sbConfig = {
       url: '',
       anonKey: '',
-      workspaceId: 'almae-' + activeYear,
+      workspaceId: 'seyaxo-' + activeYear,
       autoSync: true
     };
 
     function getYearStorageKey(yr) {
       const y = Number(yr) || 2026;
-      return y === 2026 ? STORAGE_KEY : STORAGE_KEY + '_' + y;
+      return y === 2026 ? STORAGE_KEY : (STORAGE_KEY + '_y' + y);
     }
 
-    // =========================================================================
-    // 1. DONNÉES DE RÉFÉRENCE 2026 VÉRIFIÉES AU CENTIME PRÈS
-    //    CA HT : 3 139 937,15 € | CA TTC : 3 291 133,36 € | 928 619 km facturés
-    //    Salaires : 1 993 000 € | Charges fixes : 32 000 €/mois (384 000 €/an)
-    //    Frais de route : 32 000 €/mois (384 000 €/an) => Reste HT : +378 937,15 €
-    // =========================================================================
     function getDefaultState() {
       return {
         version: 2,
@@ -952,15 +933,19 @@ create policy "almae_public_rw"
           taxBasis: 'ht',
           emptyRatePct: 50,
           roadMode: 'flat',
-          roadSplitMode: 'km'
+          roadSplitMode: 'km',
+          defaultFuelPayan: 10000,
+          defaultFuelAcm: 10000,
+          defaultEntretien: 8000,
+          defaultPeages: 4000
         },
         fixedCharges: [
-          { id: 'fx-locaux', label: 'Location locaux', entity: 'almae', amount: 7000 },
-          { id: 'fx-cred-payan', label: 'Crédit voitures Payan', entity: 'payan', amount: 10000 },
-          { id: 'fx-cred-acm', label: 'Crédit voitures ACM', entity: 'acm', amount: 5000 },
-          { id: 'fx-ass-payan', label: 'Assurance flotte Payan', entity: 'payan', amount: 7000 },
-          { id: 'fx-ass-acm', label: 'Assurance flotte ACM', entity: 'acm', amount: 2000 },
-          { id: 'fx-ass-rc', label: 'Assurance RC professionnelle', entity: 'almae', amount: 1000 }
+          { id: 'fx-locaux', label: 'Location locaux', entity: 'almae', amount: 7000, tvaRate: 0, grossMonthly: 7000 },
+          { id: 'fx-cred-payan', label: 'Crédit voitures Payan', entity: 'payan', amount: 10000, tvaRate: 0, grossMonthly: 10000 },
+          { id: 'fx-cred-acm', label: 'Crédit voitures ACM', entity: 'acm', amount: 5000, tvaRate: 0, grossMonthly: 5000 },
+          { id: 'fx-ass-payan', label: 'Assurance flotte Payan', entity: 'payan', amount: 7000, tvaRate: 0, grossMonthly: 7000 },
+          { id: 'fx-ass-acm', label: 'Assurance flotte ACM', entity: 'acm', amount: 2000, tvaRate: 0, grossMonthly: 2000 },
+          { id: 'fx-ass-rc', label: 'Assurance RC professionnelle', entity: 'almae', amount: 1000, tvaRate: 0, grossMonthly: 1000 }
         ],
         fixedMonthlyOverrides: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         customRoadItems: [],
@@ -1078,58 +1063,80 @@ create policy "almae_public_rw"
       };
     }
 
-    let state = loadLocalState(activeYear);
+    function normalizeStateData(st) {
+      if (!st) return getDefaultState();
+      if (!st.settings) st.settings = getDefaultState().settings;
+      if (!Array.isArray(st.fixedMonthlyOverrides) || st.fixedMonthlyOverrides.length !== 12) {
+        st.fixedMonthlyOverrides = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      }
+      if (!Array.isArray(st.customRoadItems)) st.customRoadItems = [];
+      if (!Array.isArray(st.customSalaryItems)) st.customSalaryItems = [];
+      if (Array.isArray(st.fixedCharges)) {
+        st.fixedCharges.forEach(function (it) {
+          const tva = Number(it.tvaRate) || 0;
+          it.tvaRate = tva;
+          if (typeof it.grossMonthly !== 'number' || isNaN(it.grossMonthly)) {
+            it.grossMonthly = (Number(it.amount) || 0) * (1 + tva / 100);
+          }
+          it.amount = it.grossMonthly / (1 + tva / 100);
+        });
+      }
+      return st;
+    }
+
+    let state = loadLocalState(activeYear, false);
 
     // =========================================================================
     // 2. PERSISTANCE LOCALE & MULTI-EXERCICES (2026, 2027, 2028...)
     // =========================================================================
-    function loadLocalState(yr) {
+    function loadLocalState(yr, readonlyPeek) {
       const targetYear = Number(yr) || 2026;
       const key = getYearStorageKey(targetYear);
       try {
         if (targetYear === 2026 && window.__PRELOADED_ALMAE_V2__) {
           const existing = localStorage.getItem(key);
           if (!existing) {
-            localStorage.setItem(key, JSON.stringify(window.__PRELOADED_ALMAE_V2__));
-            return JSON.parse(JSON.stringify(window.__PRELOADED_ALMAE_V2__));
+            const cloned = normalizeStateData(JSON.parse(JSON.stringify(window.__PRELOADED_ALMAE_V2__)));
+            if (!readonlyPeek) localStorage.setItem(key, JSON.stringify(cloned));
+            return cloned;
           }
         }
         const raw = localStorage.getItem(key);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.version === 2 && Array.isArray(parsed.months) && parsed.months.length === 12) {
-            return parsed;
+            return normalizeStateData(parsed);
           }
         }
         if (targetYear > 2026) {
           const prevRaw = localStorage.getItem(getYearStorageKey(targetYear - 1)) || localStorage.getItem(STORAGE_KEY);
           const baseState = prevRaw ? JSON.parse(prevRaw) : getDefaultState();
-          const nextState = JSON.parse(JSON.stringify(baseState));
+          const nextState = normalizeStateData(JSON.parse(JSON.stringify(baseState)));
           nextState.version = 2;
           nextState.year = targetYear;
           nextState.fixedMonthlyOverrides = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-          localStorage.setItem(key, JSON.stringify(nextState));
+          if (!readonlyPeek) localStorage.setItem(key, JSON.stringify(nextState));
           return nextState;
         }
       } catch (e) {
         console.warn('Lecture cache ignorée, chargement valeurs par défaut.', e);
       }
-      return getDefaultState();
+      return normalizeStateData(getDefaultState());
     }
 
-    function persistState(silent) {
+    function persistState(triggerCloudSync) {
       try {
+        state.year = activeYear;
         localStorage.setItem(getYearStorageKey(activeYear), JSON.stringify(state));
-        if (silent === false) showToast('Exercice ' + activeYear + ' enregistré en mémoire');
       } catch (e) {
         console.error('Erreur localStorage:', e);
       }
-
-      if (sbConfig.url && sbConfig.anonKey && sbConfig.autoSync) {
+      if (triggerCloudSync && supabaseClient && sbConfig.autoSync) {
         clearTimeout(autoSyncTimer);
+        updateSyncBadge('syncing', 'Sauvegarde Cloud...');
         autoSyncTimer = setTimeout(function () {
           pushStateToSupabase(true);
-        }, 1100);
+        }, 900);
       }
     }
 
@@ -1137,10 +1144,10 @@ create policy "almae_public_rw"
       persistState(true);
       activeYear = Number(newYear) || 2026;
       localStorage.setItem(ACTIVE_YEAR_KEY, String(activeYear));
-      state = loadLocalState(activeYear);
+      state = loadLocalState(activeYear, false);
 
-      if (!sbConfig.workspaceId || /^almae-20\d\d$/.test(sbConfig.workspaceId)) {
-        sbConfig.workspaceId = 'almae-' + activeYear;
+      if (!sbConfig.workspaceId || /^(seyaxo|almae)-20\d\d$/.test(sbConfig.workspaceId)) {
+        sbConfig.workspaceId = 'seyaxo-' + activeYear;
         const wsInput = document.getElementById('sb-workspace');
         if (wsInput) wsInput.value = sbConfig.workspaceId;
         try {
@@ -1157,20 +1164,18 @@ create policy "almae_public_rw"
 
     function clearCurrentYearRevenue() {
       openConfirmModal(
-        'Vider les CA & Km de l\'exercice ' + activeYear + ' ?',
-        'Les chiffres d\'affaires et kilomètres de ' + activeYear + ' seront remis à 0 € pour saisir vos mois réels au fil de l\'eau. Vos charges fixes (32 000 €/mois), frais de route (32 000 €/mois), salaires et champs libres restent intégralement mémorisés.',
+        'Vider les CA & Km de ' + activeYear + ' ?',
+        'Les CA et kilomètres de ' + activeYear + ' seront remis à 0 pour votre saisie réelle mois par mois. Vos charges fixes (32 000 €/mois), vos frais de route (32 000 €/mois), vos salaires et votre exercice 2026 resteront intacts.',
         function () {
           state.months.forEach(function (m) {
-            ['amb', 'vsl', 'fin', 'taxi'].forEach(function (k) {
-              m[k].nb = 0;
-              m[k].ht = 0;
-              m[k].ttc = 0;
-              m[k].km = 0;
-            });
+            m.amb = { nb: 0, ht: 0, ttc: 0, km: 0 };
+            m.vsl = { nb: 0, ht: 0, ttc: 0, km: 0 };
+            m.fin = { nb: 0, ht: 0, ttc: 0, km: 0 };
+            m.taxi = { nb: 0, ht: 0, ttc: 0, km: 0 };
           });
-          persistState(false);
+          persistState(true);
           renderAll();
-          showToast('Exercice ' + activeYear + ' prêt pour la saisie réelle mois par mois');
+          showToast('CA & Km de ' + activeYear + ' remis à 0 (charges conservées).');
         }
       );
     }
@@ -1178,15 +1183,11 @@ create policy "almae_public_rw"
     function copy2026BaseToCurrentYear() {
       openConfirmModal(
         'Pré-remplir ' + activeYear + ' avec la base 2026 ?',
-        'Les volumes et chiffres d\'affaires 2026 seront copiés dans ' + activeYear + ' comme base prévisionnelle, tout en conservant vos charges fixes et frais de route actuels.',
+        'Les chiffres d\'affaires, kilomètres et salaires de 2026 seront copiés dans l\'exercice ' + activeYear + ' comme base prévisionnelle modifiable.',
         function () {
-          const ref2026 = loadLocalState(2026);
-          state.months.forEach(function (m, idx) {
-            ['amb', 'vsl', 'fin', 'taxi'].forEach(function (k) {
-              m[k] = JSON.parse(JSON.stringify(ref2026.months[idx][k]));
-            });
-          });
-          persistState(false);
+          const base2026 = loadLocalState(2026, true);
+          state.months = JSON.parse(JSON.stringify(base2026.months));
+          persistState(true);
           renderAll();
           showToast('Base 2026 copiée dans l\'exercice ' + activeYear);
         }
@@ -1194,10 +1195,138 @@ create policy "almae_public_rw"
     }
 
     // =========================================================================
-    // 3. MOTEUR DE CALCUL FINANCIER (ZERO DOUBLE COMPTAGE)
+    // 3. FORMATAGE & UTILITAIRES UI
     // =========================================================================
-    function getEmptyMultiplier() {
-      const pct = Math.min(80, Math.max(0, Number(state.settings.emptyRatePct) || 0));
+    function fmtEUR(val, decimals) {
+      const d = typeof decimals === 'number' ? decimals : 0;
+      const num = Number(val) || 0;
+      return num.toLocaleString('fr-FR', {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d
+      }) + ' €';
+    }
+
+    function fmtSignedEUR(val, decimals) {
+      const num = Number(val) || 0;
+      return (num > 0 ? '+' : '') + fmtEUR(num, decimals);
+    }
+
+    function fmtNum(val, decimals) {
+      const d = typeof decimals === 'number' ? decimals : 0;
+      const num = Number(val) || 0;
+      return num.toLocaleString('fr-FR', {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d
+      });
+    }
+
+    function escHTML(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, type) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const colors = {
+        success: 'bg-slate-900 text-white border-slate-700',
+        error: 'bg-rose-600 text-white border-rose-500',
+        warning: 'bg-amber-600 text-white border-amber-500',
+        info: 'bg-blue-700 text-white border-blue-600'
+      };
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-bold max-w-sm transition-all ' + (colors[type] || colors.success);
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(function () {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 250);
+      }, 3200);
+    }
+
+    function openConfirmModal(title, msg, onConfirm) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-msg').textContent = msg;
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+      const okBtn = document.getElementById('confirm-modal-ok');
+      okBtn.onclick = function () {
+        const cb = pendingConfirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      };
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function updateSyncBadge(mode, label) {
+      const dot = document.getElementById('sync-dot');
+      const txt = document.getElementById('sync-label');
+      if (!dot || !txt) return;
+      txt.textContent = label;
+      if (mode === 'cloud') dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      else if (mode === 'syncing') dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      else if (mode === 'error') dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+      else dot.className = 'w-2 h-2 rounded-full bg-blue-500';
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & FILTRES GLOBAUX
+    // =========================================================================
+    function switchTab(tabName) {
+      activeTab = tabName;
+      const tabs = ['overview', 'revenue', 'road', 'fixed', 'salaries', 'cloud'];
+      tabs.forEach(function (t) {
+        const sec = document.getElementById('view-' + t);
+        const btn = document.getElementById('tab-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tabName);
+        if (btn) {
+          if (t === tabName) {
+            btn.classList.add('active');
+            btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+          } else {
+            btn.classList.remove('active');
+            btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+          }
+        }
+      });
+      renderAll();
+    }
+
+    function handleFilterChange() {
+      renderAll();
+    }
+
+    function setTaxBasis(basis) {
+      state.settings.taxBasis = basis === 'ttc' ? 'ttc' : 'ht';
+      const btnHT = document.getElementById('btn-tax-ht');
+      const btnTTC = document.getElementById('btn-tax-ttc');
+      if (btnHT && btnTTC) {
+        if (state.settings.taxBasis === 'ht') {
+          btnHT.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm';
+          btnTTC.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        } else {
+          btnTTC.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm';
+          btnHT.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        }
+      }
+      persistState(true);
+      renderAll();
+    }
+
+    // =========================================================================
+    // 5. MOTEUR DE CALCUL FINANCIER (32 K€ ROUTE + 32 K€ FIXES HT + SALAIRES)
+    // =========================================================================
+    function getEmptyMultiplier(st) {
+      const target = st || state;
+      const pct = Math.min(80, Math.max(0, Number(target.settings.emptyRatePct) || 0));
       return 1 / (1 - pct / 100);
     }
 
@@ -1211,12 +1340,12 @@ create policy "almae_public_rw"
       }, 0);
     }
 
-    function computeAllMonths() {
-      const mult = getEmptyMultiplier();
-      const roadMode = state.settings.roadMode || 'flat';
-      const splitMode = state.settings.roadSplitMode || 'km';
+    function computeAllMonths(customState) {
+      const st = customState || state;
+      const mult = getEmptyMultiplier(st);
+      const roadMode = st.settings.roadMode || 'flat';
+      const splitMode = st.settings.roadSplitMode || 'km';
 
-      // Totaux annuels des km et budgets pour le mode "Indexé aux km réels"
       let annPayanKm = 0;
       let annAcmKm = 0;
       let annFuelPayanBudget = 0;
@@ -1224,7 +1353,7 @@ create policy "almae_public_rw"
       let annEntBudget = 0;
       let annPeageBudget = 0;
 
-      state.months.forEach(function (m) {
+      st.months.forEach(function (m) {
         annPayanKm += (Number(m.amb.km) || 0) + (Number(m.vsl.km) || 0) + (Number(m.fin.km) || 0);
         annAcmKm += Number(m.taxi.km) || 0;
         annFuelPayanBudget += Number(m.road.fuelPayan) || 0;
@@ -1234,19 +1363,19 @@ create policy "almae_public_rw"
       });
       const annTotalKm = annPayanKm + annAcmKm;
 
-      const fixedPayanBase = sumCustomList(state.fixedCharges, 'payan');
-      const fixedAcmBase = sumCustomList(state.fixedCharges, 'acm');
-      const fixedAlmaeBase = sumCustomList(state.fixedCharges, 'almae');
+      const fixedPayanBase = sumCustomList(st.fixedCharges, 'payan');
+      const fixedAcmBase = sumCustomList(st.fixedCharges, 'acm');
+      const fixedAlmaeBase = sumCustomList(st.fixedCharges, 'almae');
 
-      const extraRoadPayan = sumCustomList(state.customRoadItems, 'payan');
-      const extraRoadAcm = sumCustomList(state.customRoadItems, 'acm');
-      const extraRoadAlmae = sumCustomList(state.customRoadItems, 'almae');
+      const extraRoadPayan = sumCustomList(st.customRoadItems, 'payan');
+      const extraRoadAcm = sumCustomList(st.customRoadItems, 'acm');
+      const extraRoadAlmae = sumCustomList(st.customRoadItems, 'almae');
 
-      const extraSalPayan = sumCustomList(state.customSalaryItems, 'payan');
-      const extraSalAcm = sumCustomList(state.customSalaryItems, 'acm');
-      const extraSalAlmae = sumCustomList(state.customSalaryItems, 'almae');
+      const extraSalPayan = sumCustomList(st.customSalaryItems, 'payan');
+      const extraSalAcm = sumCustomList(st.customSalaryItems, 'acm');
+      const extraSalAlmae = sumCustomList(st.customSalaryItems, 'almae');
 
-      return state.months.map(function (m, idx) {
+      return st.months.map(function (m, idx) {
         const payanNb = (Number(m.amb.nb) || 0) + (Number(m.vsl.nb) || 0) + (Number(m.fin.nb) || 0);
         const payanHT = (Number(m.amb.ht) || 0) + (Number(m.vsl.ht) || 0) + (Number(m.fin.ht) || 0);
         const payanTTC = (Number(m.amb.ttc) || 0) + (Number(m.vsl.ttc) || 0) + (Number(m.fin.ttc) || 0);
@@ -1265,20 +1394,17 @@ create policy "almae_public_rw"
         const totalKmBilled = payanKmBilled + acmKmBilled;
         const totalKmReal = payanKmReal + acmKmReal;
 
-        // Salaires
         const salPayan = (Number(m.salaries.payan) || 0) + extraSalPayan;
         const salAcm = (Number(m.salaries.acm) || 0) + extraSalAcm;
         const salAlmae = (Number(m.salaries.almae) || 0) + extraSalAlmae;
         const salTotal = salPayan + salAcm + salAlmae;
 
-        // Charges fixes
-        const monthlyOverride = Number(state.fixedMonthlyOverrides[idx]) || 0;
+        const monthlyOverride = Number(st.fixedMonthlyOverrides[idx]) || 0;
         const fixPayan = fixedPayanBase;
         const fixAcm = fixedAcmBase;
         const fixAlmae = fixedAlmaeBase + monthlyOverride;
         const fixTotal = fixPayan + fixAcm + fixAlmae;
 
-        // Frais de route (forfait vs indexé km)
         let fuelPayan = Number(m.road.fuelPayan) || 0;
         let fuelAcm = Number(m.road.fuelAcm) || 0;
         let entretien = Number(m.road.entretien) || 0;
@@ -1291,7 +1417,6 @@ create policy "almae_public_rw"
           peages = annPeageBudget * (totalKmBilled / annTotalKm);
         }
 
-        // Clé de répartition Entretien + Péages entre Payan et ACM
         let payanShare = 0.5;
         if (splitMode === 'km') {
           payanShare = totalKmBilled > 0 ? (payanKmBilled / totalKmBilled) : 0.395;
@@ -1364,9 +1489,39 @@ create policy "almae_public_rw"
       });
     }
 
-    function computePeriodSummary(periodVal, scopeVal) {
-      const basis = state.settings.taxBasis === 'ttc' ? 'ttc' : 'ht';
-      const allComputed = computeAllMonths();
+    function aggregateMonths(list) {
+      const totals = list.reduce(function (acc, r) {
+        acc.nb += r.nb;
+        acc.ca += r.ca;
+        acc.caHT += r.caHT;
+        acc.caTTC += r.caTTC;
+        acc.kmBilled += r.kmBilled;
+        acc.kmReal += r.kmReal;
+        acc.salaries += r.salaries;
+        acc.fixed += r.fixed;
+        acc.road += r.road;
+        acc.expenses += r.expenses;
+        acc.net += r.net;
+        acc.netHT += r.netHT;
+        acc.netTTC += r.netTTC;
+        if (r.net >= 0) acc.positiveMonths += 1;
+        return acc;
+      }, {
+        nb: 0, ca: 0, caHT: 0, caTTC: 0,
+        kmBilled: 0, kmReal: 0,
+        salaries: 0, fixed: 0, road: 0,
+        expenses: 0, net: 0, netHT: 0, netTTC: 0,
+        positiveMonths: 0,
+        monthCount: Math.max(1, list.length)
+      });
+      totals.marginPct = totals.ca > 0 ? (totals.net / totals.ca) * 100 : 0;
+      return totals;
+    }
+
+    function computePeriodSummary(periodVal, scopeVal, customState, forcedBasis) {
+      const st = customState || state;
+      const basis = (forcedBasis || st.settings.taxBasis) === 'ttc' ? 'ttc' : 'ht';
+      const allComputed = computeAllMonths(st);
 
       const monthlyResults = allComputed.map(function (mc) {
         const block = mc[scopeVal] || mc.all;
@@ -1397,301 +1552,204 @@ create policy "almae_public_rw"
         };
       });
 
-      const filtered = periodVal === 'all'
-        ? monthlyResults
-        : [monthlyResults[Number(periodVal)] || monthlyResults[0]];
+      let filtered;
+      if (periodVal === 'all') {
+        filtered = monthlyResults;
+      } else if (periodVal === 'ytd') {
+        const activeMonths = monthlyResults.filter(function (r) { return r.raw.all.ht > 0 || r.raw.all.ttc > 0; });
+        filtered = activeMonths.length ? activeMonths : monthlyResults;
+      } else {
+        filtered = [monthlyResults[Number(periodVal)] || monthlyResults[0]];
+      }
 
-      const totals = filtered.reduce(function (acc, r) {
-        acc.nb += r.nb;
-        acc.ca += r.ca;
-        acc.caHT += r.caHT;
-        acc.caTTC += r.caTTC;
-        acc.kmBilled += r.kmBilled;
-        acc.kmReal += r.kmReal;
-        acc.salaries += r.salaries;
-        acc.fixed += r.fixed;
-        acc.road += r.road;
-        acc.expenses += r.expenses;
-        acc.net += r.net;
-        acc.netHT += r.netHT;
-        acc.netTTC += r.netTTC;
-        if (r.net >= 0) acc.positiveMonths += 1;
-        return acc;
-      }, {
-        nb: 0, ca: 0, caHT: 0, caTTC: 0,
-        kmBilled: 0, kmReal: 0,
-        salaries: 0, fixed: 0, road: 0,
-        expenses: 0, net: 0, netHT: 0, netTTC: 0,
-        positiveMonths: 0,
-        monthCount: filtered.length
-      });
-
-      totals.marginPct = totals.ca > 0 ? (totals.net / totals.ca) * 100 : 0;
+      const totals = aggregateMonths(filtered);
       return { totals: totals, monthlyResults: monthlyResults, filtered: filtered };
     }
 
     // =========================================================================
-    // 4. FORMATAGE & UTILITAIRES UI
+    // 6. RENDU ONGLET 1 : VUE D'ENSEMBLE + COMPARATIF PERFORMANCE N vs N-1
     // =========================================================================
-    function fmtEUR(val, decimals) {
-      const d = typeof decimals === 'number' ? decimals : 0;
-      return new Intl.NumberFormat('fr-FR', {
-        style: 'currency',
-        currency: 'EUR',
-        minimumFractionDigits: d,
-        maximumFractionDigits: d
-      }).format(Number(val) || 0);
-    }
-
-    function fmtSignedEUR(val, decimals) {
-      const n = Number(val) || 0;
-      return (n > 0 ? '+' : '') + fmtEUR(n, decimals);
-    }
-
-    function fmtNum(val, decimals) {
-      const d = typeof decimals === 'number' ? decimals : 0;
-      return new Intl.NumberFormat('fr-FR', {
-        minimumFractionDigits: d,
-        maximumFractionDigits: d
-      }).format(Number(val) || 0);
-    }
-
-    function escHTML(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function showToast(msg, type) {
-      const box = document.getElementById('toast-box');
-      if (!box) return;
-      const el = document.createElement('div');
-      let colors = 'bg-slate-900 text-white border-slate-700';
-      if (type === 'warning') colors = 'bg-amber-600 text-white border-amber-500';
-      if (type === 'error') colors = 'bg-rose-600 text-white border-rose-500';
-      if (type === 'info') colors = 'bg-blue-700 text-white border-blue-600';
-      el.className = 'pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-bold max-w-sm ' + colors;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(function () {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(function () {
-          if (el.parentNode) el.parentNode.removeChild(el);
-        }, 280);
-      }, 3200);
-    }
-
-    function openConfirmModal(title, message, onConfirm) {
-      document.getElementById('confirm-modal-title').textContent = title;
-      document.getElementById('confirm-modal-msg').textContent = message;
-      pendingConfirmCallback = onConfirm;
-      document.getElementById('confirm-modal').classList.remove('hidden');
-      const okBtn = document.getElementById('confirm-modal-ok');
-      okBtn.onclick = function () {
-        const cb = pendingConfirmCallback;
-        closeConfirmModal();
-        if (typeof cb === 'function') cb();
-      };
-    }
-
-    function closeConfirmModal() {
-      document.getElementById('confirm-modal').classList.add('hidden');
-      pendingConfirmCallback = null;
-    }
-
-    function updateSyncBadge(status, label) {
-      const dot = document.getElementById('sync-dot');
-      const txt = document.getElementById('sync-label');
-      if (!dot || !txt) return;
-      txt.textContent = label;
-      dot.className = 'w-2 h-2 rounded-full ' + (
-        status === 'cloud' ? 'bg-emerald-500' :
-        status === 'error' ? 'bg-rose-500' :
-        'bg-blue-500'
-      );
-    }
-
-    // =========================================================================
-    // 5. NAVIGATION & CONTRÔLES GLOBAUX
-    // =========================================================================
-    function switchTab(tabName) {
-      activeTab = tabName;
-      ['overview', 'revenue', 'road', 'fixed', 'salaries', 'cloud'].forEach(function (t) {
-        const sec = document.getElementById('view-' + t);
-        const btn = document.getElementById('tab-' + t);
-        if (sec) sec.classList.toggle('hidden', t !== tabName);
-        if (btn) {
-          if (t === tabName) {
-            btn.classList.add('active');
-            btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
-          } else {
-            btn.classList.remove('active');
-            btn.classList.add('text-slate-600', 'hover:bg-slate-100');
-          }
-        }
-      });
-      renderAll();
-    }
-
-    function setTaxBasis(basis) {
-      state.settings.taxBasis = basis === 'ttc' ? 'ttc' : 'ht';
-      const btnHt = document.getElementById('btn-tax-ht');
-      const btnTtc = document.getElementById('btn-tax-ttc');
-      if (state.settings.taxBasis === 'ht') {
-        btnHt.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm';
-        btnTtc.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
-      } else {
-        btnTtc.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm';
-        btnHt.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
-      }
-      persistState(true);
-      renderAll();
-    }
-
-    function handleFilterChange() {
-      renderAll();
-    }
-
-    // =========================================================================
-    // 6. RENDU ONGLET 1 : VUE D'ENSEMBLE
-    // =========================================================================
-    function renderOverviewTab() {
-      const period = document.getElementById('filter-period').value;
-      const scope = document.getElementById('filter-scope').value;
-      const basisUpper = state.settings.taxBasis.toUpperCase();
-      const mult = getEmptyMultiplier();
-
-      const res = computePeriodSummary(period, scope);
-      const totals = res.totals;
-      const monthlyResults = res.monthlyResults;
-      const mCount = totals.monthCount;
-
-      const periodText = period === 'all'
-        ? 'Année ' + activeYear + ' complète (12 mois)'
-        : state.months[Number(period)].name + ' ' + activeYear;
-
-      const scopeNames = {
-        all: 'Groupe Consolidé (Payan + ACM + Almae)',
-        payan: 'Ambulance Payan (Ambulance + VSL + Financière)',
-        acm: 'Taxi ACM (Taxis)',
-        almae: 'Holding Almae & Charges Communes'
-      };
-
-      document.getElementById('hero-period-label').textContent = periodText + ' — ' + scopeNames[scope];
-      document.getElementById('hero-basis-tag').textContent = basisUpper;
-
-      const netEl = document.getElementById('hero-net-amount');
-      netEl.textContent = fmtSignedEUR(totals.net, 0);
-      netEl.className = 'text-3xl sm:text-4xl font-extrabold tabular mt-1 ' + (totals.net >= 0 ? 'text-emerald-400' : 'text-rose-400');
-
-      const avgMonthNet = totals.net / mCount;
-      document.getElementById('hero-net-sub').textContent =
-        (mCount > 1 ? fmtSignedEUR(avgMonthNet, 0) + '/mois • ' : '') +
-        'Marge nette : ' + fmtNum(totals.marginPct, 1) + ' %';
-
-      document.getElementById('hero-pos-months').textContent = totals.positiveMonths + ' / ' + mCount;
-      document.getElementById('hero-km-billed').textContent = fmtNum(totals.kmBilled) + ' km';
-      document.getElementById('hero-km-real').textContent = fmtNum(Math.round(totals.kmReal)) + ' km';
-      const unitRoadReal = totals.kmReal > 0 ? (totals.road / totals.kmReal) : 0;
-      document.getElementById('hero-road-unit').textContent = fmtNum(unitRoadReal, 3) + ' €/km';
-
-      // KPI Cards
-      document.getElementById('kpi-ca').textContent = fmtEUR(totals.ca, 0);
-      const otherBasisLabel = basisUpper === 'HT'
-        ? 'TTC : ' + fmtEUR(totals.caTTC, 0)
-        : 'HT : ' + fmtEUR(totals.caHT, 0);
-      document.getElementById('kpi-ca-sub').textContent = otherBasisLabel + ' • ' + fmtNum(totals.nb) + ' transports';
-
-      document.getElementById('kpi-sal').textContent = fmtEUR(totals.salaries, 0);
-      const salPct = totals.ca > 0 ? (totals.salaries / totals.ca) * 100 : 0;
-      document.getElementById('kpi-sal-sub').textContent = fmtNum(salPct, 1) + ' % du CA ' + basisUpper + ' • ' + fmtEUR(totals.salaries / mCount, 0) + '/mois';
-
-      document.getElementById('kpi-fixed').textContent = fmtEUR(totals.fixed, 0);
-      const fixPct = totals.ca > 0 ? (totals.fixed / totals.ca) * 100 : 0;
-      document.getElementById('kpi-fixed-sub').textContent = fmtEUR(totals.fixed / mCount, 0) + '/mois • ' + fmtNum(fixPct, 1) + ' % du CA';
-
-      document.getElementById('kpi-road').textContent = fmtEUR(totals.road, 0);
-      const roadPct = totals.ca > 0 ? (totals.road / totals.ca) * 100 : 0;
-      document.getElementById('kpi-road-sub').textContent = fmtEUR(totals.road / mCount, 0) + '/mois • ' + fmtNum(roadPct, 1) + ' % du CA';
-
-      // Mode pill
-      const modePill = document.getElementById('chart-mode-pill');
-      modePill.textContent = state.settings.roadMode === 'km'
-        ? 'Mode Route : Indexé aux km réels (×' + fmtNum(mult, 2) + ')'
-        : 'Mode Route : Forfaits mémorisés (32 k€/mois)';
-
-      // Cartes par entité (période sélectionnée)
-      const pSum = computePeriodSummary(period, 'payan').totals;
-      const aSum = computePeriodSummary(period, 'acm').totals;
-      const hSum = computePeriodSummary(period, 'almae').totals;
-
-      document.getElementById('entity-card-payan').innerHTML = buildEntityCardHTML(pSum, basisUpper, true);
-      document.getElementById('entity-card-acm').innerHTML = buildEntityCardHTML(aSum, basisUpper, true);
-      document.getElementById('entity-card-almae').innerHTML =
-        '<div class="flex justify-between"><span class="text-slate-500">Salaires Bureaux Almae</span><span class="font-bold text-slate-800">' + fmtEUR(hSum.salaries) + '</span></div>' +
-        '<div class="flex justify-between"><span class="text-slate-500">Charges communes (Locaux + RC)</span><span class="font-bold text-slate-800">' + fmtEUR(hSum.fixed) + '</span></div>' +
-        (hSum.road > 0 ? '<div class="flex justify-between"><span class="text-slate-500">Frais route divers Holding</span><span class="font-bold text-slate-800">' + fmtEUR(hSum.road) + '</span></div>' : '') +
-        '<div class="pt-2 mt-2 border-t border-slate-200 flex justify-between text-sm">' +
-          '<span class="font-extrabold text-slate-900">Coût net Holding</span>' +
-          '<span class="font-extrabold text-rose-600">-' + fmtEUR(hSum.expenses) + '</span>' +
-        '</div>';
-
-      // Tableau mensuel complet (toujours 12 mois pour la vue annuelle)
-      const fullRes = computePeriodSummary('all', scope);
-      const tbody = document.getElementById('overview-monthly-tbody');
-      tbody.innerHTML = fullRes.monthlyResults.map(function (r) {
-        const isSelected = period !== 'all' && Number(period) === r.idx;
-        const pos = r.net >= 0;
-        return '<tr class="' + (isSelected ? 'bg-blue-50/80' : 'hover:bg-slate-50') + ' transition">' +
-          '<td class="py-3 px-4 font-bold text-slate-900">' + r.name + '</td>' +
-          '<td class="py-3 px-3 text-right text-slate-600">' + fmtNum(r.kmBilled) + ' km</td>' +
-          '<td class="py-3 px-3 text-right text-amber-700 font-medium">' + fmtNum(Math.round(r.kmReal)) + ' km</td>' +
-          '<td class="py-3 px-3 text-right font-bold text-slate-900">' + fmtEUR(r.ca, 0) + '</td>' +
-          '<td class="py-3 px-3 text-right text-slate-700">' + fmtEUR(r.salaries, 0) + '</td>' +
-          '<td class="py-3 px-3 text-right text-slate-700">' + fmtEUR(r.fixed, 0) + '</td>' +
-          '<td class="py-3 px-3 text-right text-slate-700">' + fmtEUR(r.road, 0) + '</td>' +
-          '<td class="py-3 px-4 text-right font-extrabold ' + (pos ? 'text-emerald-600' : 'text-rose-600') + '">' + fmtSignedEUR(r.net, 0) + '</td>' +
-          '<td class="py-3 px-3 text-right"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (pos ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') + '">' + fmtNum(r.marginPct, 1) + ' %</span></td>' +
-        '</tr>';
-      }).join('');
-
-      const fy = fullRes.totals;
-      const fyPos = fy.net >= 0;
-      document.getElementById('overview-monthly-tfoot').innerHTML =
-        '<tr>' +
-          '<td class="py-4 px-4 uppercase text-xs tracking-wider">TOTAL ANNUEL ' + activeYear + '</td>' +
-          '<td class="py-4 px-3 text-right">' + fmtNum(fy.kmBilled) + ' km</td>' +
-          '<td class="py-4 px-3 text-right text-amber-300">' + fmtNum(Math.round(fy.kmReal)) + ' km</td>' +
-          '<td class="py-4 px-3 text-right">' + fmtEUR(fy.ca, 2) + '</td>' +
-          '<td class="py-4 px-3 text-right">' + fmtEUR(fy.salaries, 0) + '</td>' +
-          '<td class="py-4 px-3 text-right">' + fmtEUR(fy.fixed, 0) + '</td>' +
-          '<td class="py-4 px-3 text-right">' + fmtEUR(fy.road, 0) + '</td>' +
-          '<td class="py-4 px-4 text-right ' + (fyPos ? 'text-emerald-400' : 'text-rose-400') + '">' + fmtSignedEUR(fy.net, 2) + '</td>' +
-          '<td class="py-4 px-3 text-right">' + fmtNum(fy.marginPct, 1) + ' %</td>' +
-        '</tr>';
-
-      renderOverviewCharts(fullRes.monthlyResults, totals);
-    }
-
-    function buildEntityCardHTML(sum, basisUpper, showContrib) {
+    function buildEntityCardHTML(sum, basisUpper) {
       const pos = sum.net >= 0;
-      return '<div class="flex justify-between"><span class="text-slate-500">CA ' + basisUpper + '</span><span class="font-bold text-slate-900">' + fmtEUR(sum.ca) + '</span></div>' +
-        '<div class="flex justify-between"><span class="text-slate-500">Salaires directs</span><span class="font-semibold text-slate-700">-' + fmtEUR(sum.salaries) + '</span></div>' +
-        '<div class="flex justify-between"><span class="text-slate-500">Charges fixes (Crédits + Assur.)</span><span class="font-semibold text-slate-700">-' + fmtEUR(sum.fixed) + '</span></div>' +
-        '<div class="flex justify-between"><span class="text-slate-500">Frais de route (Carb. + part E/P)</span><span class="font-semibold text-slate-700">-' + fmtEUR(sum.road) + '</span></div>' +
+      return '<div class="flex justify-between"><span class="text-slate-500">CA ' + basisUpper + '</span><span class="font-extrabold text-slate-900">' + fmtEUR(sum.ca) + '</span></div>' +
+        '<div class="flex justify-between"><span class="text-slate-500">Salaires</span><span class="font-semibold text-slate-700">-' + fmtEUR(sum.salaries) + '</span></div>' +
+        '<div class="flex justify-between"><span class="text-slate-500">Charges fixes HT</span><span class="font-semibold text-slate-700">-' + fmtEUR(sum.fixed) + '</span></div>' +
+        '<div class="flex justify-between"><span class="text-slate-500">Frais de route</span><span class="font-semibold text-slate-700">-' + fmtEUR(sum.road) + '</span></div>' +
         '<div class="pt-2 mt-2 border-t border-slate-200 flex justify-between text-sm">' +
-          '<span class="font-extrabold text-slate-900">' + (showContrib ? 'Contribution avant Holding' : 'Net') + '</span>' +
+          '<span class="font-extrabold text-slate-900">Contribution directe</span>' +
           '<span class="font-extrabold ' + (pos ? 'text-emerald-600' : 'text-rose-600') + '">' + fmtSignedEUR(sum.net) + '</span>' +
+        '</div>' +
+        '<div class="flex justify-between text-[11px] text-slate-500">' +
+          '<span>Km réels : ' + fmtNum(Math.round(sum.kmReal)) + ' km</span>' +
+          '<span>Marge : ' + fmtNum(sum.marginPct, 1) + ' %</span>' +
         '</div>';
     }
 
-    function renderOverviewCharts(monthlyResults, periodTotals) {
+    function buildYoYMetrics(period, scope) {
+      if (activeYear < 2027) return null;
+      const prevYear = activeYear - 1;
+      const prevState = loadLocalState(prevYear, true);
+      const basis = state.settings.taxBasis === 'ttc' ? 'ttc' : 'ht';
+
+      const curAll = computePeriodSummary('all', scope, state, basis).monthlyResults;
+      const prevAll = computePeriodSummary('all', scope, prevState, basis).monthlyResults;
+
+      let indices = [];
+      let scopeDesc = '';
+
+      if (period !== 'all' && period !== 'ytd') {
+        const idx = Number(period) || 0;
+        indices = [idx];
+        scopeDesc = curAll[idx].name + ' ' + activeYear + ' vs ' + curAll[idx].name + ' ' + prevYear;
+      } else {
+        const enteredIndices = curAll
+          .filter(function (r) { return r.raw.all.ht > 0 || r.raw.all.ttc > 0; })
+          .map(function (r) { return r.idx; });
+
+        if (enteredIndices.length === 0) {
+          return {
+            prevYear: prevYear,
+            waitingData: true,
+            prevFull: aggregateMonths(prevAll),
+            prevMonthly: prevAll
+          };
+        } else if (enteredIndices.length === 12) {
+          indices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+          scopeDesc = 'Année complète ' + activeYear + ' vs ' + prevYear + ' (12 mois)';
+        } else {
+          indices = enteredIndices;
+          scopeDesc = 'Périmètre comparable : ' + enteredIndices.length + ' mois saisis en ' + activeYear + ' vs mêmes mois en ' + prevYear;
+        }
+      }
+
+      const curSub = indices.map(function (i) { return curAll[i]; });
+      const prevSub = indices.map(function (i) { return prevAll[i]; });
+      const curTot = aggregateMonths(curSub);
+      const prevTot = aggregateMonths(prevSub);
+
+      const deltaCA = curTot.ca - prevTot.ca;
+      const deltaCAPct = prevTot.ca > 0 ? (deltaCA / prevTot.ca) * 100 : 0;
+      const deltaExp = curTot.expenses - prevTot.expenses;
+      const deltaExpPct = prevTot.expenses > 0 ? (deltaExp / prevTot.expenses) * 100 : 0;
+      const deltaNet = curTot.net - prevTot.net;
+      const deltaNetPct = Math.abs(prevTot.net) > 1 ? (deltaNet / Math.abs(prevTot.net)) * 100 : 0;
+      const deltaMarginPts = curTot.marginPct - prevTot.marginPct;
+
+      let verdictType = 'stable';
+      let verdictTitle = 'Performance stable par rapport à ' + prevYear;
+      let verdictBadge = 'STABLE VS ' + prevYear;
+      let verdictSummary = 'Vos résultats ' + activeYear + ' sont dans la lignée exacte de ' + prevYear + ' (' + fmtSignedEUR(deltaNet, 0) + ' d\'écart sur le Reste à gagner).';
+
+      if (deltaNet > 1000) {
+        verdictType = 'good';
+        verdictTitle = 'Vous performez mieux qu\'en ' + prevYear + ' !';
+        verdictBadge = 'EN PROGRESSION VS ' + prevYear;
+        verdictSummary = 'Votre Reste à gagner progresse de ' + fmtSignedEUR(deltaNet, 0) + ' (' + (deltaNetPct >= 0 ? '+' : '') + fmtNum(deltaNetPct, 1) + ' %) avec un CA à ' + (deltaCA >= 0 ? '+' : '') + fmtNum(deltaCAPct, 1) + ' % et une marge en évolution de ' + (deltaMarginPts >= 0 ? '+' : '') + fmtNum(deltaMarginPts, 1) + ' pts.';
+      } else if (deltaNet < -1000) {
+        verdictType = 'bad';
+        verdictTitle = 'Alerte : performance en recul par rapport à ' + prevYear;
+        verdictBadge = 'SOUS-PERFORMANCE VS ' + prevYear;
+        verdictSummary = 'Votre Reste à gagner recule de ' + fmtSignedEUR(deltaNet, 0) + ' (' + fmtNum(deltaNetPct, 1) + ' %) par rapport à la même période en ' + prevYear + ' (CA ' + (deltaCA >= 0 ? '+' : '') + fmtNum(deltaCAPct, 1) + ' %, Dépenses ' + (deltaExp >= 0 ? '+' : '') + fmtNum(deltaExpPct, 1) + ' %).';
+      }
+
+      return {
+        prevYear: prevYear,
+        waitingData: false,
+        scopeDesc: scopeDesc,
+        curTot: curTot,
+        prevTot: prevTot,
+        deltaCA: deltaCA,
+        deltaCAPct: deltaCAPct,
+        deltaExp: deltaExp,
+        deltaExpPct: deltaExpPct,
+        deltaNet: deltaNet,
+        deltaNetPct: deltaNetPct,
+        deltaMarginPts: deltaMarginPts,
+        verdictType: verdictType,
+        verdictTitle: verdictTitle,
+        verdictBadge: verdictBadge,
+        verdictSummary: verdictSummary,
+        prevMonthly: prevAll
+      };
+    }
+
+    function renderYoYCard(yoy) {
+      const el = document.getElementById('yoy-performance-card');
+      if (!el) return;
+      if (!yoy) {
+        el.classList.add('hidden');
+        return;
+      }
+
+      el.classList.remove('hidden');
+
+      if (yoy.waitingData) {
+        el.className = 'glass-card rounded-2xl p-5 border-2 border-blue-200 bg-blue-50/40';
+        el.innerHTML =
+          '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+            '<div>' +
+              '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-800 mb-1.5">COMPARATIF ' + activeYear + ' VS ' + yoy.prevYear + '</span>' +
+              '<h3 class="text-base font-extrabold text-slate-900">En attente de vos premiers chiffres réels ' + activeYear + '</h3>' +
+              '<p class="text-xs text-slate-600 mt-1">Dès que vous saisirez le chiffre d\'affaires de Janvier ' + activeYear + ' dans l\'onglet 2, ce bloc vous dira automatiquement si vous performez mieux ou moins bien qu\'en ' + yoy.prevYear + '.</p>' +
+            '</div>' +
+            '<div class="p-3 rounded-xl bg-white border border-blue-200 text-xs tabular shrink-0">' +
+              '<div class="text-slate-500 font-semibold">Référence ' + yoy.prevYear + ' (12 mois) :</div>' +
+              '<div class="font-extrabold text-slate-900 mt-0.5">CA : ' + fmtEUR(yoy.prevFull.ca, 0) + ' • Reste : ' + fmtSignedEUR(yoy.prevFull.net, 0) + '</div>' +
+            '</div>' +
+          '</div>';
+        return;
+      }
+
+      const palette = yoy.verdictType === 'good'
+        ? { card: 'border-emerald-300 bg-emerald-50/40', badge: 'bg-emerald-600 text-white', title: 'text-emerald-950', icon: 'trending-up' }
+        : yoy.verdictType === 'bad'
+        ? { card: 'border-rose-300 bg-rose-50/50', badge: 'bg-rose-600 text-white', title: 'text-rose-950', icon: 'trending-down' }
+        : { card: 'border-blue-300 bg-blue-50/40', badge: 'bg-blue-700 text-white', title: 'text-slate-900', icon: 'minus' };
+
+      el.className = 'glass-card rounded-2xl p-5 border-2 ' + palette.card;
+      el.innerHTML =
+        '<div class="space-y-4">' +
+          '<div class="flex flex-col md:flex-row md:items-center justify-between gap-3">' +
+            '<div>' +
+              '<div class="flex flex-wrap items-center gap-2 mb-1">' +
+                '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ' + palette.badge + '">' +
+                  '<i data-lucide="' + palette.icon + '" class="w-3.5 h-3.5"></i>' +
+                  yoy.verdictBadge +
+                '</span>' +
+                '<span class="text-xs font-semibold text-slate-500">' + yoy.scopeDesc + '</span>' +
+              '</div>' +
+              '<h3 class="text-base sm:text-lg font-extrabold ' + palette.title + '">' + yoy.verdictTitle + '</h3>' +
+              '<p class="text-xs sm:text-sm text-slate-700 mt-0.5">' + yoy.verdictSummary + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 tabular">' +
+            '<div class="p-3 rounded-xl bg-white border border-slate-200">' +
+              '<div class="text-[11px] font-bold uppercase text-slate-500">Chiffre d\'Affaires</div>' +
+              '<div class="text-sm font-extrabold mt-0.5 ' + (yoy.deltaCA >= 0 ? 'text-emerald-600' : 'text-rose-600') + '">' + fmtSignedEUR(yoy.deltaCA, 0) + ' (' + (yoy.deltaCAPct >= 0 ? '+' : '') + fmtNum(yoy.deltaCAPct, 1) + ' %)</div>' +
+              '<div class="text-[11px] text-slate-500 mt-0.5">' + activeYear + ' : ' + fmtEUR(yoy.curTot.ca, 0) + ' vs ' + yoy.prevYear + ' : ' + fmtEUR(yoy.prevTot.ca, 0) + '</div>' +
+            '</div>' +
+            '<div class="p-3 rounded-xl bg-white border border-slate-200">' +
+              '<div class="text-[11px] font-bold uppercase text-slate-500">Total Dépenses</div>' +
+              '<div class="text-sm font-extrabold mt-0.5 ' + (yoy.deltaExp <= 0 ? 'text-emerald-600' : 'text-rose-600') + '">' + fmtSignedEUR(yoy.deltaExp, 0) + ' (' + (yoy.deltaExpPct >= 0 ? '+' : '') + fmtNum(yoy.deltaExpPct, 1) + ' %)</div>' +
+              '<div class="text-[11px] text-slate-500 mt-0.5">' + activeYear + ' : ' + fmtEUR(yoy.curTot.expenses, 0) + ' vs ' + yoy.prevYear + ' : ' + fmtEUR(yoy.prevTot.expenses, 0) + '</div>' +
+            '</div>' +
+            '<div class="p-3 rounded-xl bg-white border border-slate-200">' +
+              '<div class="text-[11px] font-bold uppercase text-slate-500">Reste à Gagner</div>' +
+              '<div class="text-sm font-extrabold mt-0.5 ' + (yoy.deltaNet >= 0 ? 'text-emerald-600' : 'text-rose-600') + '">' + fmtSignedEUR(yoy.deltaNet, 0) + ' (' + (yoy.deltaNetPct >= 0 ? '+' : '') + fmtNum(yoy.deltaNetPct, 1) + ' %)</div>' +
+              '<div class="text-[11px] text-slate-500 mt-0.5">' + activeYear + ' : ' + fmtSignedEUR(yoy.curTot.net, 0) + ' vs ' + yoy.prevYear + ' : ' + fmtSignedEUR(yoy.prevTot.net, 0) + '</div>' +
+            '</div>' +
+            '<div class="p-3 rounded-xl bg-white border border-slate-200">' +
+              '<div class="text-[11px] font-bold uppercase text-slate-500">Marge Nette</div>' +
+              '<div class="text-sm font-extrabold mt-0.5 ' + (yoy.deltaMarginPts >= 0 ? 'text-emerald-600' : 'text-rose-600') + '">' + (yoy.deltaMarginPts >= 0 ? '+' : '') + fmtNum(yoy.deltaMarginPts, 1) + ' pts</div>' +
+              '<div class="text-[11px] text-slate-500 mt-0.5">' + activeYear + ' : ' + fmtNum(yoy.curTot.marginPct, 1) + ' % vs ' + yoy.prevYear + ' : ' + fmtNum(yoy.prevTot.marginPct, 1) + ' %</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function renderOverviewCharts(monthlyResults, totals) {
       if (typeof Chart === 'undefined') return;
 
-      // Graphique 1 : Barres mensuelles
       const ctx1 = document.getElementById('mainMonthlyChart');
       if (ctx1) {
         if (mainChartInstance) mainChartInstance.destroy();
@@ -1703,19 +1761,21 @@ create policy "almae_public_rw"
               {
                 label: 'Chiffre d\'Affaires',
                 data: monthlyResults.map(function (r) { return Math.round(r.ca); }),
-                backgroundColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.85)',
                 borderRadius: 6
               },
               {
                 label: 'Total Dépenses',
                 data: monthlyResults.map(function (r) { return Math.round(r.expenses); }),
-                backgroundColor: '#94a3b8',
+                backgroundColor: 'rgba(100, 116, 139, 0.55)',
                 borderRadius: 6
               },
               {
-                label: 'Reste à gagner',
+                label: 'Reste à Gagner',
                 data: monthlyResults.map(function (r) { return Math.round(r.net); }),
-                backgroundColor: monthlyResults.map(function (r) { return r.net >= 0 ? '#10b981' : '#e11d48'; }),
+                backgroundColor: monthlyResults.map(function (r) {
+                  return r.net >= 0 ? 'rgba(16, 185, 129, 0.92)' : 'rgba(225, 29, 72, 0.92)';
+                }),
                 borderRadius: 6
               }
             ]
@@ -1739,35 +1799,31 @@ create policy "almae_public_rw"
                 grid: { color: '#f1f5f9' },
                 ticks: {
                   font: { size: 11 },
-                  callback: function (v) { return Math.round(v / 1000) + ' k€'; }
+                  callback: function (v) { return (v / 1000) + ' k€'; }
                 }
               },
-              x: {
-                grid: { display: false },
-                ticks: { font: { size: 11, weight: '600' } }
-              }
+              x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
             }
           }
         });
       }
 
-      // Graphique 2 : Anneau de répartition
       const ctx2 = document.getElementById('costBreakdownChart');
-      const netPos = Math.max(0, periodTotals.net);
+      const netPos = Math.max(0, totals.net);
       if (ctx2) {
         if (doughnutChartInstance) doughnutChartInstance.destroy();
         doughnutChartInstance = new Chart(ctx2, {
           type: 'doughnut',
           data: {
-            labels: ['Salaires', 'Charges Fixes', 'Frais de Route', 'Reste à gagner'],
+            labels: ['Salaires', 'Charges Fixes HT', 'Frais de Route', 'Reste à Gagner'],
             datasets: [{
               data: [
-                Math.round(periodTotals.salaries),
-                Math.round(periodTotals.fixed),
-                Math.round(periodTotals.road),
+                Math.round(totals.salaries),
+                Math.round(totals.fixed),
+                Math.round(totals.road),
                 Math.round(netPos)
               ],
-              backgroundColor: ['#4f46e5', '#9333ea', '#f59e0b', '#10b981'],
+              backgroundColor: ['#4f46e5', '#7c3aed', '#f59e0b', '#10b981'],
               borderWidth: 2,
               borderColor: '#ffffff'
             }]
@@ -1775,14 +1831,12 @@ create policy "almae_public_rw"
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '64%',
+            cutout: '66%',
             plugins: {
               legend: { display: false },
               tooltip: {
                 callbacks: {
-                  label: function (ctx) {
-                    return ctx.label + ' : ' + fmtEUR(ctx.parsed, 0);
-                  }
+                  label: function (ctx) { return ctx.label + ' : ' + fmtEUR(ctx.parsed, 0); }
                 }
               }
             }
@@ -1790,89 +1844,215 @@ create policy "almae_public_rw"
         });
       }
 
-      const denom = periodTotals.ca > 0 ? periodTotals.ca : 1;
+      const base = totals.ca > 0 ? totals.ca : 1;
       const items = [
-        { label: 'Salaires', val: periodTotals.salaries, color: 'bg-indigo-600' },
-        { label: 'Charges Fixes', val: periodTotals.fixed, color: 'bg-purple-600' },
-        { label: 'Frais de Route', val: periodTotals.road, color: 'bg-amber-500' },
-        { label: 'Reste à gagner', val: periodTotals.net, color: periodTotals.net >= 0 ? 'bg-emerald-500' : 'bg-rose-600' }
+        { label: 'Salaires', val: totals.salaries, color: 'bg-indigo-600' },
+        { label: 'Charges Fixes HT', val: totals.fixed, color: 'bg-violet-600' },
+        { label: 'Frais de Route', val: totals.road, color: 'bg-amber-500' },
+        { label: 'Reste à Gagner', val: totals.net, color: totals.net >= 0 ? 'bg-emerald-500' : 'bg-rose-600' }
       ];
-      document.getElementById('breakdown-legend').innerHTML = items.map(function (it) {
-        const pct = (it.val / denom) * 100;
-        return '<div class="flex items-center justify-between">' +
-          '<div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ' + it.color + '"></span><span class="text-slate-600 font-medium">' + it.label + '</span></div>' +
-          '<div class="font-bold text-slate-900">' + fmtEUR(it.val, 0) + ' <span class="text-slate-400 font-medium">(' + fmtNum(pct, 1) + '%)</span></div>' +
+      const leg = document.getElementById('breakdown-legend');
+      if (leg) {
+        leg.innerHTML = items.map(function (it) {
+          const pct = (it.val / base) * 100;
+          return '<div class="flex items-center justify-between">' +
+            '<div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ' + it.color + '"></span><span class="text-slate-600 font-medium">' + it.label + '</span></div>' +
+            '<div class="font-bold text-slate-900">' + fmtEUR(it.val, 0) + ' <span class="text-slate-400 font-semibold">(' + fmtNum(pct, 1) + ' %)</span></div>' +
+          '</div>';
+        }).join('');
+      }
+    }
+
+    function renderOverviewTab() {
+      const period = document.getElementById('filter-period').value;
+      const scope = document.getElementById('filter-scope').value;
+      const basisUpper = state.settings.taxBasis.toUpperCase();
+      const mult = getEmptyMultiplier();
+
+      const res = computePeriodSummary(period, scope);
+      const totals = res.totals;
+      const mCount = totals.monthCount;
+
+      const periodText = period === 'all'
+        ? 'Année ' + activeYear + ' complète (12 mois)'
+        : period === 'ytd'
+        ? 'Cumul ' + activeYear + ' (' + mCount + ' mois saisis)'
+        : state.months[Number(period)].name + ' ' + activeYear;
+
+      const scopeNames = {
+        all: 'Groupe Consolidé (Payan + ACM + SEYAXO)',
+        payan: 'Ambulance Payan (Ambulance + VSL + Financière)',
+        acm: 'Taxi ACM (Taxis)',
+        almae: 'Holding SEYAXO & Charges Communes'
+      };
+
+      document.getElementById('hero-period-label').textContent = periodText + ' — ' + scopeNames[scope];
+      document.getElementById('hero-basis-tag').textContent = basisUpper;
+
+      const netEl = document.getElementById('hero-net-amount');
+      netEl.textContent = fmtSignedEUR(totals.net, 0);
+      netEl.className = 'text-3xl sm:text-4xl font-extrabold tabular mt-1 ' + (totals.net >= 0 ? 'text-emerald-400' : 'text-rose-400');
+
+      const avgMonthNet = totals.net / mCount;
+      document.getElementById('hero-net-sub').textContent =
+        (mCount > 1 ? fmtSignedEUR(avgMonthNet, 0) + '/mois • ' : '') +
+        'Marge nette : ' + fmtNum(totals.marginPct, 1) + ' %';
+
+      document.getElementById('hero-pos-months').textContent = totals.positiveMonths + ' / ' + mCount;
+      document.getElementById('hero-km-billed').textContent = fmtNum(totals.kmBilled) + ' km';
+      document.getElementById('hero-km-real').textContent = fmtNum(Math.round(totals.kmReal)) + ' km';
+      const unitRoadReal = totals.kmReal > 0 ? (totals.road / totals.kmReal) : 0;
+      document.getElementById('hero-road-unit').textContent = fmtNum(unitRoadReal, 3) + ' €/km';
+
+      const yoy = buildYoYMetrics(period, scope);
+      renderYoYCard(yoy);
+
+      document.getElementById('kpi-ca').textContent = fmtEUR(totals.ca, 0);
+      const otherBasisLabel = basisUpper === 'HT'
+        ? 'TTC : ' + fmtEUR(totals.caTTC, 0)
+        : 'HT : ' + fmtEUR(totals.caHT, 0);
+      document.getElementById('kpi-ca-sub').textContent = otherBasisLabel + ' • ' + fmtNum(totals.nb) + ' transports';
+
+      document.getElementById('kpi-sal').textContent = fmtEUR(totals.salaries, 0);
+      const salPct = totals.ca > 0 ? (totals.salaries / totals.ca) * 100 : 0;
+      document.getElementById('kpi-sal-sub').textContent = fmtNum(salPct, 1) + ' % du CA ' + basisUpper + ' • ' + fmtEUR(totals.salaries / mCount, 0) + '/mois';
+
+      document.getElementById('kpi-fixed').textContent = fmtEUR(totals.fixed, 0);
+      const fixPct = totals.ca > 0 ? (totals.fixed / totals.ca) * 100 : 0;
+      document.getElementById('kpi-fixed-sub').textContent = fmtEUR(totals.fixed / mCount, 0) + ' HT/mois • ' + fmtNum(fixPct, 1) + ' % du CA';
+
+      document.getElementById('kpi-road').textContent = fmtEUR(totals.road, 0);
+      const roadPct = totals.ca > 0 ? (totals.road / totals.ca) * 100 : 0;
+      document.getElementById('kpi-road-sub').textContent = fmtEUR(totals.road / mCount, 0) + '/mois • ' + fmtNum(roadPct, 1) + ' % du CA';
+
+      const modePill = document.getElementById('chart-mode-pill');
+      modePill.textContent = state.settings.roadMode === 'km'
+        ? 'Mode Route : Indexé aux km réels (×' + fmtNum(mult, 2) + ')'
+        : 'Mode Route : Forfaits mémorisés (32 k€/mois)';
+
+      const pSum = computePeriodSummary(period, 'payan').totals;
+      const aSum = computePeriodSummary(period, 'acm').totals;
+      const hSum = computePeriodSummary(period, 'almae').totals;
+
+      document.getElementById('entity-card-payan').innerHTML = buildEntityCardHTML(pSum, basisUpper);
+      document.getElementById('entity-card-acm').innerHTML = buildEntityCardHTML(aSum, basisUpper);
+      document.getElementById('entity-card-almae').innerHTML =
+        '<div class="flex justify-between"><span class="text-slate-500">Salaires Bureaux SEYAXO</span><span class="font-bold text-slate-800">' + fmtEUR(hSum.salaries) + '</span></div>' +
+        '<div class="flex justify-between"><span class="text-slate-500">Charges communes HT (Locaux + RC)</span><span class="font-bold text-slate-800">' + fmtEUR(hSum.fixed) + '</span></div>' +
+        (hSum.road > 0 ? '<div class="flex justify-between"><span class="text-slate-500">Frais route divers Holding</span><span class="font-bold text-slate-800">' + fmtEUR(hSum.road) + '</span></div>' : '') +
+        '<div class="pt-2 mt-2 border-t border-slate-200 flex justify-between text-sm">' +
+          '<span class="font-extrabold text-slate-900">Coût net Holding SEYAXO</span>' +
+          '<span class="font-extrabold text-rose-600">-' + fmtEUR(hSum.expenses) + '</span>' +
         '</div>';
+
+      const fullRes = computePeriodSummary('all', scope);
+      const tbody = document.getElementById('overview-monthly-tbody');
+      tbody.innerHTML = fullRes.monthlyResults.map(function (r) {
+        const isSelected = period !== 'all' && period !== 'ytd' && Number(period) === r.idx;
+        const pos = r.net >= 0;
+        let yoyCellBadge = '';
+        if (yoy && yoy.prevMonthly && yoy.prevMonthly[r.idx] && (r.raw.all.ht > 0 || r.raw.all.ttc > 0)) {
+          const dNet = r.net - yoy.prevMonthly[r.idx].net;
+          yoyCellBadge = '<div class="text-[10px] font-bold ' + (dNet >= 0 ? 'text-emerald-600' : 'text-rose-500') + '">' + fmtSignedEUR(dNet, 0) + ' vs ' + yoy.prevYear + '</div>';
+        }
+        return '<tr class="' + (isSelected ? 'bg-blue-50/80' : 'hover:bg-slate-50') + ' transition">' +
+          '<td class="py-3 px-4 font-bold text-slate-900">' + r.name + '</td>' +
+          '<td class="py-3 px-3 text-right text-slate-600">' + fmtNum(r.kmBilled) + ' km</td>' +
+          '<td class="py-3 px-3 text-right text-amber-700 font-medium">' + fmtNum(Math.round(r.kmReal)) + ' km</td>' +
+          '<td class="py-3 px-3 text-right font-bold text-slate-900">' + fmtEUR(r.ca, 0) + '</td>' +
+          '<td class="py-3 px-3 text-right text-slate-700">' + fmtEUR(r.salaries, 0) + '</td>' +
+          '<td class="py-3 px-3 text-right text-slate-700">' + fmtEUR(r.fixed, 0) + '</td>' +
+          '<td class="py-3 px-3 text-right text-slate-700">' + fmtEUR(r.road, 0) + '</td>' +
+          '<td class="py-3 px-4 text-right font-extrabold ' + (pos ? 'text-emerald-600' : 'text-rose-600') + '">' + fmtSignedEUR(r.net, 0) + yoyCellBadge + '</td>' +
+          '<td class="py-3 px-3 text-right"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (pos ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') + '">' + fmtNum(r.marginPct, 1) + ' %</span></td>' +
+        '</tr>';
       }).join('');
+
+      const ft = fullRes.totals;
+      document.getElementById('overview-monthly-tfoot').innerHTML =
+        '<tr>' +
+          '<td class="py-3.5 px-4 uppercase text-xs">TOTAL ANNUEL ' + activeYear + '</td>' +
+          '<td class="py-3.5 px-3 text-right">' + fmtNum(ft.kmBilled) + ' km</td>' +
+          '<td class="py-3.5 px-3 text-right text-amber-300">' + fmtNum(Math.round(ft.kmReal)) + ' km</td>' +
+          '<td class="py-3.5 px-3 text-right">' + fmtEUR(ft.ca, 0) + '</td>' +
+          '<td class="py-3.5 px-3 text-right">' + fmtEUR(ft.salaries, 0) + '</td>' +
+          '<td class="py-3.5 px-3 text-right">' + fmtEUR(ft.fixed, 0) + '</td>' +
+          '<td class="py-3.5 px-3 text-right">' + fmtEUR(ft.road, 0) + '</td>' +
+          '<td class="py-3.5 px-4 text-right ' + (ft.net >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + fmtSignedEUR(ft.net, 0) + '</td>' +
+          '<td class="py-3.5 px-3 text-right">' + fmtNum(ft.marginPct, 1) + ' %</td>' +
+        '</tr>';
+
+      renderOverviewCharts(fullRes.monthlyResults, totals);
     }
 
     // =========================================================================
-    // 7. RENDU ONGLET 2 : CA & KILOMÈTRES
+    // 7. RENDU ONGLET 2 : CHIFFRES D'AFFAIRES & KILOMÈTRES
     // =========================================================================
+    function updateRevCell(mIdx, actKey, field, val) {
+      if (!state.months[mIdx] || !state.months[mIdx][actKey]) return;
+      state.months[mIdx][actKey][field] = Number(val) || 0;
+      persistState(true);
+      renderRevenueTab();
+    }
+
     function renderRevenueTab() {
-      const filter = document.getElementById('rev-activity-filter').value;
+      const actFilter = document.getElementById('rev-activity-filter').value;
       const mult = getEmptyMultiplier();
+      const actDefs = [
+        { key: 'amb', label: 'Ambulance', badge: 'Payan', color: 'bg-blue-100 text-blue-800' },
+        { key: 'vsl', label: 'VSL', badge: 'Payan', color: 'bg-sky-100 text-sky-800' },
+        { key: 'fin', label: 'Financière / Autres', badge: 'Payan', color: 'bg-slate-100 text-slate-700' },
+        { key: 'taxi', label: 'Taxi', badge: 'ACM', color: 'bg-emerald-100 text-emerald-800' }
+      ];
 
-      let totPayanHT = 0, totPayanTTC = 0, totPayanKm = 0;
-      let totAcmHT = 0, totAcmTTC = 0, totAcmKm = 0;
+      const visibleActs = actFilter === 'all'
+        ? actDefs
+        : actDefs.filter(function (a) { return a.key === actFilter; });
 
-      state.months.forEach(function (m) {
-        totPayanHT += (Number(m.amb.ht) || 0) + (Number(m.vsl.ht) || 0) + (Number(m.fin.ht) || 0);
-        totPayanTTC += (Number(m.amb.ttc) || 0) + (Number(m.vsl.ttc) || 0) + (Number(m.fin.ttc) || 0);
-        totPayanKm += (Number(m.amb.km) || 0) + (Number(m.vsl.km) || 0) + (Number(m.fin.km) || 0);
-        totAcmHT += Number(m.taxi.ht) || 0;
-        totAcmTTC += Number(m.taxi.ttc) || 0;
-        totAcmKm += Number(m.taxi.km) || 0;
+      let sumNb = 0, sumHT = 0, sumTTC = 0, sumKm = 0;
+      const rowsHTML = [];
+
+      state.months.forEach(function (m, mIdx) {
+        visibleActs.forEach(function (a) {
+          const d = m[a.key];
+          sumNb += Number(d.nb) || 0;
+          sumHT += Number(d.ht) || 0;
+          sumTTC += Number(d.ttc) || 0;
+          sumKm += Number(d.km) || 0;
+          const realKm = Math.round((Number(d.km) || 0) * mult);
+
+          rowsHTML.push(
+            '<tr class="hover:bg-slate-50">' +
+              '<td class="py-2 px-3 font-bold text-slate-900">' + m.name + '</td>' +
+              '<td class="py-2 px-3"><span class="font-semibold text-slate-800">' + a.label + '</span> <span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold ' + a.color + '">' + a.badge + '</span></td>' +
+              '<td class="py-2 px-3 text-right"><input type="number" step="1" value="' + d.nb + '" onchange="updateRevCell(' + mIdx + ',\'' + a.key + '\',\'nb\',this.value)" class="num-input w-20 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold" /></td>' +
+              '<td class="py-2 px-3 text-right"><input type="number" step="0.01" value="' + d.ht + '" onchange="updateRevCell(' + mIdx + ',\'' + a.key + '\',\'ht\',this.value)" class="num-input w-28 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-bold text-slate-900" /></td>' +
+              '<td class="py-2 px-3 text-right"><input type="number" step="0.01" value="' + d.ttc + '" onchange="updateRevCell(' + mIdx + ',\'' + a.key + '\',\'ttc\',this.value)" class="num-input w-28 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700" /></td>' +
+              '<td class="py-2 px-3 text-right"><input type="number" step="1" value="' + d.km + '" onchange="updateRevCell(' + mIdx + ',\'' + a.key + '\',\'km\',this.value)" class="num-input w-24 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold text-blue-800" /></td>' +
+              '<td class="py-2 px-3 text-right font-bold text-amber-700">' + fmtNum(realKm) + ' km</td>' +
+            '</tr>'
+          );
+        });
       });
 
       document.getElementById('revenue-summary-strip').innerHTML =
         '<div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200">' +
-          '<div class="text-[11px] font-bold uppercase text-blue-700">Payan (Amb + VSL + Fin.)</div>' +
-          '<div class="text-base sm:text-lg font-extrabold text-blue-950 mt-0.5 tabular">' + fmtEUR(totPayanHT, 2) + ' HT</div>' +
-          '<div class="text-xs text-blue-800 mt-0.5 tabular">TTC : ' + fmtEUR(totPayanTTC, 2) + ' • ' + fmtNum(totPayanKm) + ' km fact.</div>' +
-        '</div>' +
-        '<div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">' +
-          '<div class="text-[11px] font-bold uppercase text-emerald-700">Taxi ACM</div>' +
-          '<div class="text-base sm:text-lg font-extrabold text-emerald-950 mt-0.5 tabular">' + fmtEUR(totAcmHT, 2) + ' HT</div>' +
-          '<div class="text-xs text-emerald-800 mt-0.5 tabular">TTC : ' + fmtEUR(totAcmTTC, 2) + ' • ' + fmtNum(totAcmKm) + ' km fact.</div>' +
+          '<div class="text-[11px] uppercase font-bold text-blue-700">Total CA HT affiché</div>' +
+          '<div class="text-xl font-extrabold text-blue-950 mt-0.5 tabular">' + fmtEUR(sumHT, 2) + '</div>' +
+          '<div class="text-[11px] text-blue-800 tabular">TTC : ' + fmtEUR(sumTTC, 2) + '</div>' +
         '</div>' +
         '<div class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200">' +
-          '<div class="text-[11px] font-bold uppercase text-slate-600">Total Groupe ' + activeYear + '</div>' +
-          '<div class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5 tabular">' + fmtEUR(totPayanHT + totAcmHT, 2) + ' HT</div>' +
-          '<div class="text-xs text-slate-600 mt-0.5 tabular">TTC : ' + fmtEUR(totPayanTTC + totAcmTTC, 2) + ' • ' + fmtNum(Math.round((totPayanKm + totAcmKm) * mult)) + ' km réels</div>' +
+          '<div class="text-[11px] uppercase font-bold text-slate-600">Transports &amp; Km Facturés</div>' +
+          '<div class="text-xl font-extrabold text-slate-900 mt-0.5 tabular">' + fmtNum(sumKm) + ' km</div>' +
+          '<div class="text-[11px] text-slate-600 tabular">' + fmtNum(sumNb) + ' transports en charge</div>' +
+        '</div>' +
+        '<div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">' +
+          '<div class="text-[11px] uppercase font-bold text-amber-800">Kilomètres Réels (×' + fmtNum(mult, 2) + ')</div>' +
+          '<div class="text-xl font-extrabold text-amber-950 mt-0.5 tabular">' + fmtNum(Math.round(sumKm * mult)) + ' km</div>' +
+          '<div class="text-[11px] text-amber-800 tabular">Inclut ' + state.settings.emptyRatePct + ' % de retours à vide</div>' +
         '</div>';
 
-      const meta = [
-        { key: 'amb', label: 'Ambulance', tag: 'Payan', cls: 'bg-blue-100 text-blue-800' },
-        { key: 'vsl', label: 'VSL', tag: 'Payan', cls: 'bg-sky-100 text-sky-800' },
-        { key: 'fin', label: 'Financière', tag: 'Payan', cls: 'bg-slate-200 text-slate-700' },
-        { key: 'taxi', label: 'Taxi', tag: 'ACM', cls: 'bg-emerald-100 text-emerald-800' }
-      ];
-
-      let html = '';
-      state.months.forEach(function (m, mIdx) {
-        meta.forEach(function (act) {
-          if (filter !== 'all' && filter !== act.key) return;
-          const row = m[act.key];
-          const kmReal = Math.round((Number(row.km) || 0) * mult);
-          html += '<tr class="hover:bg-slate-50">' +
-            '<td class="py-2 px-3 font-bold text-slate-800">' + m.name + '</td>' +
-            '<td class="py-2 px-3"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold ' + act.cls + '">' + act.label + ' (' + act.tag + ')</span></td>' +
-            '<td class="py-2 px-2 text-right"><input type="number" min="0" value="' + row.nb + '" onchange="updateRevCell(' + mIdx + ',\'' + act.key + '\',\'nb\',this.value)" class="num-input w-20 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold" /></td>' +
-            '<td class="py-2 px-2 text-right"><input type="number" step="0.01" value="' + row.ht + '" onchange="updateRevCell(' + mIdx + ',\'' + act.key + '\',\'ht\',this.value)" class="num-input w-28 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold" /></td>' +
-            '<td class="py-2 px-2 text-right"><input type="number" step="0.01" value="' + row.ttc + '" onchange="updateRevCell(' + mIdx + ',\'' + act.key + '\',\'ttc\',this.value)" class="num-input w-28 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold" /></td>' +
-            '<td class="py-2 px-2 text-right"><input type="number" min="0" value="' + row.km + '" onchange="updateRevCell(' + mIdx + ',\'' + act.key + '\',\'km\',this.value)" class="num-input w-24 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold" /></td>' +
-            '<td class="py-2 px-3 text-right font-bold text-amber-700">' + fmtNum(kmReal) + ' km</td>' +
-          '</tr>';
-        });
-      });
-      document.getElementById('revenue-tbody').innerHTML = html;
-    }
-
-    function updateRevCell(mIdx, actKey, field, rawVal) {
-      state.months[mIdx][actKey][field] = Number(rawVal) || 0;
-      persistState(true);
-      renderRevenueTab();
+      document.getElementById('revenue-tbody').innerHTML = rowsHTML.join('');
     }
 
     // =========================================================================
@@ -1887,27 +2067,33 @@ create policy "almae_public_rw"
     function setRoadMode(mode) {
       state.settings.roadMode = mode === 'km' ? 'km' : 'flat';
       persistState(true);
-      renderAll();
+      renderRoadTab();
     }
 
     function setRoadSplitMode(mode) {
       state.settings.roadSplitMode = mode;
       persistState(true);
-      renderAll();
+      renderRoadTab();
     }
 
     function applyRoadDefault12m(field, inputId) {
-      const val = Number(document.getElementById(inputId).value) || 0;
+      const inp = document.getElementById(inputId);
+      const val = Number(inp ? inp.value : 0) || 0;
       state.months.forEach(function (m) {
         m.road[field] = val;
       });
-      persistState(false);
+      if (field === 'fuelPayan') state.settings.defaultFuelPayan = val;
+      if (field === 'fuelAcm') state.settings.defaultFuelAcm = val;
+      if (field === 'entretien') state.settings.defaultEntretien = val;
+      if (field === 'peages') state.settings.defaultPeages = val;
+      persistState(true);
       renderRoadTab();
-      showToast('Montant mensuel appliqué aux 12 mois de ' + activeYear);
+      showToast('Montant de ' + fmtEUR(val, 0) + '/mois appliqué aux 12 mois');
     }
 
-    function updateRoadMonthCell(mIdx, field, rawVal) {
-      state.months[mIdx].road[field] = Number(rawVal) || 0;
+    function updateRoadMonthCell(mIdx, field, val) {
+      if (!state.months[mIdx]) return;
+      state.months[mIdx].road[field] = Number(val) || 0;
       persistState(true);
       renderRoadTab();
     }
@@ -1915,7 +2101,7 @@ create policy "almae_public_rw"
     function addCustomRoadItem() {
       state.customRoadItems.push({
         id: 'rd-' + Date.now(),
-        label: 'Nouveau frais de route',
+        label: 'Frais de route divers',
         entity: 'payan',
         amount: 0
       });
@@ -1938,9 +2124,8 @@ create policy "almae_public_rw"
 
     function renderRoadTab() {
       const mult = getEmptyMultiplier();
-      const emptyPct = Number(state.settings.emptyRatePct) || 0;
-      document.getElementById('empty-rate-slider').value = emptyPct;
-      document.getElementById('empty-rate-display').textContent = emptyPct + ' %';
+      document.getElementById('empty-rate-slider').value = state.settings.emptyRatePct;
+      document.getElementById('empty-rate-display').textContent = state.settings.emptyRatePct + ' %';
       document.getElementById('road-multiplier-badge').textContent = '× ' + fmtNum(mult, 2);
       document.getElementById('road-split-mode').value = state.settings.roadSplitMode || 'km';
 
@@ -1948,140 +2133,155 @@ create policy "almae_public_rw"
       const btnKm = document.getElementById('btn-road-mode-km');
       if (state.settings.roadMode === 'km') {
         btnKm.className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-950 text-left transition';
-        btnFlat.className = 'p-3 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left transition';
+        btnFlat.className = 'p-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-left transition';
       } else {
         btnFlat.className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-950 text-left transition';
-        btnKm.className = 'p-3 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-left transition';
+        btnKm.className = 'p-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-left transition';
       }
 
-      // Synchroniser les champs par défaut avec le mois de janvier
-      document.getElementById('def-fuel-payan').value = state.months[0].road.fuelPayan;
-      document.getElementById('def-fuel-acm').value = state.months[0].road.fuelAcm;
-      document.getElementById('def-entretien').value = state.months[0].road.entretien;
-      document.getElementById('def-peages').value = state.months[0].road.peages;
+      document.getElementById('def-fuel-payan').value = state.settings.defaultFuelPayan;
+      document.getElementById('def-fuel-acm').value = state.settings.defaultFuelAcm;
+      document.getElementById('def-entretien').value = state.settings.defaultEntretien;
+      document.getElementById('def-peages').value = state.settings.defaultPeages;
 
       const computed = computeAllMonths();
-      let annKmReal = 0, annPayanKmReal = 0, annAcmKmReal = 0;
-      let annFP = 0, annFA = 0, annEnt = 0, annPea = 0, annExt = 0, annRoadTot = 0;
-      let annPayanRoad = 0, annAcmRoad = 0;
-      let annFleetFix = 0;
+      let totKmReal = 0, totPayanKmReal = 0, totAcmKmReal = 0;
+      let totFP = 0, totFA = 0, totEnt = 0, totPea = 0, totExt = 0, totRoad = 0;
+      let totPayanRoad = 0, totAcmRoad = 0;
 
       computed.forEach(function (c) {
-        annKmReal += c.all.kmReal;
-        annPayanKmReal += c.payan.kmReal;
-        annAcmKmReal += c.acm.kmReal;
-        annFP += c.all.fuelPayan;
-        annFA += c.all.fuelAcm;
-        annEnt += c.all.entretien;
-        annPea += c.all.peages;
-        annExt += c.all.extraRoad;
-        annRoadTot += c.all.road;
-        annPayanRoad += c.payan.road;
-        annAcmRoad += c.acm.road;
-        annFleetFix += c.payan.fixed + c.acm.fixed;
+        totKmReal += c.all.kmReal;
+        totPayanKmReal += c.payan.kmReal;
+        totAcmKmReal += c.acm.kmReal;
+        totFP += c.all.fuelPayan;
+        totFA += c.all.fuelAcm;
+        totEnt += c.all.entretien;
+        totPea += c.all.peages;
+        totExt += c.all.extraRoad;
+        totRoad += c.all.road;
+        totPayanRoad += c.payan.road;
+        totAcmRoad += c.acm.road;
       });
 
-      document.getElementById('unit-fuel-payan').textContent = (annPayanKmReal > 0 ? fmtNum(annFP / annPayanKmReal, 3) : '0,000') + ' €/km réel (' + fmtEUR(annFP / 12, 0) + '/m)';
-      document.getElementById('unit-fuel-acm').textContent = (annAcmKmReal > 0 ? fmtNum(annFA / annAcmKmReal, 3) : '0,000') + ' €/km réel (' + fmtEUR(annFA / 12, 0) + '/m)';
-      document.getElementById('unit-entretien').textContent = (annKmReal > 0 ? fmtNum(annEnt / annKmReal, 3) : '0,000') + ' €/km réel (' + fmtEUR(annEnt / 12, 0) + '/m)';
-      document.getElementById('unit-peages').textContent = (annKmReal > 0 ? fmtNum(annPea / annKmReal, 3) : '0,000') + ' €/km réel (' + fmtEUR(annPea / 12, 0) + '/m)';
+      document.getElementById('unit-fuel-payan').textContent = (totPayanKmReal > 0 ? fmtNum(totFP / totPayanKmReal, 3) : '0,000') + ' €/km réel (' + fmtEUR(totFP / 12, 0) + '/m)';
+      document.getElementById('unit-fuel-acm').textContent = (totAcmKmReal > 0 ? fmtNum(totFA / totAcmKmReal, 3) : '0,000') + ' €/km réel (' + fmtEUR(totFA / 12, 0) + '/m)';
+      document.getElementById('unit-entretien').textContent = (totKmReal > 0 ? fmtNum(totEnt / totKmReal, 3) : '0,000') + ' €/km réel (' + fmtEUR(totEnt / 12, 0) + '/m)';
+      document.getElementById('unit-peages').textContent = (totKmReal > 0 ? fmtNum(totPea / totKmReal, 3) : '0,000') + ' €/km réel (' + fmtEUR(totPea / 12, 0) + '/m)';
 
       document.getElementById('road-totals-banner').innerHTML =
-        '<div class="text-slate-800">Total Groupe : <span class="text-blue-700 text-sm">' + fmtEUR(annRoadTot / 12, 0) + ' / mois</span> (' + fmtEUR(annRoadTot, 0) + ' / an)</div>' +
-        '<div class="flex gap-3">' +
-          '<span class="text-blue-700">Payan : ' + fmtEUR(annPayanRoad / 12, 0) + '/m</span>' +
-          '<span class="text-emerald-700">ACM : ' + fmtEUR(annAcmRoad / 12, 0) + '/m</span>' +
-        '</div>';
+        '<div class="text-slate-700">Payan : <span class="text-blue-700">' + fmtEUR(totPayanRoad / 12, 0) + '/m</span> • ACM : <span class="text-emerald-700">' + fmtEUR(totAcmRoad / 12, 0) + '/m</span></div>' +
+        '<div class="text-slate-900">Total Groupe : <span class="text-amber-700">' + fmtEUR(totRoad / 12, 0) + '/mois</span> (' + fmtEUR(totRoad, 0) + '/an)</div>';
 
-      // Repère Flotte complète (Route + Crédits + Assurances flottes)
-      const fullFleetAn = annRoadTot + annFleetFix;
-      document.getElementById('fleet-tco-box').innerHTML =
-        '<div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">' +
-          '<div class="text-[11px] font-bold uppercase text-amber-800">Frais de Route seuls</div>' +
-          '<div class="text-lg font-extrabold text-amber-950 mt-0.5 tabular">' + fmtEUR(annRoadTot / 12, 0) + ' / mois</div>' +
-          '<div class="text-[11px] text-amber-800 mt-0.5 tabular">' + fmtNum(annKmReal > 0 ? annRoadTot / annKmReal : 0, 3) + ' €/km réel • ' + fmtEUR(annRoadTot, 0) + '/an</div>' +
-        '</div>' +
-        '<div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200">' +
-          '<div class="text-[11px] font-bold uppercase text-slate-600">Flotte complète (+ Crédits &amp; Assur.)</div>' +
-          '<div class="text-lg font-extrabold text-slate-900 mt-0.5 tabular">' + fmtEUR(fullFleetAn / 12, 0) + ' / mois</div>' +
-          '<div class="text-[11px] text-slate-600 mt-0.5 tabular">' + fmtNum(annKmReal > 0 ? fullFleetAn / annKmReal : 0, 3) + ' €/km réel • ' + fmtEUR(fullFleetAn, 0) + '/an</div>' +
-        '</div>';
-
-      // Champs libres frais de route
-      const customBox = document.getElementById('custom-road-list');
+      // Champs libres Frais de route
+      const customEl = document.getElementById('custom-road-list');
       if (!state.customRoadItems.length) {
-        customBox.innerHTML = '<div class="text-xs text-slate-400 italic p-3 rounded-xl bg-slate-50 border border-dashed border-slate-200">Aucun champ libre ajouté. Cliquez sur "Ajouter un champ €" pour ajouter lavage, parking, cartes carburant...</div>';
+        customEl.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500 text-center">Aucun champ libre supplémentaire ajouté (cliquez sur "Ajouter un champ €" pour en créer).</div>';
       } else {
-        customBox.innerHTML = state.customRoadItems.map(function (it, i) {
+        customEl.innerHTML = state.customRoadItems.map(function (it, i) {
           return '<div class="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">' +
-            '<input type="text" value="' + escHTML(it.label) + '" onchange="updateCustomRoadItem(' + i + ',\'label\',this.value)" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold" />' +
-            '<select onchange="updateCustomRoadItem(' + i + ',\'entity\',this.value)" class="px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">' +
+            '<input type="text" value="' + escHTML(it.label) + '" onchange="updateCustomRoadItem(' + i + ',\'label\',this.value)" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold" />' +
+            '<select onchange="updateCustomRoadItem(' + i + ',\'entity\',this.value)" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold">' +
               '<option value="payan"' + (it.entity === 'payan' ? ' selected' : '') + '>Payan</option>' +
               '<option value="acm"' + (it.entity === 'acm' ? ' selected' : '') + '>ACM</option>' +
-              '<option value="almae"' + (it.entity === 'almae' ? ' selected' : '') + '>Commun</option>' +
+              '<option value="almae"' + (it.entity === 'almae' ? ' selected' : '') + '>Holding SEYAXO</option>' +
             '</select>' +
-            '<input type="number" step="10" value="' + it.amount + '" onchange="updateCustomRoadItem(' + i + ',\'amount\',this.value)" class="num-input w-24 text-right px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold" />' +
-            '<button onclick="deleteCustomRoadItem(' + i + ')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition" title="Supprimer">' +
-              '<i data-lucide="trash-2" class="w-4 h-4"></i>' +
-            '</button>' +
+            '<input type="number" step="50" value="' + it.amount + '" onchange="updateCustomRoadItem(' + i + ',\'amount\',this.value)" class="num-input w-24 text-right px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold" />' +
+            '<button onclick="deleteCustomRoadItem(' + i + ')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100"><i data-lucide="trash-2" class="w-4 h-4"></i></button>' +
           '</div>';
         }).join('');
       }
 
+      // Repère Flotte complète (Route + Crédits & Assurances flotte)
+      const fleetFixedMonthly = sumCustomList(state.fixedCharges, 'payan') + sumCustomList(state.fixedCharges, 'acm');
+      const fullFleetAnnual = totRoad + fleetFixedMonthly * 12;
+      document.getElementById('fleet-tco-box').innerHTML =
+        '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 tabular">' +
+          '<div class="text-[11px] font-bold text-amber-800 uppercase">Frais de Route seuls</div>' +
+          '<div class="text-base font-extrabold text-amber-950 mt-0.5">' + fmtEUR(totRoad / 12, 0) + ' / mois</div>' +
+          '<div class="text-[11px] text-amber-800">' + (totKmReal > 0 ? fmtNum(totRoad / totKmReal, 3) : '0,000') + ' €/km réel parcouru</div>' +
+        '</div>' +
+        '<div class="p-3 rounded-xl bg-slate-900 text-white tabular">' +
+          '<div class="text-[11px] font-bold text-slate-300 uppercase">Flotte complète (+ Crédits &amp; Assur.)</div>' +
+          '<div class="text-base font-extrabold text-white mt-0.5">' + fmtEUR(fullFleetAnnual / 12, 0) + ' / mois</div>' +
+          '<div class="text-[11px] text-amber-300">' + (totKmReal > 0 ? fmtNum(fullFleetAnnual / totKmReal, 3) : '0,000') + ' €/km réel tout compris</div>' +
+        '</div>';
+
       // Tableau mensuel des frais de route
       const isKmMode = state.settings.roadMode === 'km';
-      const tbody = document.getElementById('road-monthly-tbody');
-      tbody.innerHTML = computed.map(function (c) {
-        const m = state.months[c.idx];
-        const disabledAttr = isKmMode ? 'disabled title="Passez en mode Forfaits mémorisés pour éditer ce mois"' : '';
-        const inputCls = isKmMode
-          ? 'w-24 text-right px-2 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold border border-transparent'
-          : 'num-input w-24 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold';
-
+      document.getElementById('road-monthly-tbody').innerHTML = computed.map(function (c, idx) {
+        const mRaw = state.months[idx].road;
+        const cellOrInput = function (field, calcVal) {
+          if (isKmMode) {
+            return '<span class="font-semibold text-slate-700">' + fmtEUR(calcVal, 0) + '</span>';
+          }
+          return '<input type="number" step="100" value="' + mRaw[field] + '" onchange="updateRoadMonthCell(' + idx + ',\'' + field + '\',this.value)" class="num-input w-24 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-bold text-slate-800" />';
+        };
         return '<tr class="hover:bg-slate-50">' +
           '<td class="py-2.5 px-4 font-bold text-slate-900">' + c.name + '</td>' +
-          '<td class="py-2.5 px-2 text-right text-amber-700 font-medium">' + fmtNum(Math.round(c.all.kmReal)) + ' km</td>' +
-          '<td class="py-2.5 px-2 text-right"><input type="number" step="50" ' + disabledAttr + ' value="' + Math.round(isKmMode ? c.all.fuelPayan : m.road.fuelPayan) + '" onchange="updateRoadMonthCell(' + c.idx + ',\'fuelPayan\',this.value)" class="' + inputCls + '" /></td>' +
-          '<td class="py-2.5 px-2 text-right"><input type="number" step="50" ' + disabledAttr + ' value="' + Math.round(isKmMode ? c.all.fuelAcm : m.road.fuelAcm) + '" onchange="updateRoadMonthCell(' + c.idx + ',\'fuelAcm\',this.value)" class="' + inputCls + '" /></td>' +
-          '<td class="py-2.5 px-2 text-right"><input type="number" step="50" ' + disabledAttr + ' value="' + Math.round(isKmMode ? c.all.entretien : m.road.entretien) + '" onchange="updateRoadMonthCell(' + c.idx + ',\'entretien\',this.value)" class="' + inputCls + '" /></td>' +
-          '<td class="py-2.5 px-2 text-right"><input type="number" step="50" ' + disabledAttr + ' value="' + Math.round(isKmMode ? c.all.peages : m.road.peages) + '" onchange="updateRoadMonthCell(' + c.idx + ',\'peages\',this.value)" class="' + inputCls + '" /></td>' +
-          '<td class="py-2.5 px-2 text-right text-slate-600 font-semibold">' + fmtEUR(c.all.extraRoad, 0) + '</td>' +
+          '<td class="py-2.5 px-2 text-right text-amber-700 font-semibold">' + fmtNum(Math.round(c.all.kmReal)) + ' km</td>' +
+          '<td class="py-2.5 px-2 text-right">' + cellOrInput('fuelPayan', c.all.fuelPayan) + '</td>' +
+          '<td class="py-2.5 px-2 text-right">' + cellOrInput('fuelAcm', c.all.fuelAcm) + '</td>' +
+          '<td class="py-2.5 px-2 text-right">' + cellOrInput('entretien', c.all.entretien) + '</td>' +
+          '<td class="py-2.5 px-2 text-right">' + cellOrInput('peages', c.all.peages) + '</td>' +
+          '<td class="py-2.5 px-2 text-right text-slate-600">' + fmtEUR(c.all.extraRoad, 0) + '</td>' +
           '<td class="py-2.5 px-4 text-right font-extrabold text-slate-900">' + fmtEUR(c.all.road, 0) + '</td>' +
         '</tr>';
       }).join('');
 
       document.getElementById('road-monthly-tfoot').innerHTML =
         '<tr>' +
-          '<td class="py-4 px-4 uppercase text-xs">TOTAL ANNUEL ' + activeYear + '</td>' +
-          '<td class="py-4 px-2 text-right text-amber-300">' + fmtNum(Math.round(annKmReal)) + ' km</td>' +
-          '<td class="py-4 px-2 text-right">' + fmtEUR(annFP, 0) + '</td>' +
-          '<td class="py-4 px-2 text-right">' + fmtEUR(annFA, 0) + '</td>' +
-          '<td class="py-4 px-2 text-right">' + fmtEUR(annEnt, 0) + '</td>' +
-          '<td class="py-4 px-2 text-right">' + fmtEUR(annPea, 0) + '</td>' +
-          '<td class="py-4 px-2 text-right">' + fmtEUR(annExt, 0) + '</td>' +
-          '<td class="py-4 px-4 text-right text-amber-300">' + fmtEUR(annRoadTot, 0) + '</td>' +
+          '<td class="py-3.5 px-4 uppercase text-xs">TOTAL ANNUEL ' + activeYear + '</td>' +
+          '<td class="py-3.5 px-2 text-right text-amber-300">' + fmtNum(Math.round(totKmReal)) + ' km</td>' +
+          '<td class="py-3.5 px-2 text-right">' + fmtEUR(totFP, 0) + '</td>' +
+          '<td class="py-3.5 px-2 text-right">' + fmtEUR(totFA, 0) + '</td>' +
+          '<td class="py-3.5 px-2 text-right">' + fmtEUR(totEnt, 0) + '</td>' +
+          '<td class="py-3.5 px-2 text-right">' + fmtEUR(totPea, 0) + '</td>' +
+          '<td class="py-3.5 px-2 text-right">' + fmtEUR(totExt, 0) + '</td>' +
+          '<td class="py-3.5 px-4 text-right text-amber-300">' + fmtEUR(totRoad, 0) + '</td>' +
         '</tr>';
 
       if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
     }
 
     // =========================================================================
-    // 9. RENDU ONGLET 4 : CHARGES FIXES MÉMORISÉES
+    // 9. RENDU ONGLET 4 : CHARGES FIXES MÉMORISÉES (MENSUEL / ANNUEL / HT AUTO)
     // =========================================================================
     function addFixedChargeItem() {
       state.fixedCharges.push({
         id: 'fx-' + Date.now(),
         label: 'Nouvelle charge fixe',
         entity: 'almae',
-        amount: 0
+        amount: 0,
+        tvaRate: 20,
+        grossMonthly: 0
       });
       persistState(true);
       renderFixedTab();
     }
 
     function updateFixedItem(idx, field, val) {
-      if (!state.fixedCharges[idx]) return;
-      state.fixedCharges[idx][field] = field === 'amount' ? (Number(val) || 0) : val;
+      const it = state.fixedCharges[idx];
+      if (!it) return;
+      const tva = Number(it.tvaRate) || 0;
+
+      if (field === 'label' || field === 'entity') {
+        it[field] = val;
+      } else if (field === 'tvaRate') {
+        const newTva = Number(val) || 0;
+        const currentGross = typeof it.grossMonthly === 'number' ? it.grossMonthly : (Number(it.amount) || 0) * (1 + tva / 100);
+        it.tvaRate = newTva;
+        it.grossMonthly = currentGross;
+        it.amount = currentGross / (1 + newTva / 100);
+      } else if (field === 'grossMonthly') {
+        const mVal = Number(val) || 0;
+        it.grossMonthly = mVal;
+        it.amount = mVal / (1 + tva / 100);
+      } else if (field === 'grossAnnual') {
+        const aVal = Number(val) || 0;
+        it.grossMonthly = aVal / 12;
+        it.amount = (aVal / 12) / (1 + tva / 100);
+      }
+
       persistState(true);
       renderFixedTab();
     }
@@ -2099,55 +2299,76 @@ create policy "almae_public_rw"
     }
 
     function renderFixedTab() {
+      normalizeStateData(state);
       const mPayan = sumCustomList(state.fixedCharges, 'payan');
       const mAcm = sumCustomList(state.fixedCharges, 'acm');
       const mAlmae = sumCustomList(state.fixedCharges, 'almae');
-      const mTot = mPayan + mAcm + mAlmae;
+      const mTotHT = mPayan + mAcm + mAlmae;
+      const mTotGross = state.fixedCharges.reduce(function (acc, it) { return acc + (Number(it.grossMonthly) || 0); }, 0);
       const overridesSum = state.fixedMonthlyOverrides.reduce(function (a, b) { return a + (Number(b) || 0); }, 0);
 
       document.getElementById('fixed-summary-cards').innerHTML =
         '<div class="p-3.5 rounded-2xl bg-slate-900 text-white">' +
-          '<div class="text-[11px] uppercase font-bold text-slate-300">Total Mensuel Mémorisé</div>' +
-          '<div class="text-xl font-extrabold mt-0.5 tabular">' + fmtEUR(mTot, 0) + ' / mois</div>' +
-          '<div class="text-[11px] text-slate-300 mt-0.5 tabular">Annuel (+ ponctuels) : ' + fmtEUR(mTot * 12 + overridesSum, 0) + '</div>' +
+          '<div class="text-[11px] uppercase font-bold text-slate-300">Total Mensuel Retenu HT</div>' +
+          '<div class="text-xl font-extrabold mt-0.5 tabular">' + fmtEUR(mTotHT, 0) + ' HT / mois</div>' +
+          '<div class="text-[11px] text-slate-300 mt-0.5 tabular">Annuel HT (+ ponctuels) : ' + fmtEUR(mTotHT * 12 + overridesSum, 0) + '</div>' +
         '</div>' +
         '<div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200">' +
           '<div class="text-[11px] uppercase font-bold text-blue-700">Ambulance Payan</div>' +
-          '<div class="text-xl font-extrabold text-blue-950 mt-0.5 tabular">' + fmtEUR(mPayan, 0) + ' / mois</div>' +
-          '<div class="text-[11px] text-blue-800 mt-0.5 tabular">' + fmtEUR(mPayan * 12, 0) + ' / an</div>' +
+          '<div class="text-xl font-extrabold text-blue-950 mt-0.5 tabular">' + fmtEUR(mPayan, 0) + ' HT / mois</div>' +
+          '<div class="text-[11px] text-blue-800 mt-0.5 tabular">' + fmtEUR(mPayan * 12, 0) + ' HT / an</div>' +
         '</div>' +
         '<div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">' +
           '<div class="text-[11px] uppercase font-bold text-emerald-700">Taxi ACM</div>' +
-          '<div class="text-xl font-extrabold text-emerald-950 mt-0.5 tabular">' + fmtEUR(mAcm, 0) + ' / mois</div>' +
-          '<div class="text-[11px] text-emerald-800 mt-0.5 tabular">' + fmtEUR(mAcm * 12, 0) + ' / an</div>' +
+          '<div class="text-xl font-extrabold text-emerald-950 mt-0.5 tabular">' + fmtEUR(mAcm, 0) + ' HT / mois</div>' +
+          '<div class="text-[11px] text-emerald-800 mt-0.5 tabular">' + fmtEUR(mAcm * 12, 0) + ' HT / an</div>' +
         '</div>' +
         '<div class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200">' +
-          '<div class="text-[11px] uppercase font-bold text-slate-600">Holding Almae &amp; Commun</div>' +
-          '<div class="text-xl font-extrabold text-slate-900 mt-0.5 tabular">' + fmtEUR(mAlmae, 0) + ' / mois</div>' +
-          '<div class="text-[11px] text-slate-600 mt-0.5 tabular">' + fmtEUR(mAlmae * 12 + overridesSum, 0) + ' / an</div>' +
+          '<div class="text-[11px] uppercase font-bold text-slate-600">Holding SEYAXO &amp; Commun</div>' +
+          '<div class="text-xl font-extrabold text-slate-900 mt-0.5 tabular">' + fmtEUR(mAlmae, 0) + ' HT / mois</div>' +
+          '<div class="text-[11px] text-slate-600 mt-0.5 tabular">' + fmtEUR(mAlmae * 12 + overridesSum, 0) + ' HT / an</div>' +
         '</div>';
 
       document.getElementById('fixed-items-tbody').innerHTML = state.fixedCharges.map(function (it, i) {
+        const tva = Number(it.tvaRate) || 0;
+        const gM = Math.round((Number(it.grossMonthly) || 0) * 100) / 100;
+        const gA = Math.round(gM * 12 * 100) / 100;
+        const htM = Number(it.amount) || 0;
+        const htA = htM * 12;
+
         return '<tr class="hover:bg-slate-50">' +
-          '<td class="py-2.5 px-4"><input type="text" value="' + escHTML(it.label) + '" onchange="updateFixedItem(' + i + ',\'label\',this.value)" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold text-slate-900" /></td>' +
+          '<td class="py-2.5 px-4"><input type="text" value="' + escHTML(it.label) + '" onchange="updateFixedItem(' + i + ',\'label\',this.value)" class="w-full min-w-[160px] px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold text-slate-900" /></td>' +
           '<td class="py-2.5 px-3">' +
             '<select onchange="updateFixedItem(' + i + ',\'entity\',this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700">' +
               '<option value="payan"' + (it.entity === 'payan' ? ' selected' : '') + '>Ambulance Payan</option>' +
               '<option value="acm"' + (it.entity === 'acm' ? ' selected' : '') + '>Taxi ACM</option>' +
-              '<option value="almae"' + (it.entity === 'almae' ? ' selected' : '') + '>Holding Almae / Commun</option>' +
+              '<option value="almae"' + (it.entity === 'almae' ? ' selected' : '') + '>Holding SEYAXO / Commun</option>' +
             '</select>' +
           '</td>' +
-          '<td class="py-2.5 px-3 text-right"><input type="number" step="50" value="' + it.amount + '" onchange="updateFixedItem(' + i + ',\'amount\',this.value)" class="num-input w-28 text-right px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-extrabold text-slate-900" /></td>' +
-          '<td class="py-2.5 px-3 text-right font-bold text-slate-600 tabular">' + fmtEUR((Number(it.amount) || 0) * 12, 0) + '</td>' +
-          '<td class="py-2.5 px-3 text-center"><button onclick="deleteFixedItem(' + i + ')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition" title="Supprimer"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>' +
+          '<td class="py-2.5 px-2 text-center">' +
+            '<select onchange="updateFixedItem(' + i + ',\'tvaRate\',this.value)" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800" title="Si vous saisissez un montant TTC, choisissez la TVA pour recalculer le HT">' +
+              '<option value="0"' + (tva === 0 ? ' selected' : '') + '>0 % (HT/Exo)</option>' +
+              '<option value="5.5"' + (tva === 5.5 ? ' selected' : '') + '>5,5 %</option>' +
+              '<option value="10"' + (tva === 10 ? ' selected' : '') + '>10 %</option>' +
+              '<option value="20"' + (tva === 20 ? ' selected' : '') + '>20 %</option>' +
+            '</select>' +
+          '</td>' +
+          '<td class="py-2.5 px-3 text-right"><input type="number" step="0.01" value="' + gM + '" onchange="updateFixedItem(' + i + ',\'grossMonthly\',this.value)" class="num-input w-28 text-right px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-bold text-slate-900" /></td>' +
+          '<td class="py-2.5 px-3 text-right"><input type="number" step="1" value="' + gA + '" onchange="updateFixedItem(' + i + ',\'grossAnnual\',this.value)" class="num-input w-28 text-right px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50/40 font-extrabold text-blue-950" title="Saisissez le montant annuel : le mensuel et le HT se recalculent automatiquement" /></td>' +
+          '<td class="py-2.5 px-3 text-right tabular">' +
+            '<div class="font-extrabold text-blue-800">' + fmtEUR(htM, 2) + ' /m</div>' +
+            '<div class="text-[11px] font-semibold text-slate-500">' + fmtEUR(htA, 0) + ' HT/an</div>' +
+          '</td>' +
+          '<td class="py-2.5 px-2 text-center"><button onclick="deleteFixedItem(' + i + ')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition" title="Supprimer"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>' +
         '</tr>';
       }).join('');
 
       document.getElementById('fixed-items-tfoot').innerHTML =
         '<tr>' +
-          '<td class="py-3.5 px-4 uppercase text-xs" colspan="2">TOTAL CHARGES FIXES RÉCURRENTES</td>' +
-          '<td class="py-3.5 px-3 text-right text-amber-300">' + fmtEUR(mTot, 0) + ' / mois</td>' +
-          '<td class="py-3.5 px-3 text-right">' + fmtEUR(mTot * 12, 0) + ' / an</td>' +
+          '<td class="py-3.5 px-4 uppercase text-xs" colspan="3">TOTAL CHARGES FIXES RÉCURRENTES</td>' +
+          '<td class="py-3.5 px-3 text-right text-slate-300">' + fmtEUR(mTotGross, 0) + ' /m</td>' +
+          '<td class="py-3.5 px-3 text-right text-slate-300">' + fmtEUR(mTotGross * 12, 0) + ' /an</td>' +
+          '<td class="py-3.5 px-3 text-right text-amber-300">' + fmtEUR(mTotHT, 0) + ' HT/m<br><span class="text-[11px] text-white">' + fmtEUR(mTotHT * 12, 0) + ' HT/an</span></td>' +
           '<td></td>' +
         '</tr>';
 
@@ -2205,7 +2426,7 @@ create policy "almae_public_rw"
             '<select onchange="updateCustomSalaryItem(' + i + ',\'entity\',this.value)" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-xs font-bold">' +
               '<option value="payan"' + (it.entity === 'payan' ? ' selected' : '') + '>Payan</option>' +
               '<option value="acm"' + (it.entity === 'acm' ? ' selected' : '') + '>ACM</option>' +
-              '<option value="almae"' + (it.entity === 'almae' ? ' selected' : '') + '>Holding Almae</option>' +
+              '<option value="almae"' + (it.entity === 'almae' ? ' selected' : '') + '>Holding SEYAXO</option>' +
             '</select>' +
             '<input type="number" step="100" value="' + it.amount + '" onchange="updateCustomSalaryItem(' + i + ',\'amount\',this.value)" class="num-input w-28 text-right px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white text-xs font-bold" />' +
             '<span class="text-[11px] font-semibold text-indigo-700">/mois</span>' +
@@ -2267,7 +2488,7 @@ create policy "almae_public_rw"
           const parsed = JSON.parse(raw);
           sbConfig.url = parsed.url || '';
           sbConfig.anonKey = parsed.anonKey || '';
-          sbConfig.workspaceId = parsed.workspaceId || ('almae-' + activeYear);
+          sbConfig.workspaceId = (parsed.workspaceId || ('seyaxo-' + activeYear)).replace(/^almae-/, 'seyaxo-');
           sbConfig.autoSync = parsed.autoSync !== false;
         }
       } catch (e) {}
@@ -2293,7 +2514,7 @@ create policy "almae_public_rw"
       const a = document.getElementById('sb-autosync');
       if (u) sbConfig.url = u.value.trim();
       if (k) sbConfig.anonKey = k.value.trim();
-      if (w) sbConfig.workspaceId = w.value.trim() || ('almae-' + activeYear);
+      if (w) sbConfig.workspaceId = w.value.trim() || ('seyaxo-' + activeYear);
       if (a) sbConfig.autoSync = a.checked;
       try {
         localStorage.setItem(SB_CONFIG_KEY, JSON.stringify(sbConfig));
@@ -2315,17 +2536,6 @@ create policy "almae_public_rw"
       }
     }
 
-    async function quickCloudSave() {
-      readSupabaseInputs();
-      if (!sbConfig.url || !sbConfig.anonKey) {
-        switchTab('cloud');
-        showToast('Configurez vos clés Supabase dans cet onglet pour activer le Cloud', 'info');
-        return;
-      }
-      if (!supabaseClient) initSupabaseClient();
-      await pushStateToSupabase(false);
-    }
-
     async function testAndConnectSupabase() {
       readSupabaseInputs();
       if (!sbConfig.url || !sbConfig.anonKey) {
@@ -2338,7 +2548,7 @@ create policy "almae_public_rw"
       }
       try {
         const res = await supabaseClient
-          .from('almae_pilotage')
+          .from('seyaxo_pilotage')
           .select('workspace_id, updated_at')
           .eq('workspace_id', sbConfig.workspaceId)
           .maybeSingle();
@@ -2363,9 +2573,9 @@ create policy "almae_public_rw"
     async function pushStateToSupabase(silent) {
       if (!supabaseClient) return;
       try {
-        const wsId = sbConfig.workspaceId || ('almae-' + activeYear);
+        const wsId = sbConfig.workspaceId || ('seyaxo-' + activeYear);
         const res = await supabaseClient
-          .from('almae_pilotage')
+          .from('seyaxo_pilotage')
           .upsert({
             workspace_id: wsId,
             payload: state,
@@ -2392,16 +2602,16 @@ create policy "almae_public_rw"
       }
       if (!supabaseClient) initSupabaseClient();
       try {
-        const wsId = sbConfig.workspaceId || ('almae-' + activeYear);
+        const wsId = sbConfig.workspaceId || ('seyaxo-' + activeYear);
         const res = await supabaseClient
-          .from('almae_pilotage')
+          .from('seyaxo_pilotage')
           .select('payload, updated_at')
           .eq('workspace_id', wsId)
           .maybeSingle();
 
         if (res.error) throw res.error;
         if (res.data && res.data.payload && Array.isArray(res.data.payload.months)) {
-          state = res.data.payload;
+          state = normalizeStateData(res.data.payload);
           localStorage.setItem(getYearStorageKey(activeYear), JSON.stringify(state));
           setTaxBasis(state.settings.taxBasis || 'ht');
           renderAll();
@@ -2410,53 +2620,48 @@ create policy "almae_public_rw"
           showToast('Aucune donnée encore enregistrée sous "' + wsId + '" (cliquez sur Sauvegarder vers Supabase)', 'info');
         }
       } catch (err) {
-        if (!silentIfMissing) showToast('Erreur lecture Supabase : ' + (err.message || 'Vérifiez la table almae_pilotage'), 'error');
+        if (!silentIfMissing) showToast('Erreur lecture Supabase : ' + (err.message || 'Vérifiez la table seyaxo_pilotage'), 'error');
       }
     }
 
     function copySupabaseSQL() {
-      const sqlText = document.getElementById('supabase-sql-block').textContent;
+      const sqlEl = document.getElementById('supabase-sql-block');
+      if (!sqlEl) return;
       const ta = document.createElement('textarea');
-      ta.value = sqlText;
+      ta.value = sqlEl.textContent;
       ta.style.position = 'fixed';
-      ta.style.opacity = '0';
+      ta.style.left = '-9999px';
       document.body.appendChild(ta);
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('Script SQL copié dans le presse-papiers !');
-      } catch (err) {
-        showToast('Sélectionnez le texte SQL manuellement pour le copier', 'warning');
+        showToast('Script SQL copié ! Collez-le dans Supabase SQL Editor.');
+      } catch (e) {
+        showToast('Sélectionnez le texte SQL manuellement pour le copier.', 'warning');
       }
       document.body.removeChild(ta);
     }
 
-    // Export du fichier index.html autonome pour GitHub Pages
     function downloadStandaloneHTML() {
       readSupabaseInputs();
-      const openScr = '<' + 'script id="almae-preloaded-data">';
-      const closeScr = '</' + 'script>';
-      const closeHd = '</' + 'head>';
-      const doctype = '<!' + 'DOCTYPE html>\n';
+      const sOpen = '<' + 'script>';
+      const sClose = '</' + 'script>';
+      const hClose = '</' + 'head>';
+      const safeStateJSON = JSON.stringify(state).replace(/<\//g, '<\\/');
+      const safeSbJSON = JSON.stringify(sbConfig).replace(/<\//g, '<\\/');
+      const preloadSnippet =
+        sOpen +
+        'window.__PRELOADED_ALMAE_V2__ = ' + safeStateJSON + ';' +
+        'window.__PRELOADED_SB_CFG_V2__ = ' + safeSbJSON + ';' +
+        sClose;
 
-      const clone = document.documentElement.cloneNode(true);
-      const oldPreload = clone.querySelector('#almae-preloaded-data');
-      if (oldPreload) oldPreload.remove();
-
-      const safeState = JSON.stringify(state).replace(/</g, '\\u003c');
-      const safeCfg = JSON.stringify(sbConfig).replace(/</g, '\\u003c');
-      const preloadBlock = openScr
-        + 'window.__PRELOADED_ALMAE_V2__ = ' + safeState + '; '
-        + 'window.__PRELOADED_SB_CFG_V2__ = ' + safeCfg + ';'
-        + closeScr;
-
-      let htmlSource = doctype + clone.outerHTML;
-      const hdPos = htmlSource.indexOf(closeHd);
-      if (hdPos !== -1) {
-        htmlSource = htmlSource.slice(0, hdPos) + preloadBlock + '\n' + htmlSource.slice(hdPos);
+      let fullDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const idxHead = fullDoc.indexOf(hClose);
+      if (idxHead !== -1) {
+        fullDoc = fullDoc.slice(0, idxHead) + '\n  ' + preloadSnippet + '\n' + fullDoc.slice(idxHead);
       }
 
-      const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8' });
+      const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2465,7 +2670,7 @@ create policy "almae_public_rw"
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Fichier index.html téléchargé et prêt pour GitHub Pages !');
+      showToast('Fichier index.html prêt pour GitHub Pages téléchargé !');
     }
 
     function exportStateJSON() {
@@ -2473,7 +2678,7 @@ create policy "almae_public_rw"
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'almae-pilotage-' + activeYear + '-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.download = 'pilotage-seyaxo-' + activeYear + '-' + new Date().toISOString().slice(0, 10) + '.json';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2489,7 +2694,7 @@ create policy "almae_public_rw"
         try {
           const parsed = JSON.parse(e.target.result);
           if (parsed && Array.isArray(parsed.months) && parsed.months.length === 12) {
-            state = parsed;
+            state = normalizeStateData(parsed);
             state.version = 2;
             persistState(true);
             renderAll();
@@ -2505,10 +2710,319 @@ create policy "almae_public_rw"
       reader.readAsText(file);
     }
 
+    // =========================================================================
+    // 12. EXPORT PDF COMPLET & CSV
+    // =========================================================================
+    function pdfFmt(val, dec) {
+      return fmtEUR(val, typeof dec === 'number' ? dec : 0).replace(/\u202f|\u00a0/g, ' ');
+    }
+
+    function pdfNum(val, dec) {
+      return fmtNum(val, typeof dec === 'number' ? dec : 0).replace(/\u202f|\u00a0/g, ' ');
+    }
+
+    function exportCompletePDF() {
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('Module PDF indisponible hors ligne, ouverture de l\'impression PDF...', 'info');
+          window.print();
+          return;
+        }
+
+        const jsPDF = window.jspdf.jsPDF;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const basisUpper = state.settings.taxBasis.toUpperCase();
+        const todayStr = new Date().toLocaleDateString('fr-FR');
+        const mult = getEmptyMultiplier();
+
+        const fullAll = computePeriodSummary('all', 'all');
+        const fullPayan = computePeriodSummary('all', 'payan');
+        const fullAcm = computePeriodSummary('all', 'acm');
+        const fullAlmae = computePeriodSummary('all', 'almae');
+        const tot = fullAll.totals;
+
+        // === EN-TÊTE PAGE 1 ===
+        doc.setFillColor(15, 23, 42);
+        doc.rect(0, 0, 210, 28, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(16);
+        doc.text('PILOTAGE SEYAXO — Bilan Complet ' + activeYear, 14, 13);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        doc.text('Ambulance Payan • Taxi ACM • Holding SEYAXO  |  Base : CA ' + basisUpper + '  |  Édité le ' + todayStr, 14, 21);
+
+        let curY = 35;
+
+        // === ENCADRÉ COMPARATIF N vs N-1 (SI 2027+) ===
+        const yoy = buildYoYMetrics('all', 'all');
+        if (yoy && !yoy.waitingData) {
+          const isGood = yoy.verdictType === 'good';
+          const isBad = yoy.verdictType === 'bad';
+          doc.setFillColor(isGood ? 236 : isBad ? 255 : 239, isGood ? 253 : isBad ? 241 : 246, isGood ? 245 : isBad ? 242 : 255);
+          doc.setDrawColor(isGood ? 16 : isBad ? 225 : 37, isGood ? 185 : isBad ? 29 : 99, isGood ? 129 : isBad ? 72 : 235);
+          doc.roundedRect(14, curY, 182, 20, 2.5, 2.5, 'FD');
+          doc.setTextColor(15, 23, 42);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10);
+          doc.text(yoy.verdictBadge + ' — ' + yoy.verdictTitle, 18, curY + 7);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.5);
+          doc.text(yoy.scopeDesc + ' | Écart Reste à gagner : ' + (yoy.deltaNet >= 0 ? '+' : '') + pdfFmt(yoy.deltaNet, 0) + ' | CA : ' + (yoy.deltaCA >= 0 ? '+' : '') + pdfFmt(yoy.deltaCA, 0), 18, curY + 14);
+          curY += 25;
+        }
+
+        // === 1. SYNTHÈSE GLOBALE & PAR SOCIÉTÉ ===
+        doc.setTextColor(15, 23, 42);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.text('1. Synthèse Groupe & Contribution par Entité (' + activeYear + ')', 14, curY);
+
+        doc.autoTable({
+          startY: curY + 3,
+          head: [['Entité', 'CA ' + basisUpper, 'Salaires', 'Charges Fixes HT', 'Frais de Route', 'Reste / Contribution']],
+          body: [
+            ['Ambulance Payan', pdfFmt(fullPayan.totals.ca), pdfFmt(fullPayan.totals.salaries), pdfFmt(fullPayan.totals.fixed), pdfFmt(fullPayan.totals.road), pdfFmt(fullPayan.totals.net)],
+            ['Taxi ACM', pdfFmt(fullAcm.totals.ca), pdfFmt(fullAcm.totals.salaries), pdfFmt(fullAcm.totals.fixed), pdfFmt(fullAcm.totals.road), pdfFmt(fullAcm.totals.net)],
+            ['Holding SEYAXO & Commun', pdfFmt(0), pdfFmt(fullAlmae.totals.salaries), pdfFmt(fullAlmae.totals.fixed), pdfFmt(fullAlmae.totals.road), pdfFmt(fullAlmae.totals.net)],
+            ['CONSOLIDÉ GROUPE', pdfFmt(tot.ca), pdfFmt(tot.salaries), pdfFmt(tot.fixed), pdfFmt(tot.road), pdfFmt(tot.net) + ' (' + pdfNum(tot.marginPct, 1) + ' %)']
+          ],
+          theme: 'grid',
+          headStyles: { fillColor: [30, 58, 138], fontSize: 8.5 },
+          styles: { fontSize: 8.2, halign: 'right' },
+          columnStyles: { 0: { halign: 'left', fontStyle: 'bold' } },
+          didParseCell: function (data) {
+            if (data.row.index === 3 && data.section === 'body') {
+              data.cell.styles.fillColor = [15, 23, 42];
+              data.cell.styles.textColor = [255, 255, 255];
+              data.cell.styles.fontStyle = 'bold';
+            }
+          }
+        });
+
+        // === 2. SYNTHÈSE MOIS PAR MOIS ===
+        curY = doc.lastAutoTable.finalY + 8;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.text('2. Alignement Mensuel : CA vs Dépenses vs Reste à Gagner', 14, curY);
+
+        const monthlyBody = fullAll.monthlyResults.map(function (r) {
+          return [
+            r.name,
+            pdfNum(r.kmBilled),
+            pdfNum(Math.round(r.kmReal)),
+            pdfFmt(r.ca),
+            pdfFmt(r.salaries),
+            pdfFmt(r.fixed),
+            pdfFmt(r.road),
+            pdfFmt(r.net),
+            pdfNum(r.marginPct, 1) + ' %'
+          ];
+        });
+        monthlyBody.push([
+          'TOTAL ' + activeYear,
+          pdfNum(tot.kmBilled),
+          pdfNum(Math.round(tot.kmReal)),
+          pdfFmt(tot.ca, 2),
+          pdfFmt(tot.salaries),
+          pdfFmt(tot.fixed),
+          pdfFmt(tot.road),
+          pdfFmt(tot.net, 2),
+          pdfNum(tot.marginPct, 1) + ' %'
+        ]);
+
+        doc.autoTable({
+          startY: curY + 3,
+          head: [['Mois', 'Km Fact.', 'Km Réels', 'CA ' + basisUpper, 'Salaires', 'Fixes HT', 'Route', 'Reste', 'Marge']],
+          body: monthlyBody,
+          theme: 'striped',
+          headStyles: { fillColor: [15, 23, 42], fontSize: 7.8 },
+          styles: { fontSize: 7.6, halign: 'right', cellPadding: 1.8 },
+          columnStyles: { 0: { halign: 'left', fontStyle: 'bold' } },
+          didParseCell: function (data) {
+            if (data.row.index === 12 && data.section === 'body') {
+              data.cell.styles.fillColor = [15, 23, 42];
+              data.cell.styles.textColor = [255, 255, 255];
+              data.cell.styles.fontStyle = 'bold';
+            }
+          }
+        });
+
+        // === PAGE 2 : DÉTAIL CA & KILOMÈTRES PAR ACTIVITÉ ===
+        doc.addPage();
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.text('3. Détail Mensuel des Chiffres d\'Affaires & Kilomètres (' + activeYear + ')', 14, 16);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Taux à vide paramétré : ' + state.settings.emptyRatePct + ' % (Multiplicateur km réels : x' + pdfNum(mult, 2) + ')', 14, 22);
+
+        const revBody = state.months.map(function (m) {
+          const pKm = (Number(m.amb.km) || 0) + (Number(m.vsl.km) || 0) + (Number(m.fin.km) || 0);
+          const aKm = Number(m.taxi.km) || 0;
+          const mHT = (Number(m.amb.ht) || 0) + (Number(m.vsl.ht) || 0) + (Number(m.fin.ht) || 0) + (Number(m.taxi.ht) || 0);
+          const mTTC = (Number(m.amb.ttc) || 0) + (Number(m.vsl.ttc) || 0) + (Number(m.fin.ttc) || 0) + (Number(m.taxi.ttc) || 0);
+          return [
+            m.name,
+            pdfFmt(m.amb.ht),
+            pdfFmt(m.vsl.ht),
+            pdfFmt(m.fin.ht),
+            pdfFmt(m.taxi.ht),
+            pdfFmt(mHT),
+            pdfFmt(mTTC),
+            pdfNum(pKm + aKm) + ' km'
+          ];
+        });
+        doc.autoTable({
+          startY: 26,
+          head: [['Mois', 'Amb. HT', 'VSL HT', 'Fin. HT', 'Taxi HT', 'Total HT', 'Total TTC', 'Km Facturés']],
+          body: revBody,
+          theme: 'grid',
+          headStyles: { fillColor: [37, 99, 235], fontSize: 7.8 },
+          styles: { fontSize: 7.6, halign: 'right' },
+          columnStyles: { 0: { halign: 'left', fontStyle: 'bold' } }
+        });
+
+        // === 4. CHARGES FIXES MÉMORISÉES (AVEC TVA & HT) ===
+        curY = doc.lastAutoTable.finalY + 10;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.text('4. Charges Fixes Mémorisées (Mensuel, Annuel & Recalcul HT)', 14, curY);
+
+        const entityLabels = { payan: 'Ambulance Payan', acm: 'Taxi ACM', almae: 'Holding SEYAXO' };
+        const fixedBody = state.fixedCharges.map(function (it) {
+          const gM = Number(it.grossMonthly) || 0;
+          const htM = Number(it.amount) || 0;
+          return [
+            it.label,
+            entityLabels[it.entity] || 'Holding SEYAXO',
+            pdfNum(it.tvaRate || 0, 1) + ' %',
+            pdfFmt(gM, 2),
+            pdfFmt(gM * 12, 0),
+            pdfFmt(htM, 2),
+            pdfFmt(htM * 12, 0)
+          ];
+        });
+        const totFixedM = sumCustomList(state.fixedCharges, 'all');
+        const totFixedGrossM = state.fixedCharges.reduce(function (a, b) { return a + (Number(b.grossMonthly) || 0); }, 0);
+        fixedBody.push(['TOTAL CHARGES FIXES', '-', '-', pdfFmt(totFixedGrossM, 0), pdfFmt(totFixedGrossM * 12, 0), pdfFmt(totFixedM, 0), pdfFmt(totFixedM * 12, 0)]);
+
+        doc.autoTable({
+          startY: curY + 3,
+          head: [['Libellé', 'Société', 'TVA', 'Mensuel saisi', 'Annuel saisi', 'Retenu HT/m', 'Retenu HT/an']],
+          body: fixedBody,
+          theme: 'grid',
+          headStyles: { fillColor: [109, 40, 217], fontSize: 7.8 },
+          styles: { fontSize: 7.6, halign: 'right' },
+          columnStyles: { 0: { halign: 'left', fontStyle: 'bold' }, 1: { halign: 'left' } },
+          didParseCell: function (data) {
+            if (data.row.index === fixedBody.length - 1 && data.section === 'body') {
+              data.cell.styles.fillColor = [15, 23, 42];
+              data.cell.styles.textColor = [255, 255, 255];
+              data.cell.styles.fontStyle = 'bold';
+            }
+          }
+        });
+
+        // === PAGE 3 : FRAIS DE ROUTE & SALAIRES ===
+        doc.addPage();
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.text('5. Détail Mensuel des Frais de Route (' + activeYear + ')', 14, 16);
+
+        const computedMonths = computeAllMonths();
+        const roadBody = computedMonths.map(function (c) {
+          return [
+            c.name,
+            pdfNum(Math.round(c.all.kmReal)) + ' km',
+            pdfFmt(c.all.fuelPayan),
+            pdfFmt(c.all.fuelAcm),
+            pdfFmt(c.all.entretien),
+            pdfFmt(c.all.peages),
+            pdfFmt(c.all.extraRoad),
+            pdfFmt(c.all.road)
+          ];
+        });
+        roadBody.push([
+          'TOTAL ROUTE ' + activeYear,
+          pdfNum(Math.round(tot.kmReal)) + ' km',
+          pdfFmt(computedMonths.reduce(function (a, c) { return a + c.all.fuelPayan; }, 0)),
+          pdfFmt(computedMonths.reduce(function (a, c) { return a + c.all.fuelAcm; }, 0)),
+          pdfFmt(computedMonths.reduce(function (a, c) { return a + c.all.entretien; }, 0)),
+          pdfFmt(computedMonths.reduce(function (a, c) { return a + c.all.peages; }, 0)),
+          pdfFmt(computedMonths.reduce(function (a, c) { return a + c.all.extraRoad; }, 0)),
+          pdfFmt(tot.road)
+        ]);
+
+        doc.autoTable({
+          startY: 20,
+          head: [['Mois', 'Km Réels', 'Carb. Payan', 'Carb. ACM', 'Entretien', 'Péages', 'Libres', 'Total Route']],
+          body: roadBody,
+          theme: 'striped',
+          headStyles: { fillColor: [217, 119, 6], fontSize: 7.8 },
+          styles: { fontSize: 7.6, halign: 'right' },
+          columnStyles: { 0: { halign: 'left', fontStyle: 'bold' } },
+          didParseCell: function (data) {
+            if (data.row.index === 12 && data.section === 'body') {
+              data.cell.styles.fillColor = [15, 23, 42];
+              data.cell.styles.textColor = [255, 255, 255];
+              data.cell.styles.fontStyle = 'bold';
+            }
+          }
+        });
+
+        // === 6. MASSE SALARIALE DES 3 ENTITÉS ===
+        curY = doc.lastAutoTable.finalY + 10;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.text('6. Coût Salarial Mensuel — Payan, ACM & Holding SEYAXO', 14, curY);
+
+        const monthlyExtraSal = sumCustomList(state.customSalaryItems, 'all');
+        const salBody = state.months.map(function (m) {
+          const sp = Number(m.salaries.payan) || 0;
+          const sa = Number(m.salaries.acm) || 0;
+          const sh = Number(m.salaries.almae) || 0;
+          return [m.name, pdfFmt(sp), pdfFmt(sa), pdfFmt(sh), pdfFmt(monthlyExtraSal), pdfFmt(sp + sa + sh + monthlyExtraSal)];
+        });
+        salBody.push([
+          'TOTAL SALAIRES ' + activeYear,
+          pdfFmt(state.months.reduce(function (a, m) { return a + (Number(m.salaries.payan) || 0); }, 0)),
+          pdfFmt(state.months.reduce(function (a, m) { return a + (Number(m.salaries.acm) || 0); }, 0)),
+          pdfFmt(state.months.reduce(function (a, m) { return a + (Number(m.salaries.almae) || 0); }, 0)),
+          pdfFmt(monthlyExtraSal * 12),
+          pdfFmt(tot.salaries)
+        ]);
+
+        doc.autoTable({
+          startY: curY + 4,
+          head: [['Mois', 'Ambulance Payan', 'Taxi ACM', 'Holding SEYAXO', 'Champs libres', 'Total Salaires']],
+          body: salBody,
+          theme: 'striped',
+          headStyles: { fillColor: [67, 56, 202], fontSize: 7.8 },
+          styles: { fontSize: 7.6, halign: 'right' },
+          columnStyles: { 0: { halign: 'left', fontStyle: 'bold' } },
+          didParseCell: function (data) {
+            if (data.row.index === 12 && data.section === 'body') {
+              data.cell.styles.fillColor = [15, 23, 42];
+              data.cell.styles.textColor = [255, 255, 255];
+              data.cell.styles.fontStyle = 'bold';
+            }
+          }
+        });
+
+        doc.save('Pilotage-SEYAXO-' + activeYear + '-Complet.pdf');
+        showToast('PDF complet Pilotage SEYAXO ' + activeYear + ' téléchargé !');
+      } catch (err) {
+        console.error('Erreur export PDF:', err);
+        showToast('Ouverture de l\'export PDF via le navigateur...', 'info');
+        window.print();
+      }
+    }
+
     function exportSummaryCSV() {
       const scope = document.getElementById('filter-scope').value;
       const res = computePeriodSummary('all', scope);
-      const header = ['Mois', 'Km Factures', 'Km Reels', 'CA HT', 'CA TTC', 'Salaires', 'Charges Fixes', 'Frais Route', 'Reste a Gagner HT', 'Reste a Gagner TTC', 'Marge %'];
+      const header = ['Mois', 'Km Factures', 'Km Reels', 'CA HT', 'CA TTC', 'Salaires', 'Charges Fixes HT', 'Frais Route', 'Reste a Gagner HT', 'Reste a Gagner TTC', 'Marge %'];
       const rows = res.monthlyResults.map(function (r) {
         return [
           r.name,
@@ -2545,7 +3059,7 @@ create policy "almae_public_rw"
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'bilan-almae-pilotage-' + activeYear + '.csv';
+      a.download = 'bilan-pilotage-seyaxo-' + activeYear + '.csv';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2553,21 +3067,9 @@ create policy "almae_public_rw"
       showToast('Bilan ' + activeYear + ' exporté en CSV');
     }
 
-    function promptResetDefaults() {
-      openConfirmModal(
-        'Réinitialiser l\'exercice ' + activeYear + ' ?',
-        'Toutes les valeurs de l\'exercice ' + activeYear + ' reviendront à la base vérifiée : CA 3 139 937,15 € HT, Salaires 1 993 000 €, Charges fixes 32 000 €/mois et Frais de route 32 000 €/mois.',
-        function () {
-          state = getDefaultState();
-          state.year = activeYear;
-          persistState(true);
-          setTaxBasis('ht');
-          renderAll();
-          showToast('Exercice ' + activeYear + ' réinitialisé');
-        }
-      );
-    }
-
+    // =========================================================================
+    // 13. RENDU GLOBAL & DÉMARRAGE
+    // =========================================================================
     function renderYearBanner() {
       const yearSelect = document.getElementById('filter-year');
       if (yearSelect) yearSelect.value = String(activeYear);
@@ -2612,16 +3114,22 @@ create policy "almae_public_rw"
         s2.onload = function () { if (window.lucide) window.lucide.createIcons(); };
         document.head.appendChild(s2);
       }
+      if (typeof window.jspdf === 'undefined') {
+        const s3 = document.createElement(tagName);
+        s3.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+        document.head.appendChild(s3);
+      }
     }
 
-    window.onload = function () {
+    window.addEventListener('DOMContentLoaded', function () {
       ensureExternalLibraries();
       loadSupabaseConfig();
       setTaxBasis(state.settings.taxBasis || 'ht');
+      renderAll();
       if (supabaseClient) {
         loadFromSupabase(true);
       }
-    };
+    });
   </script>
 </body>
 </html>
