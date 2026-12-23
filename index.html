@@ -76,7 +76,7 @@
     }
     .fixed-charges-table {
       width: 100%;
-      min-width: 1180px;
+      min-width: 1220px;
       table-layout: fixed;
       border-collapse: separate;
       border-spacing: 0 7px;
@@ -250,6 +250,19 @@
       background: #ede9fe;
       color: #5b21b6;
       font-variant-numeric: tabular-nums;
+    }
+    .fixed-charges-table .fx-ttc-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .fixed-charges-table .fx-supplier-pill {
       display: inline-flex;
@@ -512,7 +525,7 @@
         </div>
       </div>
 
-      <!-- Barre de navigation des 5 onglets -->
+      <!-- Barre de navigation des 6 onglets -->
       <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         <button id="tab-overview" onclick="switchTab('overview')" class="tab-btn active inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
@@ -530,9 +543,13 @@
           <i data-lucide="users" class="w-4 h-4"></i>
           4. Salaires (3 Entités)
         </button>
+        <button id="tab-holding" onclick="switchTab('holding')" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
+          <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          5. Flux Holding
+        </button>
         <button id="tab-cloud" onclick="switchTab('cloud')" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
           <i data-lucide="database" class="w-4 h-4"></i>
-          5. Supabase &amp; GitHub
+          6. Supabase &amp; GitHub
         </button>
       </nav>
     </div>
@@ -586,8 +603,9 @@
               <div id="hero-net-sub" class="text-xs text-slate-300 mt-1 tabular">
                 +31 578 €/mois • Marge 12,1 %
               </div>
+              <div id="hero-holding-note" class="hidden text-[11px] text-blue-200/90 mt-1.5 pt-1.5 border-t border-white/10 tabular"></div>
             </div>
-            <div class="rounded-2xl bg-white/5 border border-white/10 px-4 py-3.5 text-xs space-y-1.5 min-w-[185px]">
+            <div class="rounded-2xl bg-white/5 border border-white/10 px-4 py-3.5 text-xs space-y-1.5 min-w-[215px]">
               <div class="flex justify-between gap-4">
                 <span class="text-slate-400">Mois positifs :</span>
                 <span id="hero-pos-months" class="font-bold text-emerald-300">10 / 12</span>
@@ -601,8 +619,12 @@
                 <span id="hero-km-real" class="font-bold text-amber-300 tabular">1 857 238 km</span>
               </div>
               <div class="flex justify-between gap-4">
-                <span class="text-slate-400">Coût route / km réel :</span>
+                <span class="text-slate-400">Route / km (HT) :</span>
                 <span id="hero-road-unit" class="font-bold text-blue-200 tabular">0,207 €</span>
+              </div>
+              <div class="flex justify-between gap-4">
+                <span class="text-slate-400">Route / km (TTC) :</span>
+                <span id="hero-road-unit-ttc" class="font-bold text-amber-200 tabular">0,207 €</span>
               </div>
             </div>
           </div>
@@ -1018,26 +1040,35 @@
             <select id="fixed-month-select" onchange="setFixedMonth(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-slate-900"></select>
           </div>
           <div class="p-3 rounded-xl bg-slate-900 text-white border border-slate-800 flex flex-col justify-center">
-            <div id="fixed-engaged-label" class="text-[10px] uppercase font-bold text-slate-300">Total engagé du mois (HT)</div>
-            <div id="fixed-engaged-total" class="text-xl font-extrabold text-white tabular mt-0.5">0 €</div>
+            <div id="fixed-engaged-label" class="text-[10px] uppercase font-bold text-slate-300">Total engagé du mois (HT / TTC)</div>
+            <div id="fixed-engaged-total" class="text-xl font-extrabold text-white tabular mt-0.5">0 € HT</div>
+            <div id="fixed-engaged-ttc" class="text-xs font-extrabold text-amber-300 tabular mt-0.5">TTC : 0 €</div>
             <div id="fixed-engaged-sub" class="text-[10px] text-emerald-300 font-semibold mt-0.5">Réel + prévisionnel restant</div>
           </div>
           <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col justify-center">
-            <div class="text-[10px] uppercase font-bold text-emerald-800">Factures réelles saisies (HT)</div>
-            <div id="fixed-month-total" class="text-xl font-extrabold text-emerald-950 tabular mt-0.5">0 €</div>
+            <div class="text-[10px] uppercase font-bold text-emerald-800">Factures réelles saisies</div>
+            <div id="fixed-month-total" class="text-xl font-extrabold text-emerald-950 tabular mt-0.5">0 € HT</div>
+            <div id="fixed-month-ttc" class="text-xs font-extrabold text-emerald-800 tabular mt-0.5">TTC : 0 €</div>
             <div id="fixed-month-sub" class="text-[10px] text-emerald-700 font-semibold mt-0.5">0 facture sur ce mois</div>
           </div>
           <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 flex flex-col justify-center">
-            <div class="text-[10px] uppercase font-bold text-indigo-800">Prévisionnel restant (HT)</div>
-            <div id="fixed-recurring-total" class="text-xl font-extrabold text-indigo-950 tabular mt-0.5">0 €</div>
+            <div class="text-[10px] uppercase font-bold text-indigo-800">Prévisionnel restant</div>
+            <div id="fixed-recurring-total" class="text-xl font-extrabold text-indigo-950 tabular mt-0.5">0 € HT</div>
+            <div id="fixed-recurring-ttc" class="text-xs font-extrabold text-indigo-800 tabular mt-0.5">TTC : 0 €</div>
             <div id="fixed-recurring-sub" class="text-[10px] text-indigo-700 font-semibold mt-0.5">Charges pas encore facturées</div>
           </div>
         </div>
         <div id="fixed-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
         <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div><h3 id="fixed-chart-title" class="font-extrabold text-slate-900">Où part l'argent ce mois-ci ? (par prestataire)</h3><p class="text-xs text-slate-500">Cumul des factures réelles et du prévisionnel restant (HT) par prestataire. <strong>Cliquez sur la pastille de couleur</strong> d'un prestataire pour changer sa couleur.</p></div>
-            <select id="fixed-chart-entity" onchange="renderFixedExpenseChart(state.fixedSelectedMonth || 0)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold"><option value="all">Toutes les sociétés</option><option value="payan">Ambulance Payan</option><option value="acm">Taxi ACM</option><option value="almae">Holding SEYAXO</option></select>
+            <div><h3 id="fixed-chart-title" class="font-extrabold text-slate-900">Où part l'argent ce mois-ci ? (par prestataire)</h3><p class="text-xs text-slate-500">Cumul des factures réelles et du prévisionnel restant (HT &amp; TTC) par prestataire. <strong>Cliquez sur la pastille de couleur</strong> pour la modifier.</p></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+                <button type="button" id="fixed-chart-tax-ht" onclick="setFixedChartTaxMode('ht')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">HT</button>
+                <button type="button" id="fixed-chart-tax-ttc" onclick="setFixedChartTaxMode('ttc')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">TTC</button>
+              </div>
+              <select id="fixed-chart-entity" onchange="renderFixedExpenseChart(state.fixedSelectedMonth || 0)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold"><option value="all">Toutes les sociétés</option><option value="payan">Ambulance Payan</option><option value="acm">Taxi ACM</option><option value="almae">Holding SEYAXO</option></select>
+            </div>
           </div>
           <div id="fixed-expense-chart" class="grid grid-cols-1 md:grid-cols-[minmax(200px,240px)_1fr] items-center gap-6">
             <div class="text-sm text-slate-400">Chargement du graphique…</div>
@@ -1151,14 +1182,14 @@
         <div class="fixed-charges-table-wrap overflow-x-auto">
           <table class="fixed-charges-table">
             <colgroup>
-              <col style="width:17%">
-              <col style="width:10%">
-              <col style="width:15%">
-              <col style="width:12%">
+              <col style="width:16%">
+              <col style="width:9%">
+              <col style="width:14%">
+              <col style="width:11%">
               <col style="width:7%">
               <col style="width:10%">
               <col style="width:12%">
-              <col style="width:11%">
+              <col style="width:15%">
               <col style="width:6%">
             </colgroup>
             <thead>
@@ -1170,7 +1201,7 @@
                 <th>TVA</th>
                 <th>Périodicité</th>
                 <th class="text-right">Prévu TTC</th>
-                <th class="text-right">Retenu ce mois (HT)</th>
+                <th class="text-right">Retenu ce mois (HT / TTC)</th>
                 <th class="text-center">Actif / Suppr.</th>
               </tr>
             </thead>
@@ -1242,7 +1273,153 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- ONGLET 5 : SUPABASE CLOUD & DÉPLOIEMENT GITHUB PAGES                -->
+    <!-- ONGLET 5 : FLUX HOLDING (REMONTÉES PAYAN & ACM -> SEYAXO)           -->
+    <!-- =================================================================== -->
+    <section id="view-holding" class="hidden space-y-6">
+      <!-- Bandeau principal + Nature + KPIs -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              Flux intra-groupe : filiales → Holding SEYAXO (neutralisés en consolidé)
+            </div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Flux Holding — Remontées de Payan &amp; ACM vers SEYAXO</h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Suivez les sommes remontées chaque mois vers la Holding SEYAXO pour couvrir ses bureaux, locaux et frais communs. Ces flux ne modifient jamais le <strong>Reste à gagner consolidé</strong> du groupe.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="holding-undo-button" onclick="undoLastChange()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200 disabled:opacity-40 disabled:cursor-not-allowed transition" disabled title="Annuler la dernière modification enregistrée">
+              <i data-lucide="undo-2" class="w-4 h-4"></i>
+              Annuler
+            </button>
+            <button onclick="exportHoldingCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Exporter CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Sélecteur Nature des remontées -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <label for="holding-nature-select" class="text-xs font-extrabold text-slate-800 shrink-0">Nature des remontées :</label>
+            <select id="holding-nature-select" onchange="setHoldingFlowNature(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-700 cursor-pointer">
+              <option value="management_fees">Management fees / Refacturation de services</option>
+              <option value="cash_transfer">Transfert de trésorerie (compte courant / dividendes)</option>
+            </select>
+          </div>
+          <p id="holding-nature-hint" class="text-[11px] text-slate-600 font-medium md:text-right max-w-md"></p>
+        </div>
+
+        <!-- 4 Cartes KPI Holding -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 tabular">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-[10.5px] uppercase font-bold text-slate-500">Besoins Holding SEYAXO</div>
+            <div id="hf-kpi-needs" class="text-xl font-extrabold text-slate-900 mt-1">235 000 €</div>
+            <div id="hf-kpi-needs-sub" class="text-[11px] text-slate-500 mt-0.5">~19 583 €/mois (salaires + charges)</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-blue-50/70 border border-blue-200">
+            <div class="text-[10.5px] uppercase font-bold text-blue-800">Remontées reçues (an)</div>
+            <div id="hf-kpi-received" class="text-xl font-extrabold text-blue-950 mt-1">0 €</div>
+            <div id="hf-kpi-received-sub" class="text-[11px] text-blue-800 mt-0.5">0 €/mois en moyenne</div>
+          </div>
+
+          <div id="hf-kpi-balance-card" class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200">
+            <div id="hf-kpi-balance-label" class="text-[10.5px] uppercase font-bold text-rose-800">Solde Holding (après remontées)</div>
+            <div id="hf-kpi-balance" class="text-xl font-extrabold text-rose-700 mt-1">-235 000 €</div>
+            <div id="hf-kpi-balance-sub" class="text-[11px] text-rose-700 mt-0.5">Couverture : 0,0 %</div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200">
+            <div class="text-[10.5px] uppercase font-bold text-emerald-800">Origine des remontées</div>
+            <div id="hf-kpi-split" class="text-sm font-extrabold text-slate-900 mt-1.5">Payan : 0 € • ACM : 0 €</div>
+            <div id="hf-kpi-split-sub" class="text-[11px] text-emerald-800 mt-1">0 % Payan / 0 % ACM</div>
+          </div>
+        </div>
+
+        <!-- Réglage rapide mensuel : Appliquer 12 mois -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+          <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-blue-950">Payan → Holding SEYAXO (€/mois)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Payan</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="hf-def-payan" type="number" min="0" step="100" class="num-input w-full px-3 py-2 rounded-lg border border-blue-200 bg-white text-sm font-bold text-blue-950" value="0" />
+              <button type="button" onclick="applyHoldingFlow12m('payan', 'hf-def-payan')" class="px-3 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shrink-0 transition">
+                Appliquer 12m
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-emerald-950">ACM → Holding SEYAXO (€/mois)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ACM</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="hf-def-acm" type="number" min="0" step="100" class="num-input w-full px-3 py-2 rounded-lg border border-emerald-200 bg-white text-sm font-bold text-emerald-950" value="0" />
+              <button type="button" onclick="applyHoldingFlow12m('acm', 'hf-def-acm')" class="px-3 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0 transition">
+                Appliquer 12m
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphique mensuel Dépenses Holding vs Remontées -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Équilibre mensuel de la Holding SEYAXO</h3>
+            <p class="text-xs text-slate-500">Comparez les dépenses de la Holding (salaires bureaux + charges) aux remontées reçues de Payan et ACM</p>
+          </div>
+          <span id="hf-chart-badge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 self-start">
+            Exercice 2026
+          </span>
+        </div>
+        <div class="relative h-[280px] w-full">
+          <canvas id="holdingFlowChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Tableau mois par mois (strictement remontées : Payan -> Holding et ACM -> Holding) -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Détail mois par mois (modifiable à tout moment)</h3>
+            <p class="text-xs text-slate-500">Chaque mois reste modifiable individuellement si le virement réel diffère du montant habituel.</p>
+          </div>
+          <button type="button" onclick="resetHoldingFlowsYear()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-bold border border-slate-200 transition self-start sm:self-auto">
+            Remettre l'année à 0 €
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm tabular">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+                <th class="py-3 px-4 font-bold">Mois</th>
+                <th class="py-3 px-3 text-right font-bold">Dép. Holding (HT / TTC)</th>
+                <th class="py-3 px-3 text-right font-bold text-blue-700">Payan → Holding (€)</th>
+                <th class="py-3 px-3 text-right font-bold text-emerald-700">ACM → Holding (€)</th>
+                <th class="py-3 px-3 text-right font-bold">Total remontées (€)</th>
+                <th class="py-3 px-3 text-right font-bold">Solde Holding (€)</th>
+                <th class="py-3 px-3 text-right font-bold">Reste Payan / ACM</th>
+                <th class="py-3 px-4 font-bold">Note / Réf.</th>
+              </tr>
+            </thead>
+            <tbody id="holding-flows-tbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="holding-flows-tfoot" class="bg-slate-900 text-white font-bold"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ONGLET 6 : SUPABASE CLOUD & DÉPLOIEMENT GITHUB PAGES                -->
     <!-- =================================================================== -->
     <section id="view-cloud" class="hidden space-y-6">
 
@@ -1518,6 +1695,7 @@ create policy "seyaxo_public_rw"
     let activeTab = 'overview';
     let mainChartInstance = null;
     let doughnutChartInstance = null;
+    let holdingChartInstance = null;
     let supabaseClient = null;
     let autoSyncTimer = null;
     let pendingConfirmCallback = null;
@@ -1553,11 +1731,14 @@ create policy "seyaxo_public_rw"
     }
 
     function refreshUndoButton() {
-      const button = document.getElementById('fixed-undo-button');
-      if (!button) return;
       const available = getUndoHistory().length > 0;
-      button.disabled = !available;
-      button.title = available ? 'Annuler la dernière modification enregistrée' : 'Aucune modification précédente à annuler';
+      const title = available ? 'Annuler la dernière modification enregistrée' : 'Aucune modification précédente à annuler';
+      ['fixed-undo-button', 'holding-undo-button'].forEach(function (id) {
+        const button = document.getElementById(id);
+        if (!button) return;
+        button.disabled = !available;
+        button.title = title;
+      });
     }
 
     function undoLastChange() {
@@ -1620,9 +1801,29 @@ create policy "seyaxo_public_rw"
         fixedInvoices: [],
         fixedSelectedMonth: 0,
         fixedTypeFilter: 'all',
+        fixedChartTaxMode: 'ht',
         fixedChargesSort: 'type',
         customRoadItems: [],
         customSalaryItems: [],
+        holdingFlows: {
+          nature: 'management_fees',
+          defaultPayan: 0,
+          defaultAcm: 0,
+          months: [
+            { payan: 0, acm: 0, note: '' },
+            { payan: 0, acm: 0, note: '' },
+            { payan: 0, acm: 0, note: '' },
+            { payan: 0, acm: 0, note: '' },
+            { payan: 0, acm: 0, note: '' },
+            { payan: 0, acm: 0, note: '' },
+            { payan: 0, acm: 0, note: '' },
+            { payan: 0, acm: 0, note: '' },
+            { payan: 0, acm: 0, note: '' },
+            { payan: 0, acm: 0, note: '' },
+            { payan: 0, acm: 0, note: '' },
+            { payan: 0, acm: 0, note: '' }
+          ]
+        },
         months: [
           {
             name: 'Janvier',
@@ -1823,10 +2024,28 @@ create policy "seyaxo_public_rw"
       if (!Array.isArray(st.fixedCharges)) st.fixedCharges = [];
       if (!Array.isArray(st.customRoadItems)) st.customRoadItems = [];
       if (!Array.isArray(st.customSalaryItems)) st.customSalaryItems = [];
+      if (!st.holdingFlows || typeof st.holdingFlows !== 'object') {
+        st.holdingFlows = { nature: 'management_fees', defaultPayan: 0, defaultAcm: 0, months: [] };
+      }
+      if (st.holdingFlows.nature !== 'cash_transfer' && st.holdingFlows.nature !== 'management_fees') {
+        st.holdingFlows.nature = 'management_fees';
+      }
+      st.holdingFlows.defaultPayan = Math.max(0, Number(st.holdingFlows.defaultPayan) || 0);
+      st.holdingFlows.defaultAcm = Math.max(0, Number(st.holdingFlows.defaultAcm) || 0);
+      if (!Array.isArray(st.holdingFlows.months)) st.holdingFlows.months = [];
+      for (let hi = 0; hi < 12; hi++) {
+        const curH = st.holdingFlows.months[hi];
+        st.holdingFlows.months[hi] = {
+          payan: Math.max(0, Number(curH && curH.payan) || 0),
+          acm: Math.max(0, Number(curH && curH.acm) || 0),
+          note: (curH && typeof curH.note === 'string') ? curH.note : ''
+        };
+      }
       if (!Array.isArray(st.fixedSuppliers)) st.fixedSuppliers = [];
       if (!Array.isArray(st.fixedInvoices)) st.fixedInvoices = [];
       if (!Number.isInteger(st.fixedSelectedMonth) || st.fixedSelectedMonth < 0 || st.fixedSelectedMonth > 11) st.fixedSelectedMonth = 0;
       if (!st.fixedTypeFilter || (st.fixedTypeFilter !== 'all' && st.fixedTypeFilter !== 'fixed' && st.fixedTypeFilter !== 'road')) st.fixedTypeFilter = 'all';
+      if (st.fixedChartTaxMode !== 'ttc' && st.fixedChartTaxMode !== 'ht') st.fixedChartTaxMode = 'ht';
       if (!Array.isArray(st.deletedSupplierIds)) st.deletedSupplierIds = [];
       if (!st.fixedChargesSort) st.fixedChargesSort = 'type';
 
@@ -2133,7 +2352,7 @@ create policy "seyaxo_public_rw"
     function switchTab(tabName) {
       if (tabName === 'road') tabName = 'fixed';
       activeTab = tabName;
-      const tabs = ['overview', 'revenue', 'fixed', 'salaries', 'cloud'];
+      const tabs = ['overview', 'revenue', 'fixed', 'salaries', 'holding', 'cloud'];
       tabs.forEach(function (t) {
         const sec = document.getElementById('view-' + t);
         const btn = document.getElementById('tab-' + t);
@@ -2228,25 +2447,41 @@ create policy "seyaxo_public_rw"
         const salTotal = salPayan + salAcm + salAlmae;
 
         const monthlyOverride = Number(st.fixedMonthlyOverrides[idx]) || 0;
-        const fixPayan = getFixedMonthlyTotal(st, idx, 'payan', 'fixed');
-        const fixAcm = getFixedMonthlyTotal(st, idx, 'acm', 'fixed');
-        const fixAlmae = getFixedMonthlyTotal(st, idx, 'almae', 'fixed') + monthlyOverride;
+        const fixPayan = getFixedMonthlyTotal(st, idx, 'payan', 'fixed', 'ht');
+        const fixAcm = getFixedMonthlyTotal(st, idx, 'acm', 'fixed', 'ht');
+        const fixAlmae = getFixedMonthlyTotal(st, idx, 'almae', 'fixed', 'ht') + monthlyOverride;
         const fixTotal = fixPayan + fixAcm + fixAlmae;
 
-        const roadPayan = getFixedMonthlyTotal(st, idx, 'payan', 'road');
-        const roadAcm = getFixedMonthlyTotal(st, idx, 'acm', 'road');
-        const roadAlmae = getFixedMonthlyTotal(st, idx, 'almae', 'road');
+        const fixPayanTTC = getFixedMonthlyTotal(st, idx, 'payan', 'fixed', 'ttc');
+        const fixAcmTTC = getFixedMonthlyTotal(st, idx, 'acm', 'fixed', 'ttc');
+        const fixAlmaeTTC = getFixedMonthlyTotal(st, idx, 'almae', 'fixed', 'ttc') + monthlyOverride;
+        const fixTotalTTC = fixPayanTTC + fixAcmTTC + fixAlmaeTTC;
+
+        const roadPayan = getFixedMonthlyTotal(st, idx, 'payan', 'road', 'ht');
+        const roadAcm = getFixedMonthlyTotal(st, idx, 'acm', 'road', 'ht');
+        const roadAlmae = getFixedMonthlyTotal(st, idx, 'almae', 'road', 'ht');
         const roadTotal = roadPayan + roadAcm + roadAlmae;
+
+        const roadPayanTTC = getFixedMonthlyTotal(st, idx, 'payan', 'road', 'ttc');
+        const roadAcmTTC = getFixedMonthlyTotal(st, idx, 'acm', 'road', 'ttc');
+        const roadAlmaeTTC = getFixedMonthlyTotal(st, idx, 'almae', 'road', 'ttc');
+        const roadTotalTTC = roadPayanTTC + roadAcmTTC + roadAlmaeTTC;
 
         const shares = getEntityShareForMonth(st, idx);
         const payanShare = shares.payan;
         const acmShare = shares.acm;
-        const roadBreakdown = getRoadCategoryBreakdown(st, idx);
+        const roadBreakdown = getRoadCategoryBreakdown(st, idx, 'ht');
+        const roadBreakdownTTC = getRoadCategoryBreakdown(st, idx, 'ttc');
         const fuelPayan = roadBreakdown.fuelPayan;
         const fuelAcm = roadBreakdown.fuelAcm;
         const entretien = roadBreakdown.entretien;
         const peages = roadBreakdown.peages;
         const epShared = entretien + peages;
+
+        const hfRow = (st.holdingFlows && Array.isArray(st.holdingFlows.months) && st.holdingFlows.months[idx]) || { payan: 0, acm: 0 };
+        const hfPayan = Math.max(0, Number(hfRow.payan) || 0);
+        const hfAcm = Math.max(0, Number(hfRow.acm) || 0);
+        const hfTotal = hfPayan + hfAcm;
 
         return {
           idx: idx,
@@ -2259,9 +2494,13 @@ create policy "seyaxo_public_rw"
             kmReal: payanKmReal,
             salaries: salPayan,
             fixed: fixPayan,
+            fixedTTC: fixPayanTTC,
             road: roadPayan,
+            roadTTC: roadPayanTTC,
             fuel: fuelPayan,
-            epShare: epShared * payanShare
+            epShare: epShared * payanShare,
+            holdingFlow: -hfPayan,
+            holdingFlowGross: hfPayan
           },
           acm: {
             nb: acmNb,
@@ -2271,9 +2510,13 @@ create policy "seyaxo_public_rw"
             kmReal: acmKmReal,
             salaries: salAcm,
             fixed: fixAcm,
+            fixedTTC: fixAcmTTC,
             road: roadAcm,
+            roadTTC: roadAcmTTC,
             fuel: fuelAcm,
-            epShare: epShared * acmShare
+            epShare: epShared * acmShare,
+            holdingFlow: -hfAcm,
+            holdingFlowGross: hfAcm
           },
           almae: {
             nb: 0,
@@ -2283,7 +2526,11 @@ create policy "seyaxo_public_rw"
             kmReal: 0,
             salaries: salAlmae,
             fixed: fixAlmae,
-            road: roadAlmae
+            fixedTTC: fixAlmaeTTC,
+            road: roadAlmae,
+            roadTTC: roadAlmaeTTC,
+            holdingFlow: hfTotal,
+            holdingFlowGross: hfTotal
           },
           all: {
             nb: totalNb,
@@ -2293,12 +2540,21 @@ create policy "seyaxo_public_rw"
             kmReal: totalKmReal,
             salaries: salTotal,
             fixed: fixTotal,
+            fixedTTC: fixTotalTTC,
             road: roadTotal,
+            roadTTC: roadTotalTTC,
             fuelPayan: fuelPayan,
             fuelAcm: fuelAcm,
             entretien: entretien,
             peages: peages,
-            extraRoad: roadBreakdown.extraRoad
+            extraRoad: roadBreakdown.extraRoad,
+            fuelPayanTTC: roadBreakdownTTC.fuelPayan,
+            fuelAcmTTC: roadBreakdownTTC.fuelAcm,
+            entretienTTC: roadBreakdownTTC.entretien,
+            peagesTTC: roadBreakdownTTC.peages,
+            extraRoadTTC: roadBreakdownTTC.extraRoad,
+            holdingFlow: 0,
+            holdingFlowGross: hfTotal
           }
         };
       });
@@ -2314,21 +2570,28 @@ create policy "seyaxo_public_rw"
         acc.kmReal += r.kmReal;
         acc.salaries += r.salaries;
         acc.fixed += r.fixed;
+        acc.fixedTTC += r.fixedTTC || 0;
         acc.road += r.road;
+        acc.roadTTC += r.roadTTC || 0;
         acc.expenses += r.expenses;
+        acc.expensesTTC += r.expensesTTC || 0;
         acc.net += r.net;
         acc.netHT += r.netHT;
         acc.netTTC += r.netTTC;
+        acc.holdingFlow += r.holdingFlow || 0;
+        acc.holdingFlowGross += r.holdingFlowGross || 0;
         if (r.net >= 0) acc.positiveMonths += 1;
         return acc;
       }, {
         nb: 0, ca: 0, caHT: 0, caTTC: 0,
         kmBilled: 0, kmReal: 0,
-        salaries: 0, fixed: 0, road: 0,
-        expenses: 0, net: 0, netHT: 0, netTTC: 0,
+        salaries: 0, fixed: 0, fixedTTC: 0, road: 0, roadTTC: 0,
+        expenses: 0, expensesTTC: 0, net: 0, netHT: 0, netTTC: 0,
+        holdingFlow: 0, holdingFlowGross: 0,
         positiveMonths: 0,
         monthCount: Math.max(1, list.length)
       });
+      totals.netAfterHolding = totals.net + totals.holdingFlow;
       totals.marginPct = totals.ca > 0 ? (totals.net / totals.ca) * 100 : 0;
       return totals;
     }
@@ -2341,11 +2604,16 @@ create policy "seyaxo_public_rw"
       const monthlyResults = allComputed.map(function (mc) {
         const block = mc[scopeVal] || mc.all;
         const ca = basis === 'ttc' ? block.ttc : block.ht;
+        const fixedTTC = Number(block.fixedTTC) || 0;
+        const roadTTC = Number(block.roadTTC) || 0;
         const expenses = block.salaries + block.fixed + block.road;
+        const expensesTTC = block.salaries + fixedTTC + roadTTC;
         const net = ca - expenses;
         const netHT = block.ht - expenses;
         const netTTC = block.ttc - expenses;
         const marginPct = ca > 0 ? (net / ca) * 100 : 0;
+        const holdingFlow = Number(block.holdingFlow) || 0;
+        const holdingFlowGross = Number(block.holdingFlowGross) || 0;
         return {
           idx: mc.idx,
           name: mc.name,
@@ -2357,11 +2625,17 @@ create policy "seyaxo_public_rw"
           kmReal: block.kmReal,
           salaries: block.salaries,
           fixed: block.fixed,
+          fixedTTC: fixedTTC,
           road: block.road,
+          roadTTC: roadTTC,
           expenses: expenses,
+          expensesTTC: expensesTTC,
           net: net,
           netHT: netHT,
           netTTC: netTTC,
+          holdingFlow: holdingFlow,
+          holdingFlowGross: holdingFlowGross,
+          netAfterHolding: net + holdingFlow,
           marginPct: marginPct,
           raw: mc
         };
@@ -2384,17 +2658,35 @@ create policy "seyaxo_public_rw"
     // =========================================================================
     // 6. RENDU ONGLET 1 : VUE D'ENSEMBLE + COMPARATIF PERFORMANCE N vs N-1
     // =========================================================================
-    function buildEntityCardHTML(sum, basisUpper) {
+    function buildEntityCardHTML(sum, basisUpper, scopeKey, showHoldingLine) {
       const pos = sum.net >= 0;
+      const hf = Number(sum.holdingFlow) || 0;
+      const after = sum.net + hf;
+      const posAfter = after >= 0;
+      let holdingHTML = '';
+      if (showHoldingLine) {
+        const flowLabel = scopeKey === 'almae' ? 'Remontées reçues' : 'Remontée Holding';
+        const flowColor = hf > 0 ? 'text-emerald-700' : (hf < 0 ? 'text-indigo-700' : 'text-slate-500');
+        holdingHTML =
+          '<div class="flex justify-between pt-1.5 mt-1.5 border-t border-dashed border-slate-200">' +
+            '<span class="text-slate-600 font-semibold">' + flowLabel + '</span>' +
+            '<span class="font-bold ' + flowColor + '">' + (hf === 0 ? '0 €' : fmtSignedEUR(hf)) + '</span>' +
+          '</div>' +
+          '<div class="flex justify-between text-sm pt-0.5">' +
+            '<span class="font-extrabold text-slate-900">Solde après remontées</span>' +
+            '<span class="font-extrabold ' + (posAfter ? 'text-emerald-600' : 'text-rose-600') + '">' + fmtSignedEUR(after) + '</span>' +
+          '</div>';
+      }
       return '<div class="flex justify-between"><span class="text-slate-500">CA ' + basisUpper + '</span><span class="font-extrabold text-slate-900">' + fmtEUR(sum.ca) + '</span></div>' +
         '<div class="flex justify-between"><span class="text-slate-500">Salaires</span><span class="font-semibold text-slate-700">-' + fmtEUR(sum.salaries) + '</span></div>' +
-        '<div class="flex justify-between"><span class="text-slate-500">Charges fixes HT</span><span class="font-semibold text-slate-700">-' + fmtEUR(sum.fixed) + '</span></div>' +
-        '<div class="flex justify-between"><span class="text-slate-500">Frais de route</span><span class="font-semibold text-slate-700">-' + fmtEUR(sum.road) + '</span></div>' +
+        '<div class="flex justify-between gap-2"><div><span class="text-slate-500">Charges fixes HT</span></div><div class="text-right"><span class="font-semibold text-slate-700">-' + fmtEUR(sum.fixed) + '</span><span class="block text-[10px] text-slate-400">TTC : -' + fmtEUR(sum.fixedTTC) + '</span></div></div>' +
+        '<div class="flex justify-between gap-2"><div><span class="text-slate-500">Frais de route HT</span></div><div class="text-right"><span class="font-semibold text-slate-700">-' + fmtEUR(sum.road) + '</span><span class="block text-[10px] text-slate-400">TTC : -' + fmtEUR(sum.roadTTC) + '</span></div></div>' +
         '<div class="pt-2 mt-2 border-t border-slate-200 flex justify-between text-sm">' +
-          '<span class="font-extrabold text-slate-900">Contribution directe</span>' +
+          '<span class="font-extrabold text-slate-900">' + (showHoldingLine ? 'Avant remontées' : 'Contribution directe') + '</span>' +
           '<span class="font-extrabold ' + (pos ? 'text-emerald-600' : 'text-rose-600') + '">' + fmtSignedEUR(sum.net) + '</span>' +
         '</div>' +
-        '<div class="flex justify-between text-[11px] text-slate-500">' +
+        holdingHTML +
+        '<div class="flex justify-between text-[11px] text-slate-500 pt-0.5">' +
           '<span>Km réels : ' + fmtNum(Math.round(sum.kmReal)) + ' km</span>' +
           '<span>Marge : ' + fmtNum(sum.marginPct, 1) + ' %</span>' +
         '</div>';
@@ -2661,18 +2953,19 @@ create policy "seyaxo_public_rw"
 
       const base = totals.ca > 0 ? totals.ca : 1;
       const items = [
-        { label: 'Salaires', val: totals.salaries, color: 'bg-indigo-600' },
-        { label: 'Charges Fixes HT', val: totals.fixed, color: 'bg-violet-600' },
-        { label: 'Frais de Route', val: totals.road, color: 'bg-amber-500' },
-        { label: 'Reste à Gagner', val: totals.net, color: totals.net >= 0 ? 'bg-emerald-500' : 'bg-rose-600' }
+        { label: 'Salaires', val: totals.salaries, ttc: null, color: 'bg-indigo-600' },
+        { label: 'Charges Fixes HT', val: totals.fixed, ttc: totals.fixedTTC, color: 'bg-violet-600' },
+        { label: 'Frais de Route HT', val: totals.road, ttc: totals.roadTTC, color: 'bg-amber-500' },
+        { label: 'Reste à Gagner', val: totals.net, ttc: null, color: totals.net >= 0 ? 'bg-emerald-500' : 'bg-rose-600' }
       ];
       const leg = document.getElementById('breakdown-legend');
       if (leg) {
         leg.innerHTML = items.map(function (it) {
           const pct = (it.val / base) * 100;
-          return '<div class="flex items-center justify-between">' +
-            '<div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ' + it.color + '"></span><span class="text-slate-600 font-medium">' + it.label + '</span></div>' +
-            '<div class="font-bold text-slate-900">' + fmtEUR(it.val, 0) + ' <span class="text-slate-400 font-semibold">(' + fmtNum(pct, 1) + ' %)</span></div>' +
+          const ttcNote = it.ttc !== null ? '<span class="block text-[10px] font-semibold text-slate-400 text-right">TTC : ' + fmtEUR(it.ttc, 0) + '</span>' : '';
+          return '<div class="flex items-start justify-between gap-2">' +
+            '<div class="flex items-center gap-2 pt-0.5"><span class="w-2.5 h-2.5 rounded-full ' + it.color + ' shrink-0"></span><span class="text-slate-600 font-medium">' + it.label + '</span></div>' +
+            '<div class="text-right"><span class="font-bold text-slate-900">' + fmtEUR(it.val, 0) + ' <span class="text-slate-400 font-semibold">(' + fmtNum(pct, 1) + ' %)</span></span>' + ttcNote + '</div>' +
           '</div>';
         }).join('');
       }
@@ -2717,7 +3010,10 @@ create policy "seyaxo_public_rw"
       document.getElementById('hero-km-billed').textContent = fmtNum(totals.kmBilled) + ' km';
       document.getElementById('hero-km-real').textContent = fmtNum(Math.round(totals.kmReal)) + ' km';
       const unitRoadReal = totals.kmReal > 0 ? (totals.road / totals.kmReal) : 0;
+      const unitRoadRealTTC = totals.kmReal > 0 ? (totals.roadTTC / totals.kmReal) : 0;
       document.getElementById('hero-road-unit').textContent = fmtNum(unitRoadReal, 3) + ' €/km';
+      const heroRoadTtcEl = document.getElementById('hero-road-unit-ttc');
+      if (heroRoadTtcEl) heroRoadTtcEl.textContent = fmtNum(unitRoadRealTTC, 3) + ' €/km';
 
       const yoy = buildYoYMetrics(period, scope);
       renderYoYCard(yoy);
@@ -2736,19 +3032,36 @@ create policy "seyaxo_public_rw"
       document.getElementById('kpi-sal').textContent = fmtEUR(totals.salaries, 0);
       document.getElementById('kpi-sal-sub').textContent = fmtNum(salPct, 1) + ' % du CA';
 
-      document.getElementById('kpi-fixed').textContent = fmtEUR(totals.fixed, 0);
-      document.getElementById('kpi-fixed-sub').textContent = fmtEUR(totals.fixed / mCount, 0) + '/mois • Locaux, crédits, assur.';
+      document.getElementById('kpi-fixed').textContent = fmtEUR(totals.fixed, 0) + ' HT';
+      document.getElementById('kpi-fixed-sub').textContent = 'TTC : ' + fmtEUR(totals.fixedTTC, 0) + ' • ' + fmtEUR(totals.fixed / mCount, 0) + '/m HT';
 
-      document.getElementById('kpi-road').textContent = fmtEUR(totals.road, 0);
-      document.getElementById('kpi-road-sub').textContent = fmtEUR(totals.road / mCount, 0) + '/mois • ' + fmtNum(roadPct, 1) + ' % du CA';
+      document.getElementById('kpi-road').textContent = fmtEUR(totals.road, 0) + ' HT';
+      document.getElementById('kpi-road-sub').textContent = 'TTC : ' + fmtEUR(totals.roadTTC, 0) + ' • ' + fmtNum(roadPct, 1) + ' % du CA';
 
-      document.getElementById('entity-card-payan').innerHTML = buildEntityCardHTML(computePeriodSummary(period, 'payan').totals, basisUpper);
-      document.getElementById('entity-card-acm').innerHTML = buildEntityCardHTML(computePeriodSummary(period, 'acm').totals, basisUpper);
-      document.getElementById('entity-card-almae').innerHTML = buildEntityCardHTML(computePeriodSummary(period, 'almae').totals, basisUpper);
+      const sumPayanPeriod = computePeriodSummary(period, 'payan').totals;
+      const sumAcmPeriod = computePeriodSummary(period, 'acm').totals;
+      const sumHoldingPeriod = computePeriodSummary(period, 'almae').totals;
+      const hasHoldingFlows = (sumHoldingPeriod.holdingFlowGross || 0) > 0;
+      document.getElementById('entity-card-payan').innerHTML = buildEntityCardHTML(sumPayanPeriod, basisUpper, 'payan', hasHoldingFlows);
+      document.getElementById('entity-card-acm').innerHTML = buildEntityCardHTML(sumAcmPeriod, basisUpper, 'acm', hasHoldingFlows);
+      document.getElementById('entity-card-almae').innerHTML = buildEntityCardHTML(sumHoldingPeriod, basisUpper, 'almae', hasHoldingFlows);
+
+      const heroHoldingNote = document.getElementById('hero-holding-note');
+      if (heroHoldingNote) {
+        if (scope === 'all' && hasHoldingFlows) {
+          heroHoldingNote.classList.remove('hidden');
+          heroHoldingNote.textContent = 'Flux intra-groupe neutralisés : ' + fmtEUR(sumHoldingPeriod.holdingFlowGross, 0) + ' (Payan + ACM → Holding)';
+        } else if (scope !== 'all' && hasHoldingFlows && Math.abs(totals.holdingFlow) > 0) {
+          heroHoldingNote.classList.remove('hidden');
+          heroHoldingNote.textContent = 'Après remontées Holding (' + fmtSignedEUR(totals.holdingFlow, 0) + ') : ' + fmtSignedEUR(totals.netAfterHolding, 0);
+        } else {
+          heroHoldingNote.classList.add('hidden');
+        }
+      }
 
       const chartPill = document.getElementById('chart-mode-pill');
       if (chartPill) {
-        chartPill.textContent = 'Frais de route : ' + fmtEUR(fullRes.totals.road / 12, 0) + '/mois • Retours à vide ' + (state.settings.emptyRatePct || 0) + ' % (×' + fmtNum(mult, 2) + ')';
+        chartPill.textContent = 'Frais de route : ' + fmtEUR(fullRes.totals.road / 12, 0) + '/m HT (' + fmtEUR(fullRes.totals.roadTTC / 12, 0) + ' TTC) • À vide ' + (state.settings.emptyRatePct || 0) + ' % (×' + fmtNum(mult, 2) + ')';
       }
 
       const fullResForTable = fullRes;
@@ -2772,8 +3085,8 @@ create policy "seyaxo_public_rw"
           '<td class="py-3 px-3 text-right text-amber-700 font-medium">' + fmtNum(Math.round(r.kmReal)) + ' km</td>' +
           '<td class="py-3 px-3 text-right font-bold text-slate-900">' + fmtEUR(r.ca, 0) + '</td>' +
           '<td class="py-3 px-3 text-right text-slate-700">' + fmtEUR(r.salaries, 0) + '</td>' +
-          '<td class="py-3 px-3 text-right text-slate-700">' + fmtEUR(r.fixed, 0) + '</td>' +
-          '<td class="py-3 px-3 text-right text-slate-700">' + fmtEUR(r.road, 0) + '</td>' +
+          '<td class="py-3 px-3 text-right text-slate-700 whitespace-nowrap">' + fmtEUR(r.fixed, 0) + '<div class="text-[10px] text-slate-400">TTC : ' + fmtEUR(r.fixedTTC, 0) + '</div></td>' +
+          '<td class="py-3 px-3 text-right text-slate-700 whitespace-nowrap">' + fmtEUR(r.road, 0) + '<div class="text-[10px] text-slate-400">TTC : ' + fmtEUR(r.roadTTC, 0) + '</div></td>' +
           '<td class="py-3 px-4 text-right font-extrabold ' + (pos ? 'text-emerald-600' : 'text-rose-600') + '">' + fmtSignedEUR(r.net, 0) + yoyCellBadge + '</td>' +
           '<td class="py-3 px-3 text-right"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ' + (pos ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700') + '">' + fmtNum(r.marginPct, 1) + ' %</span></td>' +
         '</tr>';
@@ -2787,8 +3100,8 @@ create policy "seyaxo_public_rw"
           '<td class="py-3.5 px-3 text-right text-amber-300">' + fmtNum(Math.round(ft.kmReal)) + ' km</td>' +
           '<td class="py-3.5 px-3 text-right">' + fmtEUR(ft.ca, 0) + '</td>' +
           '<td class="py-3.5 px-3 text-right">' + fmtEUR(ft.salaries, 0) + '</td>' +
-          '<td class="py-3.5 px-3 text-right">' + fmtEUR(ft.fixed, 0) + '</td>' +
-          '<td class="py-3.5 px-3 text-right">' + fmtEUR(ft.road, 0) + '</td>' +
+          '<td class="py-3.5 px-3 text-right whitespace-nowrap">' + fmtEUR(ft.fixed, 0) + '<div class="text-[10px] text-slate-300 font-semibold">TTC : ' + fmtEUR(ft.fixedTTC, 0) + '</div></td>' +
+          '<td class="py-3.5 px-3 text-right whitespace-nowrap">' + fmtEUR(ft.road, 0) + '<div class="text-[10px] text-slate-300 font-semibold">TTC : ' + fmtEUR(ft.roadTTC, 0) + '</div></td>' +
           '<td class="py-3.5 px-4 text-right ' + (ft.net >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + fmtSignedEUR(ft.net, 0) + '</td>' +
           '<td class="py-3.5 px-3 text-right">' + fmtNum(ft.marginPct, 1) + ' %</td>' +
         '</tr>';
@@ -3732,7 +4045,8 @@ create policy "seyaxo_public_rw"
       return t === chargeTypeFilter;
     }
 
-    function getRoadCategoryBreakdown(st, monthIdx) {
+    function getRoadCategoryBreakdown(st, monthIdx, taxMode) {
+      const mode = taxMode === 'ttc' ? 'ttc' : 'ht';
       const monthKey = String(st.year || activeYear) + '-' + String(monthIdx + 1).padStart(2, '0');
       const monthInvs = (st.fixedInvoices || []).filter(function (inv) {
         return String(inv.date || '').slice(0, 7) === monthKey;
@@ -3766,12 +4080,12 @@ create policy "seyaxo_public_rw"
       (st.fixedCharges || []).forEach(function (ch) {
         if (ch.active === false || ch.chargeType !== 'road' || replacedIds.has(ch.id)) return;
         if (ch.startMonth && monthKey < ch.startMonth) return;
-        classifyAndAdd(ch.label, ch.category, ch.entity, getRecurringChargeMonthlyHT(ch, monthIdx));
+        classifyAndAdd(ch.label, ch.category, ch.entity, getRecurringChargeMonthlyAmount(ch, monthIdx, mode));
       });
       monthInvs.forEach(function (inv) {
         if (inv.chargeType !== 'road') return;
         const linked = inv.recurringChargeId ? (st.fixedCharges || []).find(function (c) { return c.id === inv.recurringChargeId; }) : null;
-        classifyAndAdd(inv.label || (linked && linked.label) || '', (linked && linked.category) || '', inv.entity, inv.ht);
+        classifyAndAdd(inv.label || (linked && linked.label) || '', (linked && linked.category) || '', inv.entity, getInvoiceAmount(inv, mode));
       });
       return out;
     }
@@ -3805,35 +4119,42 @@ create policy "seyaxo_public_rw"
       if (splitSel) splitSel.value = state.settings.roadSplitMode || 'km';
 
       const computed = computeAllMonths();
-      let totKmBilled = 0, totKmReal = 0, totRoad = 0, totFleetFixed = 0;
+      let totKmBilled = 0, totKmReal = 0, totRoad = 0, totRoadTTC = 0, totFleetFixed = 0, totFleetFixedTTC = 0;
       computed.forEach(function (c) {
         totKmBilled += c.all.kmBilled;
         totKmReal += c.all.kmReal;
         totRoad += c.all.road;
+        totRoadTTC += c.all.roadTTC;
         // Crédits & assurances flotte (charges fixes affectées à Payan ou ACM)
         totFleetFixed += c.payan.fixed + c.acm.fixed;
+        totFleetFixedTTC += c.payan.fixedTTC + c.acm.fixedTTC;
       });
       const fullFleetAnnual = totRoad + totFleetFixed;
+      const fullFleetAnnualTTC = totRoadTTC + totFleetFixedTTC;
       const unitRoad = totKmReal > 0 ? totRoad / totKmReal : 0;
+      const unitRoadTTC = totKmReal > 0 ? totRoadTTC / totKmReal : 0;
       const unitFull = totKmReal > 0 ? fullFleetAnnual / totKmReal : 0;
+      const unitFullTTC = totKmReal > 0 ? fullFleetAnnualTTC / totKmReal : 0;
       const shares = getEntityShareForMonth(state, monthIdx);
 
       if (summaryLine) {
-        summaryLine.textContent = 'Retours à vide : ' + (state.settings.emptyRatePct || 0) + ' % (×' + fmtNum(mult, 2) + ') • Route : ' + fmtNum(unitRoad, 3) + ' €/km réel • Flotte complète : ' + fmtNum(unitFull, 3) + ' €/km réel';
+        summaryLine.textContent = 'Retours à vide : ' + (state.settings.emptyRatePct || 0) + ' % (×' + fmtNum(mult, 2) + ') • Route : ' + fmtNum(unitRoad, 3) + ' € HT (' + fmtNum(unitRoadTTC, 3) + ' € TTC)/km réel';
       }
 
       if (tcoBox) {
         const mCur = computed[monthIdx] || computed[0];
         tcoBox.innerHTML =
           '<div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 tabular">' +
-            '<div class="text-[10.5px] font-bold text-amber-800 uppercase">Frais de Route seuls (HT)</div>' +
-            '<div class="text-base font-extrabold text-amber-950 mt-0.5">' + fmtEUR(totRoad / 12, 0) + ' / mois</div>' +
-            '<div class="text-[11px] text-amber-800">' + fmtNum(unitRoad, 3) + ' €/km réel • ' + fmtEUR(totRoad, 0) + ' / an</div>' +
+            '<div class="text-[10.5px] font-bold text-amber-800 uppercase">Frais de Route seuls (HT / TTC)</div>' +
+            '<div class="text-base font-extrabold text-amber-950 mt-0.5">' + fmtEUR(totRoad / 12, 0) + ' HT / mois</div>' +
+            '<div class="text-xs font-extrabold text-amber-800">TTC : ' + fmtEUR(totRoadTTC / 12, 0) + ' / mois (' + fmtEUR(totRoadTTC, 0) + ' / an)</div>' +
+            '<div class="text-[11px] text-amber-800 mt-0.5">' + fmtNum(unitRoad, 3) + ' € HT • ' + fmtNum(unitRoadTTC, 3) + ' € TTC / km réel</div>' +
           '</div>' +
           '<div class="p-3.5 rounded-xl bg-slate-900 text-white tabular">' +
             '<div class="text-[10.5px] font-bold text-slate-300 uppercase">Flotte complète (+ Fixes Payan/ACM)</div>' +
-            '<div class="text-base font-extrabold text-white mt-0.5">' + fmtEUR(fullFleetAnnual / 12, 0) + ' / mois</div>' +
-            '<div class="text-[11px] text-amber-300">' + fmtNum(unitFull, 3) + ' €/km réel tout compris</div>' +
+            '<div class="text-base font-extrabold text-white mt-0.5">' + fmtEUR(fullFleetAnnual / 12, 0) + ' HT / mois</div>' +
+            '<div class="text-xs font-extrabold text-amber-300">TTC : ' + fmtEUR(fullFleetAnnualTTC / 12, 0) + ' / mois (' + fmtEUR(fullFleetAnnualTTC, 0) + ' / an)</div>' +
+            '<div class="text-[11px] text-slate-300 mt-0.5">' + fmtNum(unitFull, 3) + ' € HT • ' + fmtNum(unitFullTTC, 3) + ' € TTC / km réel</div>' +
           '</div>' +
           '<div class="p-3.5 rounded-xl bg-white border border-slate-200 tabular">' +
             '<div class="text-[10.5px] font-bold text-slate-500 uppercase">Clé Parc commun (' + escHTML(mCur.name) + ')</div>' +
@@ -4054,9 +4375,13 @@ create policy "seyaxo_public_rw"
       showToast('Couleur automatique attribuée à « ' + sup.name + ' ».', 'success');
     }
 
-    function getRecurringChargeMonthlyTTC(it) {
+    function getRecurringChargeMonthlyTTC(it, monthIdx) {
       if (!it) return 0;
       const tva = Number(it.tvaRate) || 0;
+      const hasMonth = Number.isInteger(monthIdx);
+      if (hasMonth && it.monthlyOverrides && it.monthlyOverrides[monthIdx] !== undefined && it.monthlyOverrides[monthIdx] !== '') {
+        return (Number(it.monthlyOverrides[monthIdx]) || 0) * (1 + tva / 100);
+      }
       if (it.type === 'annual') {
         const ann = Number(it.annualGross);
         if (Number.isFinite(ann) && ann > 0) return ann / 12;
@@ -4079,6 +4404,25 @@ create policy "seyaxo_public_rw"
       return getRecurringChargeMonthlyTTC(it) / (1 + tva / 100);
     }
 
+    function getRecurringChargeMonthlyAmount(it, monthIdx, taxMode) {
+      return taxMode === 'ttc' ? getRecurringChargeMonthlyTTC(it, monthIdx) : getRecurringChargeMonthlyHT(it, monthIdx);
+    }
+
+    function getInvoiceAmount(inv, taxMode) {
+      if (!inv) return 0;
+      if (taxMode === 'ttc') {
+        const ttcVal = Number(inv.ttc);
+        if (inv.ttc !== '' && inv.ttc !== undefined && inv.ttc !== null && Number.isFinite(ttcVal)) {
+          return ttcVal;
+        }
+        const htVal = Number(inv.ht) || 0;
+        const taxVal = Number(inv.tax);
+        if (Number.isFinite(taxVal) && taxVal > 0) return htVal + taxVal;
+        return htVal * (1 + (Number(inv.vatRate) || 0) / 100);
+      }
+      return Number(inv.ht) || 0;
+    }
+
     function getLinkedInvoicesForCharge(st, chargeId, monthIdx) {
       if (!chargeId) return [];
       const monthKey = String(st.year || activeYear) + '-' + String(monthIdx + 1).padStart(2, '0');
@@ -4087,7 +4431,8 @@ create policy "seyaxo_public_rw"
       });
     }
 
-    function getFixedRecurringTotal(st, entity, monthIdx, chargeTypeFilter) {
+    function getFixedRecurringTotal(st, entity, monthIdx, chargeTypeFilter, taxMode) {
+      const mode = taxMode === 'ttc' ? 'ttc' : 'ht';
       const hasMonth = Number.isInteger(monthIdx);
       const selectedMonth = hasMonth ? monthIdx : 0;
       const monthKey = hasMonth ? String(st.year || activeYear) + '-' + String(monthIdx + 1).padStart(2, '0') : '';
@@ -4097,22 +4442,24 @@ create policy "seyaxo_public_rw"
         if (!started) return sum;
         const w = getEntityWeight(it.entity, entity, st, selectedMonth);
         if (w <= 0) return sum;
-        return sum + getRecurringChargeMonthlyHT(it, selectedMonth) * w;
+        return sum + getRecurringChargeMonthlyAmount(it, selectedMonth, mode) * w;
       }, 0);
     }
 
-    function getFixedInvoiceTotal(st, monthIdx, entity, chargeTypeFilter) {
+    function getFixedInvoiceTotal(st, monthIdx, entity, chargeTypeFilter, taxMode) {
+      const mode = taxMode === 'ttc' ? 'ttc' : 'ht';
       const monthKey = String(st.year || activeYear) + '-' + String(monthIdx + 1).padStart(2, '0');
       return (st.fixedInvoices || []).reduce(function (sum, it) {
         if (String(it.date || '').slice(0, 7) !== monthKey) return sum;
         if (!matchesChargeTypeFilter(it, chargeTypeFilter)) return sum;
         const w = getEntityWeight(it.entity, entity, st, monthIdx);
         if (w <= 0) return sum;
-        return sum + (Number(it.ht) || 0) * w;
+        return sum + getInvoiceAmount(it, mode) * w;
       }, 0);
     }
 
-    function getFixedEffectiveRecurringTotal(st, monthIdx, entity, chargeTypeFilter) {
+    function getFixedEffectiveRecurringTotal(st, monthIdx, entity, chargeTypeFilter, taxMode) {
+      const mode = taxMode === 'ttc' ? 'ttc' : 'ht';
       const monthKey = String(st.year || activeYear) + '-' + String(monthIdx + 1).padStart(2, '0');
       // Dès qu'une facture réelle du mois est rattachée à une charge récurrente, sa prévision est remplacée (quelle que soit la société)
       const replacedIds = new Set((st.fixedInvoices || []).filter(function (inv) {
@@ -4124,13 +4471,13 @@ create policy "seyaxo_public_rw"
         if (!started) return sum;
         const w = getEntityWeight(it.entity, entity, st, monthIdx);
         if (w <= 0) return sum;
-        return sum + getRecurringChargeMonthlyHT(it, monthIdx) * w;
+        return sum + getRecurringChargeMonthlyAmount(it, monthIdx, mode) * w;
       }, 0);
     }
 
-    function getFixedMonthlyTotal(st, monthIdx, entity, chargeTypeFilter) {
+    function getFixedMonthlyTotal(st, monthIdx, entity, chargeTypeFilter, taxMode) {
       // Les factures rattachées remplacent la prévision mensuelle de leur charge ; les factures ponctuelles s'ajoutent.
-      return getFixedEffectiveRecurringTotal(st, monthIdx, entity, chargeTypeFilter) + getFixedInvoiceTotal(st, monthIdx, entity, chargeTypeFilter);
+      return getFixedEffectiveRecurringTotal(st, monthIdx, entity, chargeTypeFilter, taxMode) + getFixedInvoiceTotal(st, monthIdx, entity, chargeTypeFilter, taxMode);
     }
 
     function getSupplierName(id, fallbackName) {
@@ -4160,6 +4507,12 @@ create policy "seyaxo_public_rw"
       state.fixedTypeFilter = (filter === 'fixed' || filter === 'road') ? filter : 'all';
       persistState(false);
       renderFixedTab();
+    }
+
+    function setFixedChartTaxMode(mode) {
+      state.fixedChartTaxMode = mode === 'ttc' ? 'ttc' : 'ht';
+      persistState(false);
+      renderFixedExpenseChart(state.fixedSelectedMonth || 0);
     }
 
     function setFixedMonth(value) {
@@ -4206,13 +4559,17 @@ create policy "seyaxo_public_rw"
       const monthlyHT = monthlyTTC / (1 + tva / 100);
       const recalcEl = document.getElementById('fx-recalc-' + idx);
       const htEl = document.getElementById('fx-ht-' + idx);
+      const ttcEl = document.getElementById('fx-ttc-' + idx);
       if (recalcEl) {
         recalcEl.innerHTML = isAnnual
           ? '<span class="fx-recalc-pill">÷ 12 = ' + fmtEUR(monthlyTTC, 2) + ' TTC/mois</span>'
           : '<span>Soit ' + fmtEUR(monthlyTTC * 12, 0) + ' TTC / an</span>';
       }
       if (htEl && !htEl.getAttribute('data-replaced')) {
-        htEl.textContent = fmtEUR(monthlyHT, 2);
+        htEl.textContent = fmtEUR(monthlyHT, 2) + ' HT';
+      }
+      if (ttcEl && !ttcEl.getAttribute('data-replaced')) {
+        ttcEl.textContent = 'TTC : ' + fmtEUR(monthlyTTC, 2);
       }
     }
 
@@ -4457,22 +4814,25 @@ create policy "seyaxo_public_rw"
       const mIdx = (dateVal.length >= 7) ? Math.max(0, Math.min(11, Number(dateVal.slice(5, 7)) - 1)) : (state.fixedSelectedMonth || 0);
       const monthName = (state.months[mIdx] ? state.months[mIdx].name : 'ce mois') + ' ' + activeYear;
       const forecastHT = getRecurringChargeMonthlyHT(charge, mIdx);
+      const forecastTTC = getRecurringChargeMonthlyTTC(charge, mIdx);
       const enteredHT = Number((document.getElementById('invoice-ht') || {}).value);
+      const enteredTTC = Number((document.getElementById('invoice-ttc') || {}).value);
       const hasEntered = document.getElementById('invoice-ht') && document.getElementById('invoice-ht').value !== '' && Number.isFinite(enteredHT);
 
       let diffHTML = '';
       if (hasEntered) {
-        const diff = enteredHT - forecastHT;
-        if (Math.abs(diff) <= 0.01) {
+        const diffHT = enteredHT - forecastHT;
+        const diffTTC = (Number.isFinite(enteredTTC) ? enteredTTC : enteredHT) - forecastTTC;
+        if (Math.abs(diffHT) <= 0.01 && Math.abs(diffTTC) <= 0.01) {
           diffHTML = ' • <span class="text-slate-700 font-bold">Montant conforme au prévisionnel</span>';
-        } else if (diff < 0) {
-          diffHTML = ' • <span class="text-emerald-700 font-extrabold">Écart : ' + fmtSignedEUR(diff, 2) + ' (moins cher que prévu)</span>';
+        } else if (diffHT < 0) {
+          diffHTML = ' • <span class="text-emerald-700 font-extrabold">Écart : ' + fmtSignedEUR(diffHT, 2) + ' HT (' + fmtSignedEUR(diffTTC, 2) + ' TTC)</span>';
         } else {
-          diffHTML = ' • <span class="text-rose-600 font-extrabold">Écart : ' + fmtSignedEUR(diff, 2) + ' (au-dessus du prévu)</span>';
+          diffHTML = ' • <span class="text-rose-600 font-extrabold">Écart : ' + fmtSignedEUR(diffHT, 2) + ' HT (' + fmtSignedEUR(diffTTC, 2) + ' TTC)</span>';
         }
       }
 
-      hint.innerHTML = '✓ <strong>Remplacement actif :</strong> cette facture remplacera le prévisionnel <strong>' + escHTML(charge.label) + ' (' + fmtEUR(forecastHT, 2) + ' HT)</strong> sur <strong>' + escHTML(monthName) + '</strong> uniquement.' + diffHTML;
+      hint.innerHTML = '✓ <strong>Remplacement actif :</strong> cette facture remplacera le prévisionnel <strong>' + escHTML(charge.label) + ' (' + fmtEUR(forecastHT, 2) + ' HT / ' + fmtEUR(forecastTTC, 2) + ' TTC)</strong> sur <strong>' + escHTML(monthName) + '</strong> uniquement.' + diffHTML;
       if (updWrap) updWrap.classList.remove('hidden');
       if (createWrap) createWrap.classList.add('hidden');
       if (createCb) createCb.checked = false;
@@ -4524,7 +4884,8 @@ create policy "seyaxo_public_rw"
       const mIdx = (dateVal.length >= 7) ? Math.max(0, Math.min(11, Number(dateVal.slice(5, 7)) - 1)) : (state.fixedSelectedMonth || 0);
       const formatChargeOpt = function (charge) {
         const ht = getRecurringChargeMonthlyHT(charge, mIdx);
-        return '<option value="' + escHTML(charge.id) + '">[' + (charge.chargeType === 'road' ? 'Route' : 'Fixe') + '] ' + escHTML(charge.label || 'Charge sans libellé') + ' (' + escHTML(entityLabel(charge.entity)) + ') • Prévu : ' + fmtEUR(ht, 2) + ' HT/mois</option>';
+        const ttc = getRecurringChargeMonthlyTTC(charge, mIdx);
+        return '<option value="' + escHTML(charge.id) + '">[' + (charge.chargeType === 'road' ? 'Route' : 'Fixe') + '] ' + escHTML(charge.label || 'Charge sans libellé') + ' (' + escHTML(entityLabel(charge.entity)) + ') • Prévu : ' + fmtEUR(ht, 2) + ' HT / ' + fmtEUR(ttc, 2) + ' TTC</option>';
       };
 
       let htmlOpts = '<option value="">Dépense ponctuelle — ne remplace aucun prévisionnel</option>';
@@ -4759,6 +5120,19 @@ create policy "seyaxo_public_rw"
       const entitySelect = document.getElementById('fixed-chart-entity');
       const entityFilter = entitySelect ? entitySelect.value : 'all';
       const typeFilter = state.fixedTypeFilter || 'all';
+      const chartTaxMode = state.fixedChartTaxMode === 'ttc' ? 'ttc' : 'ht';
+
+      const bHT = document.getElementById('fixed-chart-tax-ht');
+      const bTTC = document.getElementById('fixed-chart-tax-ttc');
+      if (bHT && bTTC) {
+        if (chartTaxMode === 'ht') {
+          bHT.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+          bTTC.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        } else {
+          bTTC.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition';
+          bHT.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+        }
+      }
 
       const chartTitle = document.getElementById('fixed-chart-title');
       if (chartTitle) {
@@ -4774,29 +5148,39 @@ create policy "seyaxo_public_rw"
       });
       const replacedIds = new Set(allMonthInvoices.filter(function (inv) { return !!inv.recurringChargeId; }).map(function (inv) { return inv.recurringChargeId; }));
 
-      // Regroupement par PRESTATAIRE (factures réelles + prévisionnel restant, avec ventilation parc commun aux km)
+      // Regroupement par PRESTATAIRE (HT & TTC suivis simultanément)
       const buckets = {};
-      const addToBucket = function (displayName, amount, sourceType, supplierId) {
+      const addToBucket = function (displayName, amtHT, amtTTC, sourceType, supplierId) {
         const cleanLabel = String(displayName || 'Autres dépenses').trim() || 'Autres dépenses';
         const normKey = normalizeNameKey(cleanLabel);
-        const value = Number(amount) || 0;
-        if (value <= 0) return;
+        const vHT = Number(amtHT) || 0;
+        const vTTC = Number(amtTTC) || 0;
+        if (vHT <= 0 && vTTC <= 0) return;
         if (!buckets[normKey]) {
           const supObj = findSupplierByIdOrName(supplierId, cleanLabel);
           buckets[normKey] = {
             name: cleanLabel,
             supplierId: supObj ? supObj.id : '',
-            value: 0,
-            recurring: 0,
-            invoices: 0
+            ht: 0,
+            ttc: 0,
+            recurringHT: 0,
+            recurringTTC: 0,
+            invoicesHT: 0,
+            invoicesTTC: 0
           };
         } else if (!buckets[normKey].supplierId && supplierId) {
           const supObj = findSupplierByIdOrName(supplierId, cleanLabel);
           if (supObj) buckets[normKey].supplierId = supObj.id;
         }
-        buckets[normKey].value += value;
-        if (sourceType === 'recurring') buckets[normKey].recurring += value;
-        else buckets[normKey].invoices += value;
+        buckets[normKey].ht += vHT;
+        buckets[normKey].ttc += vTTC;
+        if (sourceType === 'recurring') {
+          buckets[normKey].recurringHT += vHT;
+          buckets[normKey].recurringTTC += vTTC;
+        } else {
+          buckets[normKey].invoicesHT += vHT;
+          buckets[normKey].invoicesTTC += vTTC;
+        }
       };
 
       // 1. Prévisionnel restant
@@ -4805,13 +5189,14 @@ create policy "seyaxo_public_rw"
         if (charge.startMonth && monthKey < charge.startMonth) return;
         const w = getEntityWeight(charge.entity, entityFilter, state, monthIdx);
         if (w <= 0) return;
-        const amount = getRecurringChargeMonthlyHT(charge, monthIdx) * w;
-        if (amount <= 0) return;
+        const amtHT = getRecurringChargeMonthlyHT(charge, monthIdx) * w;
+        const amtTTC = getRecurringChargeMonthlyTTC(charge, monthIdx) * w;
+        if (amtHT <= 0 && amtTTC <= 0) return;
         const supName = charge.supplierId ? getSupplierName(charge.supplierId, charge.supplierName) : '';
         const bucketLabel = (supName && supName !== 'Prestataire non renseigné')
           ? supName
           : (charge.label || 'Charge récurrente');
-        addToBucket(bucketLabel, amount, 'recurring', charge.supplierId);
+        addToBucket(bucketLabel, amtHT, amtTTC, 'recurring', charge.supplierId);
       });
 
       // 2. Factures réelles du mois sélectionné
@@ -4823,36 +5208,44 @@ create policy "seyaxo_public_rw"
         const bucketLabel = (supName && supName !== 'Prestataire non renseigné')
           ? supName
           : (inv.label || 'Facture ponctuelle');
-        addToBucket(bucketLabel, (Number(inv.ht) || 0) * w, 'invoice', inv.supplierId);
+        addToBucket(bucketLabel, getInvoiceAmount(inv, 'ht') * w, getInvoiceAmount(inv, 'ttc') * w, 'invoice', inv.supplierId);
       });
+
+      const primaryKey = chartTaxMode;
+      const secondaryKey = chartTaxMode === 'ttc' ? 'ht' : 'ttc';
+      const primaryLbl = chartTaxMode.toUpperCase();
+      const secondaryLbl = secondaryKey.toUpperCase();
 
       const rows = Object.keys(buckets)
         .map(function (k) { return buckets[k]; })
-        .sort(function (a, b) { return b.value - a.value; });
-      const total = rows.reduce(function (sum, row) { return sum + row.value; }, 0);
+        .sort(function (a, b) { return b[primaryKey] - a[primaryKey]; });
+      const totalPrimary = rows.reduce(function (sum, row) { return sum + row[primaryKey]; }, 0);
+      const totalSecondary = rows.reduce(function (sum, row) { return sum + row[secondaryKey]; }, 0);
 
-      if (!rows.length || total <= 0) {
+      if (!rows.length || totalPrimary <= 0) {
         host.innerHTML = '<div class="md:col-span-2 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">Aucune charge ni facture à représenter pour ce mois et ces filtres.</div>';
         return;
       }
 
-      const totalRec = rows.reduce(function (s, r) { return s + r.recurring; }, 0);
-      const totalInv = rows.reduce(function (s, r) { return s + r.invoices; }, 0);
+      const totalRecPrimary = rows.reduce(function (s, r) { return s + (chartTaxMode === 'ttc' ? r.recurringTTC : r.recurringHT); }, 0);
+      const totalInvPrimary = rows.reduce(function (s, r) { return s + (chartTaxMode === 'ttc' ? r.invoicesTTC : r.invoicesHT); }, 0);
 
       let cursor = 0;
       const stops = rows.map(function (row) {
         const theme = getSupplierTheme(row.name, row.supplierId);
         const start = cursor;
-        cursor += (row.value / total) * 100;
+        cursor += (row[primaryKey] / totalPrimary) * 100;
         return theme.accent + ' ' + start.toFixed(2) + '% ' + cursor.toFixed(2) + '%';
       }).join(', ');
 
       const legend = rows.map(function (row) {
         const theme = getSupplierTheme(row.name, row.supplierId);
-        const pct = (row.value / total) * 100;
+        const pct = (row[primaryKey] / totalPrimary) * 100;
+        const hasRec = row.recurringHT > 0 || row.recurringTTC > 0;
+        const hasInv = row.invoicesHT > 0 || row.invoicesTTC > 0;
         let sourceTag = 'Prévisionnel';
-        if (row.recurring > 0 && row.invoices > 0) sourceTag = 'Réel + Prévisionnel';
-        else if (row.invoices > 0) sourceTag = 'Réel (factures)';
+        if (hasRec && hasInv) sourceTag = 'Réel + Prévisionnel';
+        else if (hasInv) sourceTag = 'Réel (factures)';
 
         const swatchEl = row.supplierId
           ? '<button type="button" onclick="openSupplierColorPicker(\'' + escHTML(row.supplierId) + '\')" class="w-4 h-4 rounded-md shrink-0 shadow-xs border border-black/15 hover:scale-110 transition cursor-pointer" style="background:' + theme.accent + '" title="Changer la couleur de ' + escHTML(row.name) + '"></button>'
@@ -4868,8 +5261,8 @@ create policy "seyaxo_public_rw"
               '</div>' +
             '</div>' +
             '<div class="text-right shrink-0">' +
-              '<span class="text-xs sm:text-sm font-extrabold text-slate-900 tabular">' + fmtEUR(row.value, 2) + '</span>' +
-              '<span class="block text-[10px] font-bold text-slate-500 tabular">' + pct.toFixed(1).replace('.', ',') + ' %</span>' +
+              '<span class="text-xs sm:text-sm font-extrabold text-slate-900 tabular">' + fmtEUR(row[primaryKey], 2) + ' <span class="text-[10px] font-bold text-slate-500">' + primaryLbl + '</span></span>' +
+              '<span class="block text-[10px] font-bold text-slate-500 tabular">' + secondaryLbl + ' : ' + fmtEUR(row[secondaryKey], 2) + ' • ' + pct.toFixed(1).replace('.', ',') + ' %</span>' +
             '</div>' +
           '</div>' +
           '<div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">' +
@@ -4882,14 +5275,15 @@ create policy "seyaxo_public_rw"
         '<div class="flex flex-col items-center gap-2.5">' +
           '<div class="relative w-52 h-52 rounded-full shadow-inner" style="background:conic-gradient(' + stops + ')">' +
             '<div class="absolute inset-8 rounded-full bg-white shadow-sm flex flex-col items-center justify-center text-center px-2">' +
-              '<span class="text-[10px] uppercase font-bold text-slate-500">Total engagé</span>' +
-              '<strong class="text-lg font-extrabold text-slate-900 tabular">' + fmtEUR(total, 0) + '</strong>' +
-              '<span class="text-[10px] font-semibold text-slate-500">HT (' + rows.length + ' poste' + (rows.length > 1 ? 's' : '') + ')</span>' +
+              '<span class="text-[9.5px] uppercase font-bold text-slate-500">Total engagé ' + primaryLbl + '</span>' +
+              '<strong class="text-lg font-extrabold text-slate-900 tabular leading-tight">' + fmtEUR(totalPrimary, 0) + '</strong>' +
+              '<span class="text-[10.5px] font-extrabold text-slate-600 tabular mt-0.5">' + secondaryLbl + ' : ' + fmtEUR(totalSecondary, 0) + '</span>' +
+              '<span class="text-[9.5px] font-semibold text-slate-400">' + rows.length + ' poste' + (rows.length > 1 ? 's' : '') + '</span>' +
             '</div>' +
           '</div>' +
           '<div class="flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold tabular">' +
-            '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">Réel : ' + fmtEUR(totalInv, 0) + '</span>' +
-            '<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">Prévisionnel : ' + fmtEUR(totalRec, 0) + '</span>' +
+            '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">Réel : ' + fmtEUR(totalInvPrimary, 0) + ' ' + primaryLbl + '</span>' +
+            '<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">Prévu : ' + fmtEUR(totalRecPrimary, 0) + ' ' + primaryLbl + '</span>' +
           '</div>' +
         '</div>' +
         '<div class="min-w-0 max-h-72 overflow-y-auto pr-1">' + legend + '</div>';
@@ -4905,11 +5299,14 @@ create policy "seyaxo_public_rw"
       const sortSelect = document.getElementById('fixed-charges-sort');
       if (sortSelect) sortSelect.value = state.fixedChargesSort || 'type';
 
-      // Totaux pour les badges des 3 pilules de filtre (toujours sur l'ensemble du mois)
+      // Totaux pour les badges des 3 pilules de filtre (toujours sur l'ensemble du mois, HT & TTC)
       const monthlyOverride = Number(state.fixedMonthlyOverrides[monthIdx]) || 0;
-      const fullFixedMonth = getFixedMonthlyTotal(state, monthIdx, 'all', 'fixed') + monthlyOverride;
-      const fullRoadMonth = getFixedMonthlyTotal(state, monthIdx, 'all', 'road');
+      const fullFixedMonth = getFixedMonthlyTotal(state, monthIdx, 'all', 'fixed', 'ht') + monthlyOverride;
+      const fullFixedMonthTTC = getFixedMonthlyTotal(state, monthIdx, 'all', 'fixed', 'ttc') + monthlyOverride;
+      const fullRoadMonth = getFixedMonthlyTotal(state, monthIdx, 'all', 'road', 'ht');
+      const fullRoadMonthTTC = getFixedMonthlyTotal(state, monthIdx, 'all', 'road', 'ttc');
       const fullAllMonth = fullFixedMonth + fullRoadMonth;
+      const fullAllMonthTTC = fullFixedMonthTTC + fullRoadMonthTTC;
 
       ['all', 'fixed', 'road'].forEach(function (f) {
         const btn = document.getElementById('fx-filter-' + f);
@@ -4918,14 +5315,19 @@ create policy "seyaxo_public_rw"
         if (f === 'road') btn.classList.toggle('is-road', typeFilter === 'road');
         if (f === 'fixed') btn.classList.toggle('is-fixed', typeFilter === 'fixed');
       });
+      const fmtPillPair = function (htV, ttcV) {
+        return Math.abs(ttcV - htV) > 0.5
+          ? fmtEUR(htV, 0) + ' HT • ' + fmtEUR(ttcV, 0) + ' TTC'
+          : fmtEUR(htV, 0) + ' HT/TTC';
+      };
       const bAll = document.getElementById('fx-filter-all-val');
       const bFix = document.getElementById('fx-filter-fixed-val');
       const bRd = document.getElementById('fx-filter-road-val');
-      if (bAll) bAll.textContent = fmtEUR(fullAllMonth, 0);
-      if (bFix) bFix.textContent = fmtEUR(fullFixedMonth, 0);
-      if (bRd) bRd.textContent = fmtEUR(fullRoadMonth, 0);
+      if (bAll) bAll.textContent = fmtPillPair(fullAllMonth, fullAllMonthTTC);
+      if (bFix) bFix.textContent = fmtPillPair(fullFixedMonth, fullFixedMonthTTC);
+      if (bRd) bRd.textContent = fmtPillPair(fullRoadMonth, fullRoadMonthTTC);
 
-      // Calculs filtrés selon la pilule active
+      // Calculs filtrés selon la pilule active (HT & TTC)
       const monthKey = String(activeYear) + '-' + String(monthIdx + 1).padStart(2, '0');
       const monthInvoicesAll = state.fixedInvoices.filter(function (it) { return String(it.date || '').slice(0, 7) === monthKey; });
       const monthInvoicesFiltered = monthInvoicesAll.filter(function (it) { return matchesChargeTypeFilter(it, typeFilter); });
@@ -4933,60 +5335,82 @@ create policy "seyaxo_public_rw"
 
       const applyOverride = (typeFilter !== 'road') ? monthlyOverride : 0;
       const recurringByEntity = {
-        payan: getFixedEffectiveRecurringTotal(state, monthIdx, 'payan', typeFilter),
-        acm: getFixedEffectiveRecurringTotal(state, monthIdx, 'acm', typeFilter),
-        almae: getFixedEffectiveRecurringTotal(state, monthIdx, 'almae', typeFilter)
+        payan: getFixedEffectiveRecurringTotal(state, monthIdx, 'payan', typeFilter, 'ht'),
+        acm: getFixedEffectiveRecurringTotal(state, monthIdx, 'acm', typeFilter, 'ht'),
+        almae: getFixedEffectiveRecurringTotal(state, monthIdx, 'almae', typeFilter, 'ht')
+      };
+      const recurringByEntityTTC = {
+        payan: getFixedEffectiveRecurringTotal(state, monthIdx, 'payan', typeFilter, 'ttc'),
+        acm: getFixedEffectiveRecurringTotal(state, monthIdx, 'acm', typeFilter, 'ttc'),
+        almae: getFixedEffectiveRecurringTotal(state, monthIdx, 'almae', typeFilter, 'ttc')
       };
       const invoiceByEntity = {
-        payan: getFixedInvoiceTotal(state, monthIdx, 'payan', typeFilter),
-        acm: getFixedInvoiceTotal(state, monthIdx, 'acm', typeFilter),
-        almae: getFixedInvoiceTotal(state, monthIdx, 'almae', typeFilter)
+        payan: getFixedInvoiceTotal(state, monthIdx, 'payan', typeFilter, 'ht'),
+        acm: getFixedInvoiceTotal(state, monthIdx, 'acm', typeFilter, 'ht'),
+        almae: getFixedInvoiceTotal(state, monthIdx, 'almae', typeFilter, 'ht')
+      };
+      const invoiceByEntityTTC = {
+        payan: getFixedInvoiceTotal(state, monthIdx, 'payan', typeFilter, 'ttc'),
+        acm: getFixedInvoiceTotal(state, monthIdx, 'acm', typeFilter, 'ttc'),
+        almae: getFixedInvoiceTotal(state, monthIdx, 'almae', typeFilter, 'ttc')
       };
       const monthInvoiceTotal = invoiceByEntity.payan + invoiceByEntity.acm + invoiceByEntity.almae;
+      const monthInvoiceTotalTTC = invoiceByEntityTTC.payan + invoiceByEntityTTC.acm + invoiceByEntityTTC.almae;
       const recurringRemainingTotal = recurringByEntity.payan + recurringByEntity.acm + recurringByEntity.almae;
+      const recurringRemainingTotalTTC = recurringByEntityTTC.payan + recurringByEntityTTC.acm + recurringByEntityTTC.almae;
       const totalEngagedMonth = monthInvoiceTotal + recurringRemainingTotal + applyOverride;
-      const baseRecurringTotal = getFixedRecurringTotal(state, 'all', monthIdx, typeFilter);
+      const totalEngagedMonthTTC = monthInvoiceTotalTTC + recurringRemainingTotalTTC + applyOverride;
+      const baseRecurringTotal = getFixedRecurringTotal(state, 'all', monthIdx, typeFilter, 'ht');
       const replacedCount = (state.fixedCharges || []).filter(function (c) {
         return c.active !== false && matchesChargeTypeFilter(c, typeFilter) && replacedChargeIds.has(c.id);
       }).length;
 
       const engagedLbl = document.getElementById('fixed-engaged-label');
       const engagedEl = document.getElementById('fixed-engaged-total');
+      const engagedTtcEl = document.getElementById('fixed-engaged-ttc');
       const engagedSubEl = document.getElementById('fixed-engaged-sub');
+      const monthTtcEl = document.getElementById('fixed-month-ttc');
       const monthSubEl = document.getElementById('fixed-month-sub');
+      const recTtcEl = document.getElementById('fixed-recurring-ttc');
       const recSubEl = document.getElementById('fixed-recurring-sub');
 
       if (engagedLbl) {
         engagedLbl.textContent = typeFilter === 'fixed'
-          ? 'Charges fixes engagées (HT)'
-          : (typeFilter === 'road' ? 'Frais de route engagés (HT)' : 'Total engagé du mois (HT)');
+          ? 'Charges fixes engagées (HT / TTC)'
+          : (typeFilter === 'road' ? 'Frais de route engagés (HT / TTC)' : 'Total engagé du mois (HT / TTC)');
       }
       if (engagedEl) engagedEl.textContent = fmtEUR(totalEngagedMonth, 2) + ' HT';
+      if (engagedTtcEl) engagedTtcEl.textContent = 'TTC : ' + fmtEUR(totalEngagedMonthTTC, 2);
       if (engagedSubEl) {
         engagedSubEl.textContent = typeFilter === 'all'
-          ? 'Fixes ' + fmtEUR(fullFixedMonth, 0) + ' • Route ' + fmtEUR(fullRoadMonth, 0)
-          : 'Réel ' + fmtEUR(monthInvoiceTotal, 0) + ' + Prévu restant ' + fmtEUR(recurringRemainingTotal, 0);
+          ? 'Fixes ' + fmtEUR(fullFixedMonth, 0) + ' HT • Route ' + fmtEUR(fullRoadMonth, 0) + ' HT'
+          : 'Réel ' + fmtEUR(monthInvoiceTotal, 0) + ' + Prévu restant ' + fmtEUR(recurringRemainingTotal, 0) + ' HT';
       }
       document.getElementById('fixed-month-total').textContent = fmtEUR(monthInvoiceTotal, 2) + ' HT';
+      if (monthTtcEl) monthTtcEl.textContent = 'TTC : ' + fmtEUR(monthInvoiceTotalTTC, 2);
       if (monthSubEl) {
         monthSubEl.textContent = monthInvoicesFiltered.length + ' facture(s)' + (replacedCount > 0 ? ' • ' + replacedCount + ' prévision(s) remplacée(s)' : '');
       }
       document.getElementById('fixed-recurring-total').textContent = fmtEUR(recurringRemainingTotal, 2) + ' HT';
+      if (recTtcEl) recTtcEl.textContent = 'TTC : ' + fmtEUR(recurringRemainingTotalTTC, 2);
       if (recSubEl) {
         recSubEl.textContent = replacedCount > 0
-          ? 'Sur ' + fmtEUR(baseRecurringTotal, 0) + ' de base (' + replacedCount + ' passée(s) en réel)'
+          ? 'Sur ' + fmtEUR(baseRecurringTotal, 0) + ' HT de base (' + replacedCount + ' en réel)'
           : 'Base prévisionnelle complète du mois';
       }
 
       document.getElementById('fixed-summary-cards').innerHTML = ['payan','acm','almae'].map(function (entity) {
         const title = entityLabel(entity);
-        const total = recurringByEntity[entity] + invoiceByEntity[entity] + (entity === 'almae' ? applyOverride : 0);
-        const fixPart = getFixedMonthlyTotal(state, monthIdx, entity, 'fixed') + (entity === 'almae' ? monthlyOverride : 0);
-        const roadPart = getFixedMonthlyTotal(state, monthIdx, entity, 'road');
+        const totalHT = recurringByEntity[entity] + invoiceByEntity[entity] + (entity === 'almae' ? applyOverride : 0);
+        const totalTTC = recurringByEntityTTC[entity] + invoiceByEntityTTC[entity] + (entity === 'almae' ? applyOverride : 0);
+        const fixHT = getFixedMonthlyTotal(state, monthIdx, entity, 'fixed', 'ht') + (entity === 'almae' ? monthlyOverride : 0);
+        const fixTTC = getFixedMonthlyTotal(state, monthIdx, entity, 'fixed', 'ttc') + (entity === 'almae' ? monthlyOverride : 0);
+        const roadHT = getFixedMonthlyTotal(state, monthIdx, entity, 'road', 'ht');
+        const roadTTC = getFixedMonthlyTotal(state, monthIdx, entity, 'road', 'ttc');
         const subText = typeFilter === 'all'
-          ? 'Fixes : ' + fmtEUR(fixPart, 0) + ' • Route : ' + fmtEUR(roadPart, 0)
-          : 'Réel : ' + fmtEUR(invoiceByEntity[entity], 0) + ' • Prévu restant : ' + fmtEUR(recurringByEntity[entity], 0);
-        return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><div class="text-[10px] uppercase font-bold text-slate-500">' + title + '</div><div class="text-lg font-extrabold text-slate-900 tabular">' + fmtEUR(total, 2) + ' HT</div><div class="text-[10px] text-slate-500">' + subText + '</div></div>';
+          ? 'Fixes : ' + fmtEUR(fixHT, 0) + ' HT (' + fmtEUR(fixTTC, 0) + ' TTC) • Route : ' + fmtEUR(roadHT, 0) + ' HT (' + fmtEUR(roadTTC, 0) + ' TTC)'
+          : 'Réel : ' + fmtEUR(invoiceByEntity[entity], 0) + ' HT (' + fmtEUR(invoiceByEntityTTC[entity], 0) + ' TTC) • Prévu : ' + fmtEUR(recurringByEntity[entity], 0) + ' HT';
+        return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><div class="text-[10px] uppercase font-bold text-slate-500">' + title + '</div><div class="text-lg font-extrabold text-slate-900 tabular">' + fmtEUR(totalHT, 2) + ' HT</div><div class="text-xs font-extrabold text-slate-700 tabular">TTC : ' + fmtEUR(totalTTC, 2) + '</div><div class="text-[10px] text-slate-500 mt-0.5">' + subText + '</div></div>';
       }).join('');
 
       renderFixedExpenseChart(monthIdx);
@@ -5087,10 +5511,11 @@ create policy "seyaxo_public_rw"
         const tva = Number(it.tvaRate) || 0;
         const annual = it.type === 'annual';
         const isRoad = it.chargeType === 'road';
-        const monthlyTTC = getRecurringChargeMonthlyTTC(it);
+        const baseMonthlyTTC = getRecurringChargeMonthlyTTC(it);
+        const monthlyTTC = getRecurringChargeMonthlyTTC(it, monthIdx);
         const monthlyHT = getRecurringChargeMonthlyHT(it, monthIdx);
         const hasMonthOverride = it.monthlyOverrides && it.monthlyOverrides[monthIdx] !== undefined && it.monthlyOverrides[monthIdx] !== '';
-        const enteredAmount = annual ? (Number(it.annualGross) || (monthlyTTC * 12)) : monthlyTTC;
+        const enteredAmount = annual ? (Number(it.annualGross) || (baseMonthlyTTC * 12)) : baseMonthlyTTC;
         const supName = it.supplierId ? getSupplierName(it.supplierId) : '';
         const fallbackAccent = isRoad ? '#d97706' : '';
         const theme = supName
@@ -5100,7 +5525,8 @@ create policy "seyaxo_public_rw"
 
         const linkedInvs = getLinkedInvoicesForCharge(state, it.id, monthIdx);
         const isReplaced = linkedInvs.length > 0;
-        const realHT = linkedInvs.reduce(function (s, inv) { return s + (Number(inv.ht) || 0); }, 0);
+        const realHT = linkedInvs.reduce(function (s, inv) { return s + getInvoiceAmount(inv, 'ht'); }, 0);
+        const realTTC = linkedInvs.reduce(function (s, inv) { return s + getInvoiceAmount(inv, 'ttc'); }, 0);
         const diffHT = realHT - monthlyHT;
         const isOverBudget = diffHT > 0.01;
 
@@ -5113,20 +5539,26 @@ create policy "seyaxo_public_rw"
           const diffLabel = Math.abs(diffHT) <= 0.01
             ? '<span class="text-slate-600 font-bold">Conforme</span>'
             : (diffHT < 0
-                ? '<span class="text-emerald-700 font-extrabold">' + fmtSignedEUR(diffHT, 2) + '</span>'
-                : '<span class="text-rose-600 font-extrabold">' + fmtSignedEUR(diffHT, 2) + '</span>');
+                ? '<span class="text-emerald-700 font-extrabold">' + fmtSignedEUR(diffHT, 2) + ' HT</span>'
+                : '<span class="text-rose-600 font-extrabold">' + fmtSignedEUR(diffHT, 2) + ' HT</span>');
           retainedCellHTML =
-            '<div id="fx-ht-' + i + '" data-replaced="1" class="fx-monthly-box ' + (isOverBudget ? 'is-real-over' : 'is-real-ok') + '">' + fmtEUR(realHT, 2) + '</div>' +
+            '<div id="fx-ht-' + i + '" data-replaced="1" class="fx-monthly-box ' + (isOverBudget ? 'is-real-over' : 'is-real-ok') + '">' + fmtEUR(realHT, 2) + ' HT</div>' +
+            '<div class="fx-subline right">' +
+              '<span id="fx-ttc-' + i + '" data-replaced="1" class="fx-ttc-pill">TTC : ' + fmtEUR(realTTC, 2) + '</span>' +
+            '</div>' +
             '<div class="fx-subline right">' +
               '<span class="fx-real-tag ' + (isOverBudget ? 'is-over' : '') + '">Réel (' + linkedInvs.length + ' fact.)</span>' +
               diffLabel +
             '</div>' +
-            '<div class="fx-subline right"><span class="line-through text-slate-400">Prévu : ' + fmtEUR(monthlyHT, 2) + '</span></div>';
+            '<div class="fx-subline right"><span class="line-through text-slate-400">Prévu : ' + fmtEUR(monthlyHT, 2) + ' HT / ' + fmtEUR(monthlyTTC, 2) + ' TTC</span></div>';
         } else {
           retainedCellHTML =
-            '<div id="fx-ht-' + i + '" class="fx-monthly-box">' + fmtEUR(monthlyHT, 2) + '</div>' +
+            '<div id="fx-ht-' + i + '" class="fx-monthly-box">' + fmtEUR(monthlyHT, 2) + ' HT</div>' +
             '<div class="fx-subline right">' +
-              '<span>' + (hasMonthOverride ? 'Ajusté ce mois' : 'Prévisionnel HT') + '</span>' +
+              '<span id="fx-ttc-' + i + '" class="fx-ttc-pill">TTC : ' + fmtEUR(monthlyTTC, 2) + '</span>' +
+            '</div>' +
+            '<div class="fx-subline right">' +
+              '<span>' + (hasMonthOverride ? 'Ajusté ce mois' : 'Prévisionnel') + '</span>' +
               (annual ? `<button onclick="editFixedChargeMonth('${it.id}')" class="text-indigo-700 font-bold underline">Ajuster</button>` : '') +
             '</div>';
         }
@@ -5203,16 +5635,23 @@ create policy "seyaxo_public_rw"
       const totalRetainedForChargesHT = visibleActiveCharges.reduce(function (acc, x) {
         const linked = getLinkedInvoicesForCharge(state, x.id, monthIdx);
         if (linked.length > 0) {
-          return acc + linked.reduce(function (s, inv) { return s + (Number(inv.ht) || 0); }, 0);
+          return acc + linked.reduce(function (s, inv) { return s + getInvoiceAmount(inv, 'ht'); }, 0);
         }
         return acc + getRecurringChargeMonthlyHT(x, monthIdx);
+      }, 0);
+      const totalRetainedForChargesTTC = visibleActiveCharges.reduce(function (acc, x) {
+        const linked = getLinkedInvoicesForCharge(state, x.id, monthIdx);
+        if (linked.length > 0) {
+          return acc + linked.reduce(function (s, inv) { return s + getInvoiceAmount(inv, 'ttc'); }, 0);
+        }
+        return acc + getRecurringChargeMonthlyTTC(x, monthIdx);
       }, 0);
 
       document.getElementById('fixed-items-tfoot').innerHTML =
         '<tr>' +
           '<td colspan="6" class="text-xs uppercase tracking-wider">TOTAL RÉCURRENT AFFICHÉ (' + escHTML(monthName.toUpperCase()) + ')' + (replacedCount > 0 ? ' • ' + replacedCount + ' PASSÉE(S) EN RÉEL' : '') + '</td>' +
-          '<td class="text-right tabular text-slate-300">' + fmtEUR(totalActiveMonthlyTTC, 2) + ' TTC</td>' +
-          '<td class="text-right tabular text-emerald-300">' + fmtEUR(totalRetainedForChargesHT, 2) + ' HT</td>' +
+          '<td class="text-right tabular text-slate-300">' + fmtEUR(totalActiveMonthlyTTC, 2) + ' TTC<div class="text-[10px] font-semibold text-slate-400">Prévu</div></td>' +
+          '<td class="text-right tabular"><div class="text-emerald-300">' + fmtEUR(totalRetainedForChargesHT, 2) + ' HT</div><div class="text-[11px] font-bold text-amber-300">TTC : ' + fmtEUR(totalRetainedForChargesTTC, 2) + '</div></td>' +
           '<td></td>' +
         '</tr>';
       refreshUndoButton();
@@ -5306,6 +5745,315 @@ create policy "seyaxo_public_rw"
           '<td class="py-4 px-4 text-right text-amber-300">' + fmtEUR(grandTot, 0) + '</td>' +
         '</tr>';
 
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 10b. RENDU ONGLET 5 : FLUX HOLDING (PAYAN & ACM -> SEYAXO)
+    // =========================================================================
+    function getHoldingNatureLabel(nature) {
+      return nature === 'cash_transfer'
+        ? 'Transfert de trésorerie (compte courant / dividendes)'
+        : 'Management fees / Refacturation de services';
+    }
+
+    function setHoldingFlowNature(nature) {
+      normalizeStateData(state);
+      state.holdingFlows.nature = nature === 'cash_transfer' ? 'cash_transfer' : 'management_fees';
+      persistState(true);
+      renderHoldingTab();
+      showToast('Nature mise à jour : ' + getHoldingNatureLabel(state.holdingFlows.nature), 'info');
+    }
+
+    function applyHoldingFlow12m(entity, inputId) {
+      normalizeStateData(state);
+      const inp = document.getElementById(inputId);
+      const val = Math.max(0, Number(inp ? inp.value : 0) || 0);
+      if (entity === 'payan') state.holdingFlows.defaultPayan = val;
+      if (entity === 'acm') state.holdingFlows.defaultAcm = val;
+      state.holdingFlows.months.forEach(function (m) {
+        if (entity === 'payan' || entity === 'acm') {
+          m[entity] = val;
+        }
+      });
+      persistState(true);
+      renderHoldingTab();
+      showToast(fmtEUR(val, 0) + '/mois (' + (entity === 'payan' ? 'Payan' : 'ACM') + ' → Holding) appliqué sur 12 mois.', 'success');
+    }
+
+    function updateHoldingFlowCell(mIdx, field, rawVal) {
+      normalizeStateData(state);
+      const row = state.holdingFlows.months[mIdx];
+      if (!row) return;
+      if (field === 'note') {
+        row.note = String(rawVal || '').trim();
+      } else {
+        row[field] = Math.max(0, Number(rawVal) || 0);
+      }
+      persistState(true);
+      renderHoldingTab();
+    }
+
+    function resetHoldingFlowsYear() {
+      openConfirmModal(
+        'Remettre les flux Holding ' + activeYear + ' à 0 € ?',
+        'Tous les montants Payan → Holding et ACM → Holding de l\'exercice ' + activeYear + ' seront remis à 0 € (vos notes et vos autres onglets restent intacts).',
+        function () {
+          normalizeStateData(state);
+          state.holdingFlows.defaultPayan = 0;
+          state.holdingFlows.defaultAcm = 0;
+          state.holdingFlows.months.forEach(function (m) {
+            m.payan = 0;
+            m.acm = 0;
+          });
+          persistState(true);
+          renderHoldingTab();
+          showToast('Flux Holding ' + activeYear + ' remis à 0 €.', 'success');
+        }
+      );
+    }
+
+    function exportHoldingCSV() {
+      normalizeStateData(state);
+      const allComputed = computeAllMonths(state);
+      const sep = ';';
+      const natureLbl = getHoldingNatureLabel(state.holdingFlows.nature);
+      const lines = [
+        ['Mois', 'Nature', 'Dépenses Holding (€)', 'Payan -> Holding (€)', 'ACM -> Holding (€)', 'Total Remontées (€)', 'Solde Holding (€)', 'Reste Payan après (€)', 'Reste ACM après (€)', 'Note'].join(sep)
+      ];
+      let totNeeds = 0, totP = 0, totA = 0, totRestP = 0, totRestA = 0;
+      allComputed.forEach(function (mc, idx) {
+        const hf = state.holdingFlows.months[idx];
+        const needs = (mc.almae.salaries || 0) + (mc.almae.fixed || 0) + (mc.almae.road || 0);
+        const fP = Number(hf.payan) || 0;
+        const fA = Number(hf.acm) || 0;
+        const fTot = fP + fA;
+        const hSolde = fTot - needs;
+        const baseCaP = state.settings.taxBasis === 'ttc' ? mc.payan.ttc : mc.payan.ht;
+        const baseCaA = state.settings.taxBasis === 'ttc' ? mc.acm.ttc : mc.acm.ht;
+        const restP = (baseCaP - (mc.payan.salaries + mc.payan.fixed + mc.payan.road)) - fP;
+        const restA = (baseCaA - (mc.acm.salaries + mc.acm.fixed + mc.acm.road)) - fA;
+        totNeeds += needs; totP += fP; totA += fA; totRestP += restP; totRestA += restA;
+        lines.push([
+          mc.name,
+          '"' + natureLbl.replace(/"/g, '""') + '"',
+          needs.toFixed(2).replace('.', ','),
+          fP.toFixed(2).replace('.', ','),
+          fA.toFixed(2).replace('.', ','),
+          fTot.toFixed(2).replace('.', ','),
+          hSolde.toFixed(2).replace('.', ','),
+          restP.toFixed(2).replace('.', ','),
+          restA.toFixed(2).replace('.', ','),
+          '"' + String(hf.note || '').replace(/"/g, '""') + '"'
+        ].join(sep));
+      });
+      lines.push([
+        'TOTAL ' + activeYear,
+        '"' + natureLbl.replace(/"/g, '""') + '"',
+        totNeeds.toFixed(2).replace('.', ','),
+        totP.toFixed(2).replace('.', ','),
+        totA.toFixed(2).replace('.', ','),
+        (totP + totA).toFixed(2).replace('.', ','),
+        (totP + totA - totNeeds).toFixed(2).replace('.', ','),
+        totRestP.toFixed(2).replace('.', ','),
+        totRestA.toFixed(2).replace('.', ','),
+        ''
+      ].join(sep));
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'flux-holding-seyaxo-' + activeYear + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Export CSV Flux Holding ' + activeYear + ' téléchargé !', 'success');
+    }
+
+    function renderHoldingChart(labels, needsArr, payanArr, acmArr) {
+      if (typeof Chart === 'undefined') return;
+      const ctx = document.getElementById('holdingFlowChart');
+      if (!ctx) return;
+      if (holdingChartInstance) holdingChartInstance.destroy();
+      holdingChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Dépenses Holding SEYAXO',
+              data: needsArr,
+              backgroundColor: 'rgba(51, 65, 85, 0.85)',
+              borderRadius: 6,
+              stack: 'out'
+            },
+            {
+              label: 'Payan → Holding',
+              data: payanArr,
+              backgroundColor: 'rgba(37, 99, 235, 0.88)',
+              borderRadius: 6,
+              stack: 'in'
+            },
+            {
+              label: 'ACM → Holding',
+              data: acmArr,
+              backgroundColor: 'rgba(16, 185, 129, 0.88)',
+              borderRadius: 6,
+              stack: 'in'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: '600' } } },
+            tooltip: {
+              callbacks: {
+                label: function (c) {
+                  return c.dataset.label + ' : ' + fmtEUR(c.parsed.y, 0);
+                },
+                afterBody: function (items) {
+                  if (!items || !items.length) return '';
+                  const i = items[0].dataIndex;
+                  const solde = (payanArr[i] + acmArr[i]) - needsArr[i];
+                  return 'Solde Holding : ' + fmtSignedEUR(solde, 0);
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              stacked: true,
+              grid: { color: '#f1f5f9' },
+              ticks: { font: { size: 11 }, callback: function (v) { return (v / 1000) + ' k€'; } }
+            },
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { font: { size: 11, weight: '600' } }
+            }
+          }
+        }
+      });
+    }
+
+    function renderHoldingTab() {
+      normalizeStateData(state);
+      const hfState = state.holdingFlows;
+      const natureSel = document.getElementById('holding-nature-select');
+      const natureHint = document.getElementById('holding-nature-hint');
+      if (natureSel) natureSel.value = hfState.nature;
+      if (natureHint) {
+        natureHint.textContent = hfState.nature === 'cash_transfer'
+          ? 'Déplacement de trésorerie (compte courant / dividendes) — sans impact sur le résultat consolidé.'
+          : 'Prestations facturées par la Holding (à encadrer en principe par une convention écrite) — neutralisées en consolidé.';
+      }
+
+      const defP = document.getElementById('hf-def-payan');
+      const defA = document.getElementById('hf-def-acm');
+      if (defP) defP.value = hfState.defaultPayan;
+      if (defA) defA.value = hfState.defaultAcm;
+
+      const chartBadge = document.getElementById('hf-chart-badge');
+      if (chartBadge) chartBadge.textContent = 'Exercice ' + activeYear + ' • ' + (hfState.nature === 'cash_transfer' ? 'Trésorerie' : 'Management fees');
+
+      const allComputed = computeAllMonths(state);
+      const basis = state.settings.taxBasis === 'ttc' ? 'ttc' : 'ht';
+
+      let totNeeds = 0, totNeedsTTC = 0, totPayanIn = 0, totAcmIn = 0, totRestPayan = 0, totRestAcm = 0;
+      const labels = [], needsArr = [], payanArr = [], acmArr = [];
+
+      const rowsHTML = allComputed.map(function (mc, idx) {
+        const hf = hfState.months[idx];
+        const needs = (mc.almae.salaries || 0) + (mc.almae.fixed || 0) + (mc.almae.road || 0);
+        const needsTTC = (mc.almae.salaries || 0) + (mc.almae.fixedTTC || 0) + (mc.almae.roadTTC || 0);
+        const fP = Math.max(0, Number(hf.payan) || 0);
+        const fA = Math.max(0, Number(hf.acm) || 0);
+        const fTot = fP + fA;
+        const hSolde = fTot - needs;
+
+        const caP = basis === 'ttc' ? mc.payan.ttc : mc.payan.ht;
+        const caA = basis === 'ttc' ? mc.acm.ttc : mc.acm.ht;
+        const restP = (caP - (mc.payan.salaries + mc.payan.fixed + mc.payan.road)) - fP;
+        const restA = (caA - (mc.acm.salaries + mc.acm.fixed + mc.acm.road)) - fA;
+
+        totNeeds += needs;
+        totNeedsTTC += needsTTC;
+        totPayanIn += fP;
+        totAcmIn += fA;
+        totRestPayan += restP;
+        totRestAcm += restA;
+
+        labels.push(mc.name.slice(0, 4));
+        needsArr.push(Math.round(needs));
+        payanArr.push(Math.round(fP));
+        acmArr.push(Math.round(fA));
+
+        const soldePos = hSolde >= 0;
+        return '<tr class="hover:bg-slate-50">' +
+          '<td class="py-2.5 px-4 font-bold text-slate-900 whitespace-nowrap">' + escHTML(mc.name) + '</td>' +
+          '<td class="py-2.5 px-3 text-right font-semibold text-slate-700 whitespace-nowrap">' + fmtEUR(needs, 0) + ' HT<div class="text-[10px] text-slate-400">TTC : ' + fmtEUR(needsTTC, 0) + '</div></td>' +
+          '<td class="py-2 px-3 text-right"><input type="number" min="0" step="100" value="' + fP + '" onchange="updateHoldingFlowCell(' + idx + ',\'payan\',this.value)" class="num-input w-28 text-right px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white font-bold text-blue-950" /></td>' +
+          '<td class="py-2 px-3 text-right"><input type="number" min="0" step="100" value="' + fA + '" onchange="updateHoldingFlowCell(' + idx + ',\'acm\',this.value)" class="num-input w-28 text-right px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-white font-bold text-emerald-950" /></td>' +
+          '<td class="py-2.5 px-3 text-right font-extrabold text-slate-900 whitespace-nowrap">' + fmtEUR(fTot, 0) + '</td>' +
+          '<td class="py-2.5 px-3 text-right font-extrabold whitespace-nowrap ' + (soldePos ? 'text-emerald-600' : 'text-rose-600') + '">' + fmtSignedEUR(hSolde, 0) + '</td>' +
+          '<td class="py-2.5 px-3 text-right text-[11px] whitespace-nowrap">' +
+            '<span class="font-bold ' + (restP >= 0 ? 'text-blue-700' : 'text-rose-600') + '">P: ' + fmtSignedEUR(restP, 0) + '</span>' +
+            '<span class="text-slate-300 mx-1">|</span>' +
+            '<span class="font-bold ' + (restA >= 0 ? 'text-emerald-700' : 'text-rose-600') + '">A: ' + fmtSignedEUR(restA, 0) + '</span>' +
+          '</td>' +
+          '<td class="py-2 px-4"><input type="text" value="' + escHTML(hf.note || '') + '" placeholder="Ex. Vir. le 05..." onchange="updateHoldingFlowCell(' + idx + ',\'note\',this.value)" class="w-36 sm:w-44 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 focus:outline-none focus:border-blue-600" /></td>' +
+        '</tr>';
+      }).join('');
+
+      const totReceived = totPayanIn + totAcmIn;
+      const totBalance = totReceived - totNeeds;
+      const coveragePct = totNeeds > 0 ? (totReceived / totNeeds) * 100 : (totReceived > 0 ? 100 : 0);
+      const pctP = totReceived > 0 ? (totPayanIn / totReceived) * 100 : 0;
+      const pctA = totReceived > 0 ? (totAcmIn / totReceived) * 100 : 0;
+
+      document.getElementById('hf-kpi-needs').textContent = fmtEUR(totNeeds, 0) + ' HT';
+      document.getElementById('hf-kpi-needs-sub').textContent = 'TTC : ' + fmtEUR(totNeedsTTC, 0) + ' (~' + fmtEUR(totNeeds / 12, 0) + '/m HT)';
+      document.getElementById('hf-kpi-received').textContent = fmtEUR(totReceived, 0);
+      document.getElementById('hf-kpi-received-sub').textContent = fmtEUR(totReceived / 12, 0) + '/mois en moyenne';
+
+      const balCard = document.getElementById('hf-kpi-balance-card');
+      const balLbl = document.getElementById('hf-kpi-balance-label');
+      const balVal = document.getElementById('hf-kpi-balance');
+      const balSub = document.getElementById('hf-kpi-balance-sub');
+      const balOk = totBalance >= 0;
+      if (balCard) balCard.className = 'p-4 rounded-2xl border ' + (balOk ? 'bg-emerald-50/80 border-emerald-200' : 'bg-rose-50/70 border-rose-200');
+      if (balLbl) balLbl.className = 'text-[10.5px] uppercase font-bold ' + (balOk ? 'text-emerald-800' : 'text-rose-800');
+      if (balVal) {
+        balVal.textContent = fmtSignedEUR(totBalance, 0);
+        balVal.className = 'text-xl font-extrabold mt-1 ' + (balOk ? 'text-emerald-700' : 'text-rose-700');
+      }
+      if (balSub) {
+        balSub.textContent = 'Couverture : ' + fmtNum(coveragePct, 1) + ' %' + (balOk ? ' (autofinancée)' : ' (à compléter)');
+        balSub.className = 'text-[11px] mt-0.5 ' + (balOk ? 'text-emerald-700' : 'text-rose-700');
+      }
+
+      document.getElementById('hf-kpi-split').textContent = 'Payan : ' + fmtEUR(totPayanIn, 0) + ' • ACM : ' + fmtEUR(totAcmIn, 0);
+      document.getElementById('hf-kpi-split-sub').textContent = fmtNum(pctP, 1) + ' % Payan / ' + fmtNum(pctA, 1) + ' % ACM';
+
+      document.getElementById('holding-flows-tbody').innerHTML = rowsHTML;
+      document.getElementById('holding-flows-tfoot').innerHTML =
+        '<tr>' +
+          '<td class="py-3.5 px-4 uppercase text-xs">TOTAL ANNUEL ' + activeYear + '</td>' +
+          '<td class="py-3.5 px-3 text-right whitespace-nowrap">' + fmtEUR(totNeeds, 0) + ' HT<div class="text-[10px] text-slate-300 font-semibold">TTC : ' + fmtEUR(totNeedsTTC, 0) + '</div></td>' +
+          '<td class="py-3.5 px-3 text-right text-blue-300">' + fmtEUR(totPayanIn, 0) + '</td>' +
+          '<td class="py-3.5 px-3 text-right text-emerald-300">' + fmtEUR(totAcmIn, 0) + '</td>' +
+          '<td class="py-3.5 px-3 text-right text-amber-300">' + fmtEUR(totReceived, 0) + '</td>' +
+          '<td class="py-3.5 px-3 text-right ' + (balOk ? 'text-emerald-400' : 'text-rose-400') + '">' + fmtSignedEUR(totBalance, 0) + '</td>' +
+          '<td class="py-3.5 px-3 text-right text-[11px] text-slate-300">P: ' + fmtSignedEUR(totRestPayan, 0) + ' | A: ' + fmtSignedEUR(totRestAcm, 0) + '</td>' +
+          '<td class="py-3.5 px-4"></td>' +
+        '</tr>';
+
+      renderHoldingChart(labels, needsArr, payanArr, acmArr);
+      refreshUndoButton();
       if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
     }
 
@@ -5595,7 +6343,7 @@ create policy "seyaxo_public_rw"
       const basisUpper = state.settings.taxBasis.toUpperCase();
       const sep = ';';
       const lines = [
-        ['Mois', 'Km Facturés', 'Km Réels', 'CA ' + basisUpper + ' (€)', 'Salaires (€)', 'Charges Fixes HT (€)', 'Frais de Route (€)', 'Reste à Gagner (€)', 'Marge (%)'].join(sep)
+        ['Mois', 'Km Facturés', 'Km Réels', 'CA ' + basisUpper + ' (€)', 'Salaires (€)', 'Charges Fixes HT (€)', 'Charges Fixes TTC (€)', 'Frais de Route HT (€)', 'Frais de Route TTC (€)', 'Reste avant remontées (€)', 'Flux Holding (€)', 'Solde après remontées (€)', 'Marge (%)'].join(sep)
       ];
 
       fullRes.monthlyResults.forEach(function (r) {
@@ -5606,8 +6354,12 @@ create policy "seyaxo_public_rw"
           r.ca.toFixed(2).replace('.', ','),
           r.salaries.toFixed(2).replace('.', ','),
           r.fixed.toFixed(2).replace('.', ','),
+          (r.fixedTTC || 0).toFixed(2).replace('.', ','),
           r.road.toFixed(2).replace('.', ','),
+          (r.roadTTC || 0).toFixed(2).replace('.', ','),
           r.net.toFixed(2).replace('.', ','),
+          (r.holdingFlow || 0).toFixed(2).replace('.', ','),
+          (r.netAfterHolding || r.net).toFixed(2).replace('.', ','),
           r.marginPct.toFixed(1).replace('.', ',')
         ].join(sep));
       });
@@ -5620,8 +6372,12 @@ create policy "seyaxo_public_rw"
         t.ca.toFixed(2).replace('.', ','),
         t.salaries.toFixed(2).replace('.', ','),
         t.fixed.toFixed(2).replace('.', ','),
+        (t.fixedTTC || 0).toFixed(2).replace('.', ','),
         t.road.toFixed(2).replace('.', ','),
+        (t.roadTTC || 0).toFixed(2).replace('.', ','),
         t.net.toFixed(2).replace('.', ','),
+        (t.holdingFlow || 0).toFixed(2).replace('.', ','),
+        (t.netAfterHolding || t.net).toFixed(2).replace('.', ','),
         t.marginPct.toFixed(1).replace('.', ',')
       ].join(sep));
 
@@ -5678,8 +6434,8 @@ create policy "seyaxo_public_rw"
         const kpiRows = [
           ['Chiffre d\'Affaires ' + basisUpper, pdfClean(fmtEUR(grp.totals.ca, 0)), pdfClean(fmtEUR(grp.totals.ca / 12, 0) + ' / mois')],
           ['Masse Salariale (3 entités)', pdfClean(fmtEUR(grp.totals.salaries, 0)), pdfClean(fmtNum(grp.totals.ca > 0 ? grp.totals.salaries / grp.totals.ca * 100 : 0, 1) + ' % du CA')],
-          ['Charges Fixes HT mémorisées', pdfClean(fmtEUR(grp.totals.fixed, 0)), pdfClean(fmtEUR(grp.totals.fixed / 12, 0) + ' HT / mois')],
-          ['Frais de Route (retours à vide ' + state.settings.emptyRatePct + ' %)', pdfClean(fmtEUR(grp.totals.road, 0)), pdfClean(fmtNum(grp.totals.kmReal > 0 ? grp.totals.road / grp.totals.kmReal : 0, 3) + ' €/km réel')],
+          ['Charges Fixes (HT / TTC)', pdfClean(fmtEUR(grp.totals.fixed, 0) + ' HT | ' + fmtEUR(grp.totals.fixedTTC, 0) + ' TTC'), pdfClean(fmtEUR(grp.totals.fixed / 12, 0) + ' HT • ' + fmtEUR(grp.totals.fixedTTC / 12, 0) + ' TTC / mois')],
+          ['Frais de Route (à vide ' + state.settings.emptyRatePct + ' %)', pdfClean(fmtEUR(grp.totals.road, 0) + ' HT | ' + fmtEUR(grp.totals.roadTTC, 0) + ' TTC'), pdfClean(fmtNum(grp.totals.kmReal > 0 ? grp.totals.road / grp.totals.kmReal : 0, 3) + ' € HT • ' + fmtNum(grp.totals.kmReal > 0 ? grp.totals.roadTTC / grp.totals.kmReal : 0, 3) + ' € TTC / km')],
           ['RESTE À GAGNER (' + basisUpper + ')', pdfClean(fmtSignedEUR(grp.totals.net, 0)), pdfClean(fmtSignedEUR(grp.totals.net / 12, 0) + '/mois • Marge ' + fmtNum(grp.totals.marginPct, 1) + ' %')],
           ['Kilomètres Facturés / Réels (x' + fmtNum(mult, 2) + ')', pdfClean(fmtNum(grp.totals.kmBilled) + ' km'), pdfClean(fmtNum(Math.round(grp.totals.kmReal)) + ' km réels')]
         ];
@@ -5729,15 +6485,15 @@ create policy "seyaxo_public_rw"
           y += 4;
           doc.autoTable({
             startY: y,
-            head: [['Société', 'CA ' + basisUpper, 'Salaires', 'Fixes HT', 'Route', 'Contribution']],
+            head: [['Société', 'CA ' + basisUpper, 'Salaires', 'Fixes (HT/TTC)', 'Route (HT/TTC)', 'Avant rem.', 'Flux Holding', 'Après rem.']],
             body: [
-              ['Ambulance Payan', pdfClean(fmtEUR(payanSum.ca, 0)), pdfClean(fmtEUR(payanSum.salaries, 0)), pdfClean(fmtEUR(payanSum.fixed, 0)), pdfClean(fmtEUR(payanSum.road, 0)), pdfClean(fmtSignedEUR(payanSum.net, 0))],
-              ['Taxi ACM', pdfClean(fmtEUR(acmSum.ca, 0)), pdfClean(fmtEUR(acmSum.salaries, 0)), pdfClean(fmtEUR(acmSum.fixed, 0)), pdfClean(fmtEUR(acmSum.road, 0)), pdfClean(fmtSignedEUR(acmSum.net, 0))],
-              ['Holding SEYAXO & Commun', '0 €', pdfClean(fmtEUR(holdingSum.salaries, 0)), pdfClean(fmtEUR(holdingSum.fixed, 0)), pdfClean(fmtEUR(holdingSum.road, 0)), pdfClean(fmtSignedEUR(holdingSum.net, 0))]
+              ['Ambulance Payan', pdfClean(fmtEUR(payanSum.ca, 0)), pdfClean(fmtEUR(payanSum.salaries, 0)), pdfClean(fmtEUR(payanSum.fixed, 0) + ' HT\n(' + fmtEUR(payanSum.fixedTTC, 0) + ' TTC)'), pdfClean(fmtEUR(payanSum.road, 0) + ' HT\n(' + fmtEUR(payanSum.roadTTC, 0) + ' TTC)'), pdfClean(fmtSignedEUR(payanSum.net, 0)), pdfClean(payanSum.holdingFlow ? fmtSignedEUR(payanSum.holdingFlow, 0) : '0 €'), pdfClean(fmtSignedEUR(payanSum.netAfterHolding, 0))],
+              ['Taxi ACM', pdfClean(fmtEUR(acmSum.ca, 0)), pdfClean(fmtEUR(acmSum.salaries, 0)), pdfClean(fmtEUR(acmSum.fixed, 0) + ' HT\n(' + fmtEUR(acmSum.fixedTTC, 0) + ' TTC)'), pdfClean(fmtEUR(acmSum.road, 0) + ' HT\n(' + fmtEUR(acmSum.roadTTC, 0) + ' TTC)'), pdfClean(fmtSignedEUR(acmSum.net, 0)), pdfClean(acmSum.holdingFlow ? fmtSignedEUR(acmSum.holdingFlow, 0) : '0 €'), pdfClean(fmtSignedEUR(acmSum.netAfterHolding, 0))],
+              ['Holding SEYAXO', '0 €', pdfClean(fmtEUR(holdingSum.salaries, 0)), pdfClean(fmtEUR(holdingSum.fixed, 0) + ' HT\n(' + fmtEUR(holdingSum.fixedTTC, 0) + ' TTC)'), pdfClean(fmtEUR(holdingSum.road, 0) + ' HT\n(' + fmtEUR(holdingSum.roadTTC, 0) + ' TTC)'), pdfClean(fmtSignedEUR(holdingSum.net, 0)), pdfClean(holdingSum.holdingFlow ? fmtSignedEUR(holdingSum.holdingFlow, 0) : '0 €'), pdfClean(fmtSignedEUR(holdingSum.netAfterHolding, 0))]
             ],
             theme: 'grid',
-            headStyles: { fillColor: [51, 65, 85], fontSize: 8.5 },
-            styles: { fontSize: 8, cellPadding: 2.2 }
+            headStyles: { fillColor: [51, 65, 85], fontSize: 7.5 },
+            styles: { fontSize: 7.2, cellPadding: 2 }
           });
 
           // Page 2 : Tableau mensuel consolidé + Salaires
@@ -5752,8 +6508,8 @@ create policy "seyaxo_public_rw"
               pdfClean(fmtNum(Math.round(r.kmReal))),
               pdfClean(fmtEUR(r.ca, 0)),
               pdfClean(fmtEUR(r.salaries, 0)),
-              pdfClean(fmtEUR(r.fixed, 0)),
-              pdfClean(fmtEUR(r.road, 0)),
+              pdfClean(fmtEUR(r.fixed, 0) + ' HT\n(' + fmtEUR(r.fixedTTC, 0) + ' TTC)'),
+              pdfClean(fmtEUR(r.road, 0) + ' HT\n(' + fmtEUR(r.roadTTC, 0) + ' TTC)'),
               pdfClean(fmtSignedEUR(r.net, 0)),
               pdfClean(fmtNum(r.marginPct, 1) + ' %')
             ];
@@ -5763,15 +6519,15 @@ create policy "seyaxo_public_rw"
             pdfClean(fmtNum(Math.round(grp.totals.kmReal))),
             pdfClean(fmtEUR(grp.totals.ca, 0)),
             pdfClean(fmtEUR(grp.totals.salaries, 0)),
-            pdfClean(fmtEUR(grp.totals.fixed, 0)),
-            pdfClean(fmtEUR(grp.totals.road, 0)),
+            pdfClean(fmtEUR(grp.totals.fixed, 0) + ' HT\n(' + fmtEUR(grp.totals.fixedTTC, 0) + ' TTC)'),
+            pdfClean(fmtEUR(grp.totals.road, 0) + ' HT\n(' + fmtEUR(grp.totals.roadTTC, 0) + ' TTC)'),
             pdfClean(fmtSignedEUR(grp.totals.net, 0)),
             pdfClean(fmtNum(grp.totals.marginPct, 1) + ' %')
           ]);
 
           doc.autoTable({
             startY: 21,
-            head: [['Mois', 'Km Réels', 'CA ' + basisUpper, 'Salaires', 'Fixes HT', 'Route', 'Reste', 'Marge']],
+            head: [['Mois', 'Km Réels', 'CA ' + basisUpper, 'Salaires', 'Fixes (HT/TTC)', 'Route (HT/TTC)', 'Reste', 'Marge']],
             body: mRows,
             theme: 'striped',
             headStyles: { fillColor: [15, 23, 42], fontSize: 8 },
@@ -5831,7 +6587,7 @@ create policy "seyaxo_public_rw"
           });
           doc.autoTable({
             startY: 21,
-            head: [['Charge / facture', 'Entité', 'TVA', 'TTC / mois', 'TTC', 'HT retenu', 'HT']],
+            head: [['Charge / facture', 'Entité', 'TVA', 'TTC / mois', 'TTC / an', 'HT / mois', 'HT / an']],
             body: fxRows,
             theme: 'grid',
             headStyles: { fillColor: [109, 40, 217], fontSize: 8 },
@@ -5852,16 +6608,60 @@ create policy "seyaxo_public_rw"
               pdfClean(fmtEUR(c.all.entretien, 0)),
               pdfClean(fmtEUR(c.all.peages, 0)),
               pdfClean(fmtEUR(c.all.extraRoad, 0)),
-              pdfClean(fmtEUR(c.all.road, 0))
+              pdfClean(fmtEUR(c.all.road, 0)),
+              pdfClean(fmtEUR(c.all.roadTTC, 0))
             ];
           });
           doc.autoTable({
             startY: y3 + 4,
-            head: [['Mois', 'Km Réels', 'Carb. Payan', 'Carb. ACM', 'Entretien', 'Péages', 'Libres', 'Total Route']],
+            head: [['Mois', 'Km Réels', 'Carb. Payan', 'Carb. ACM', 'Entretien', 'Péages', 'Libres', 'Total HT', 'Total TTC']],
             body: rdRows,
             theme: 'striped',
             headStyles: { fillColor: [180, 83, 9], fontSize: 8 },
             styles: { fontSize: 7.8, cellPadding: 1.8 }
+          });
+
+          // Page 4 : Flux Holding (Remontées Payan & ACM -> Holding SEYAXO)
+          doc.addPage();
+          doc.setFontSize(12);
+          doc.setFont('helvetica', 'bold');
+          doc.text(pdfClean('6. Flux Holding — Remontées Payan & ACM vers SEYAXO (' + activeYear + ')'), 14, 16);
+          doc.setFontSize(8.5);
+          doc.setFont('helvetica', 'normal');
+          doc.text(pdfClean('Nature : ' + getHoldingNatureLabel(state.holdingFlows && state.holdingFlows.nature) + '  |  Neutralisés en consolidé groupe'), 14, 22);
+          let hfTotNeeds = 0, hfTotP = 0, hfTotA = 0;
+          const hfRows = computedAll.map(function (c, idx) {
+            const hf = (state.holdingFlows && state.holdingFlows.months && state.holdingFlows.months[idx]) || { payan: 0, acm: 0, note: '' };
+            const needs = (c.almae.salaries || 0) + (c.almae.fixed || 0) + (c.almae.road || 0);
+            const fP = Math.max(0, Number(hf.payan) || 0);
+            const fA = Math.max(0, Number(hf.acm) || 0);
+            hfTotNeeds += needs; hfTotP += fP; hfTotA += fA;
+            return [
+              c.name,
+              pdfClean(fmtEUR(needs, 0)),
+              pdfClean(fmtEUR(fP, 0)),
+              pdfClean(fmtEUR(fA, 0)),
+              pdfClean(fmtEUR(fP + fA, 0)),
+              pdfClean(fmtSignedEUR((fP + fA) - needs, 0)),
+              pdfClean(hf.note || '')
+            ];
+          });
+          hfRows.push([
+            'TOTAL',
+            pdfClean(fmtEUR(hfTotNeeds, 0)),
+            pdfClean(fmtEUR(hfTotP, 0)),
+            pdfClean(fmtEUR(hfTotA, 0)),
+            pdfClean(fmtEUR(hfTotP + hfTotA, 0)),
+            pdfClean(fmtSignedEUR((hfTotP + hfTotA) - hfTotNeeds, 0)),
+            ''
+          ]);
+          doc.autoTable({
+            startY: 26,
+            head: [['Mois', 'Dép. Holding', 'Payan -> Holding', 'ACM -> Holding', 'Total', 'Solde Holding', 'Note']],
+            body: hfRows,
+            theme: 'grid',
+            headStyles: { fillColor: [30, 64, 175], fontSize: 8 },
+            styles: { fontSize: 7.8, cellPadding: 2 }
           });
         } else {
           doc.setFontSize(10);
@@ -6125,6 +6925,7 @@ create policy "seyaxo_public_rw"
       else if (activeTab === 'revenue') renderRevenueTab();
       else if (activeTab === 'fixed') renderFixedTab();
       else if (activeTab === 'salaries') renderSalariesTab();
+      else if (activeTab === 'holding') renderHoldingTab();
       if (typeof lucide !== 'undefined' && lucide.createIcons) {
         lucide.createIcons();
       }
