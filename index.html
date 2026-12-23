@@ -76,7 +76,7 @@
     }
     .fixed-charges-table {
       width: 100%;
-      min-width: 1120px;
+      min-width: 1180px;
       table-layout: fixed;
       border-collapse: separate;
       border-spacing: 0 7px;
@@ -164,6 +164,52 @@
       border-color: #c4b5fd;
       color: #5b21b6;
       font-weight: 800;
+    }
+    .fixed-charges-table .fx-type-select.is-road {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+      font-weight: 800;
+    }
+    .fixed-charges-table .fx-type-select.is-fixed {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+      color: #5b21b6;
+      font-weight: 700;
+    }
+    .fx-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .fx-filter-pill:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .fx-filter-pill.is-active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+    }
+    .fx-filter-pill.is-active.is-road {
+      background: #b45309;
+      border-color: #b45309;
+      color: #ffffff;
+    }
+    .fx-filter-pill.is-active.is-fixed {
+      background: #6d28d9;
+      border-color: #6d28d9;
+      color: #ffffff;
     }
     .fixed-charges-table .fx-monthly-box {
       height: 40px;
@@ -466,7 +512,7 @@
         </div>
       </div>
 
-      <!-- Barre de navigation des 6 onglets -->
+      <!-- Barre de navigation des 5 onglets -->
       <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         <button id="tab-overview" onclick="switchTab('overview')" class="tab-btn active inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
@@ -476,21 +522,17 @@
           <i data-lucide="trending-up" class="w-4 h-4"></i>
           2. CA &amp; Kilomètres
         </button>
-        <button id="tab-road" onclick="switchTab('road')" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
-          <i data-lucide="fuel" class="w-4 h-4"></i>
-          3. Frais de Route (32 k€)
-        </button>
         <button id="tab-fixed" onclick="switchTab('fixed')" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
           <i data-lucide="landmark" class="w-4 h-4"></i>
-          4. Charges Fixes (32 k€)
+          3. Charges &amp; Frais de Route
         </button>
         <button id="tab-salaries" onclick="switchTab('salaries')" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
           <i data-lucide="users" class="w-4 h-4"></i>
-          5. Salaires (3 Entités)
+          4. Salaires (3 Entités)
         </button>
         <button id="tab-cloud" onclick="switchTab('cloud')" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap">
           <i data-lucide="database" class="w-4 h-4"></i>
-          6. Supabase &amp; GitHub
+          5. Supabase &amp; GitHub
         </button>
       </nav>
     </div>
@@ -667,7 +709,7 @@
               <p class="text-xs text-slate-500">Visualisez en un coup d'œil les mois bénéficiaires et les creux saisonniers</p>
             </div>
             <span id="chart-mode-pill" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 self-start">
-              Mode Route : Forfaits 32 k€/mois
+              Frais de route : 32 000 €/mois • Retours à vide 50 %
             </span>
           </div>
           <div class="relative h-[310px] w-full">
@@ -932,202 +974,14 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- ONGLET 3 : FRAIS DE ROUTE (32 000 €/MOIS & RETOURS À VIDE 50 %)     -->
-    <!-- =================================================================== -->
-    <section id="view-road" class="hidden space-y-6">
-
-      <!-- Bloc 1 : Taux à vide + Mode de calcul + Clé Payan/ACM -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="glass-card rounded-2xl p-5 space-y-4">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 mb-1.5">
-                Retours à vide &amp; Mode de calcul
-              </span>
-              <h2 class="text-base font-extrabold text-slate-900">1. Règle des trajets à vide &amp; indexation</h2>
-            </div>
-            <div class="text-right">
-              <div class="text-xs text-slate-500">Multiplicateur réel</div>
-              <div id="road-multiplier-badge" class="text-xl font-extrabold text-amber-600 tabular">× 2,00</div>
-            </div>
-          </div>
-
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-            <div class="flex items-center justify-between text-xs font-semibold">
-              <span>Part des kilomètres parcourus à vide :</span>
-              <span id="empty-rate-display" class="text-blue-700 font-extrabold text-sm">50 %</span>
-            </div>
-            <input id="empty-rate-slider" type="range" min="0" max="65" step="5" value="50" oninput="updateEmptyRate(this.value)" class="w-full accent-blue-600 cursor-pointer" />
-            <p class="text-[11px] text-slate-500">
-              À <strong>50 %</strong> à vide, 100 km facturés avec un patient correspondent à <strong>200 km réels parcourus</strong> (100 km aller + 100 km retour à vide).
-            </p>
-          </div>
-
-          <div class="space-y-2">
-            <label class="text-xs font-bold text-slate-700 block">Méthode de calcul mensuel des frais de route :</label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button id="btn-road-mode-flat" onclick="setRoadMode('flat')" class="p-3 rounded-xl border text-left transition">
-                <div class="text-xs font-extrabold">Forfaits mémorisés</div>
-                <div class="text-[11px] opacity-80 mt-0.5">32 000 €/mois fixes (modifiables mois par mois)</div>
-              </button>
-              <button id="btn-road-mode-km" onclick="setRoadMode('km')" class="p-3 rounded-xl border text-left transition">
-                <div class="text-xs font-extrabold">Indexé aux km réels</div>
-                <div class="text-[11px] opacity-80 mt-0.5">Varie selon les km du mois (même total annuel)</div>
-              </button>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <label class="text-xs font-bold text-slate-700 block">Ventilation Entretien (8 k€) &amp; Péages (4 k€) entre Payan et ACM :</label>
-            <select id="road-split-mode" onchange="setRoadSplitMode(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800">
-              <option value="km">Au prorata des km réels (≈ 39,5 % Payan / 60,5 % ACM)</option>
-              <option value="5050">Répartition 50 / 50 (6 000 €/mois Payan • 6 000 €/mois ACM)</option>
-              <option value="6040">Répartition 60 % Payan / 40 % ACM</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Bloc 2 : Les 4 postes exacts = 32 000 €/mois -->
-        <div class="glass-card rounded-2xl p-5 space-y-4">
-          <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 mb-1.5">
-              Structure exacte validée — Hors crédits &amp; assurances
-            </span>
-            <h2 class="text-base font-extrabold text-slate-900">2. Budget Mensuel Frais de Route (32 000 €/mois)</h2>
-            <p class="text-xs text-slate-500 mt-0.5">
-              Modifiez un montant et cliquez sur <strong>Appliquer 12m</strong> pour le mémoriser sur toute l'année.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <!-- Carburant Payan -->
-            <div class="rounded-xl border border-blue-200 bg-blue-50/40 p-3.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-blue-950">Carburant Payan</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Payan</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <input id="def-fuel-payan" type="number" step="100" class="num-input w-full px-3 py-1.5 rounded-lg border border-blue-200 bg-white text-sm font-bold" value="10000" />
-                <button onclick="applyRoadDefault12m('fuelPayan', 'def-fuel-payan')" class="px-2.5 py-1.5 rounded-lg bg-blue-700 text-white text-xs font-bold hover:bg-blue-800 shrink-0">
-                  Appliquer 12m
-                </button>
-              </div>
-              <div id="unit-fuel-payan" class="text-[11px] text-blue-800 font-semibold tabular">0,164 €/km réel</div>
-            </div>
-
-            <!-- Carburant ACM -->
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-emerald-950">Carburant ACM</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ACM</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <input id="def-fuel-acm" type="number" step="100" class="num-input w-full px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-sm font-bold" value="10000" />
-                <button onclick="applyRoadDefault12m('fuelAcm', 'def-fuel-acm')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 shrink-0">
-                  Appliquer 12m
-                </button>
-              </div>
-              <div id="unit-fuel-acm" class="text-[11px] text-emerald-800 font-semibold tabular">0,107 €/km réel</div>
-            </div>
-
-            <!-- Entretien -->
-            <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-3.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-amber-950">Entretien &amp; Pneus</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Parc complet</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <input id="def-entretien" type="number" step="100" class="num-input w-full px-3 py-1.5 rounded-lg border border-amber-200 bg-white text-sm font-bold" value="8000" />
-                <button onclick="applyRoadDefault12m('entretien', 'def-entretien')" class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 shrink-0">
-                  Appliquer 12m
-                </button>
-              </div>
-              <div id="unit-entretien" class="text-[11px] text-amber-800 font-semibold tabular">0,052 €/km réel</div>
-            </div>
-
-            <!-- Péages -->
-            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-slate-900">Frais de Péages</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">Champ libre €</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <input id="def-peages" type="number" step="100" class="num-input w-full px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold" value="4000" />
-                <button onclick="applyRoadDefault12m('peages', 'def-peages')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold hover:bg-slate-900 shrink-0">
-                  Appliquer 12m
-                </button>
-              </div>
-              <div id="unit-peages" class="text-[11px] text-slate-600 font-semibold tabular">0,026 €/km réel</div>
-            </div>
-          </div>
-
-          <div id="road-totals-banner" class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs font-bold tabular"></div>
-        </div>
-      </div>
-
-      <!-- Bloc 3 : Champs libres supplémentaires Frais de route & Repère Parc -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="glass-card rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-900">3. Champs libres Frais de Route (€/mois)</h3>
-              <p class="text-xs text-slate-500">Ajoutez librement lavage, cartes carburant, stationnement, dépannage...</p>
-            </div>
-            <button onclick="addCustomRoadItem()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-700 text-white text-xs font-bold hover:bg-blue-800 transition shrink-0">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              Ajouter un champ €
-            </button>
-          </div>
-          <div id="custom-road-list" class="space-y-2"></div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-extrabold text-slate-900">Repère Coût Complet de la Flotte</h3>
-              <p class="text-xs text-slate-500">Comparatif frais de route seuls vs coût complet (avec crédits &amp; assurances)</p>
-            </div>
-          </div>
-          <div id="fleet-tco-box" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
-        </div>
-      </div>
-
-      <!-- Bloc 4 : Tableau mensuel détaillé des Frais de route -->
-      <div class="glass-card rounded-2xl overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200">
-          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Détail mensuel des Frais de Route (modifiable mois par mois)</h3>
-          <p class="text-xs text-slate-500">En mode "Forfaits mémorisés", ajustez n'importe quel mois (ex. grosse facture atelier ou péages d'été)</p>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs tabular">
-            <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
-                <th class="py-3 px-4 font-bold">Mois</th>
-                <th class="py-3 px-2 text-right font-bold">Km Réels (×2)</th>
-                <th class="py-3 px-2 text-right font-bold">Carb. Payan (€)</th>
-                <th class="py-3 px-2 text-right font-bold">Carb. ACM (€)</th>
-                <th class="py-3 px-2 text-right font-bold">Entretien (€)</th>
-                <th class="py-3 px-2 text-right font-bold">Péages (€)</th>
-                <th class="py-3 px-2 text-right font-bold">Champs libres (€)</th>
-                <th class="py-3 px-4 text-right font-bold">Total Route Mois</th>
-              </tr>
-            </thead>
-            <tbody id="road-monthly-tbody" class="divide-y divide-slate-100"></tbody>
-            <tfoot id="road-monthly-tfoot" class="bg-slate-900 text-white font-bold"></tfoot>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- ONGLET 4 : GESTION DES CHARGES & PRESTATAIRES                    -->
+    <!-- ONGLET 3 : CHARGES FIXES, FRAIS DE ROUTE & PRESTATAIRES             -->
     <!-- =================================================================== -->
     <section id="view-fixed" class="hidden space-y-6">
       <div class="glass-card rounded-2xl p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Gestion des charges &amp; fournisseurs</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Les charges récurrentes servent de <strong>prévisionnel</strong> : dès que vous saisissez une facture réelle, elle remplace automatiquement la prévision sur le mois concerné.</p>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Charges fixes, frais de route &amp; fournisseurs</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Toutes vos dépenses (hors salaires) au même endroit. Les charges récurrentes servent de <strong>prévisionnel</strong> : chaque facture réelle remplace automatiquement la prévision sur le mois concerné.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="fixed-undo-button" onclick="undoLastChange()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200 disabled:opacity-40 disabled:cursor-not-allowed" disabled title="Annuler la dernière modification enregistrée"><i data-lucide="undo-2" class="w-4 h-4"></i> Annuler la dernière modification</button>
@@ -1135,13 +989,36 @@
             <button onclick="document.getElementById('fixed-ocr-file').click()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-700 text-white text-xs font-bold hover:bg-indigo-800"><i data-lucide="scan-text" class="w-4 h-4"></i> Lire une facture (OCR)</button>
           </div>
         </div>
+
+        <!-- Filtre rapide Type : Tout voir / Charges fixes / Frais de route -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Afficher :</span>
+            <button type="button" id="fx-filter-all" onclick="setFixedTypeFilter('all')" class="fx-filter-pill is-active">
+              <span>Tout voir</span>
+              <span id="fx-filter-all-val" class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] tabular">0 €</span>
+            </button>
+            <button type="button" id="fx-filter-fixed" onclick="setFixedTypeFilter('fixed')" class="fx-filter-pill">
+              <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
+              <span>Charges fixes</span>
+              <span id="fx-filter-fixed-val" class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10px] tabular">0 €</span>
+            </button>
+            <button type="button" id="fx-filter-road" onclick="setFixedTypeFilter('road')" class="fx-filter-pill">
+              <i data-lucide="fuel" class="w-3.5 h-3.5"></i>
+              <span>Frais de route</span>
+              <span id="fx-filter-road-val" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] tabular">0 €</span>
+            </button>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-500">La distinction Fixes / Route reste conservée dans la Vue d'ensemble et le PDF.</span>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-center">
             <label for="fixed-month-select" class="block text-[10px] uppercase font-bold text-slate-500 mb-1.5">Mois à consulter</label>
             <select id="fixed-month-select" onchange="setFixedMonth(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-slate-900"></select>
           </div>
           <div class="p-3 rounded-xl bg-slate-900 text-white border border-slate-800 flex flex-col justify-center">
-            <div class="text-[10px] uppercase font-bold text-slate-300">Total engagé du mois (HT)</div>
+            <div id="fixed-engaged-label" class="text-[10px] uppercase font-bold text-slate-300">Total engagé du mois (HT)</div>
             <div id="fixed-engaged-total" class="text-xl font-extrabold text-white tabular mt-0.5">0 €</div>
             <div id="fixed-engaged-sub" class="text-[10px] text-emerald-300 font-semibold mt-0.5">Réel + prévisionnel restant</div>
           </div>
@@ -1159,26 +1036,79 @@
         <div id="fixed-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
         <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div><h3 class="font-extrabold text-slate-900">Où part l'argent ce mois-ci ? (par prestataire)</h3><p class="text-xs text-slate-500">Cumul des factures réelles et du prévisionnel restant (HT) par prestataire. <strong>Cliquez sur la pastille de couleur</strong> d'un prestataire pour changer sa couleur.</p></div>
+            <div><h3 id="fixed-chart-title" class="font-extrabold text-slate-900">Où part l'argent ce mois-ci ? (par prestataire)</h3><p class="text-xs text-slate-500">Cumul des factures réelles et du prévisionnel restant (HT) par prestataire. <strong>Cliquez sur la pastille de couleur</strong> d'un prestataire pour changer sa couleur.</p></div>
             <select id="fixed-chart-entity" onchange="renderFixedExpenseChart(state.fixedSelectedMonth || 0)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold"><option value="all">Toutes les sociétés</option><option value="payan">Ambulance Payan</option><option value="acm">Taxi ACM</option><option value="almae">Holding SEYAXO</option></select>
           </div>
           <div id="fixed-expense-chart" class="grid grid-cols-1 md:grid-cols-[minmax(200px,240px)_1fr] items-center gap-6">
             <div class="text-sm text-slate-400">Chargement du graphique…</div>
           </div>
         </div>
-        <p class="text-[11px] text-slate-500">Vous pouvez personnaliser la couleur de chaque prestataire en 1 clic (depuis le répertoire, le tableau des charges ou la légende du graphique). L’annulation restaure jusqu’à 12 étapes enregistrées.</p>
       </div>
 
+      <!-- BLOC COMPACT REPLIABLE : PILOTAGE ROUTE & KILOMÈTRES -->
+      <details id="road-pilot-details" class="glass-card rounded-2xl p-4 sm:p-5 border border-amber-200 bg-amber-50/30">
+        <summary class="cursor-pointer list-none flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+              <i data-lucide="gauge" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <span class="font-extrabold text-sm sm:text-base text-slate-900 block">Pilotage Route &amp; Kilomètres</span>
+              <span id="road-pilot-summary-line" class="text-xs font-semibold text-amber-900 tabular">Retours à vide : 50 % (×2,00) • Coût route : 0,207 €/km réel</span>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-amber-800 bg-white px-3 py-1.5 rounded-xl border border-amber-200 self-start md:self-auto">Régler / Voir le détail km</span>
+        </summary>
+
+        <div class="mt-4 pt-4 border-t border-amber-200/70 space-y-4">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Curseur retours à vide -->
+            <div class="bg-white border border-amber-200 rounded-xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-900">Part des kilomètres parcourus à vide</span>
+                <span class="inline-flex items-center gap-2">
+                  <span id="empty-rate-display" class="text-sm font-extrabold text-blue-700 tabular">50 %</span>
+                  <span id="road-multiplier-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold tabular">× 2,00</span>
+                </span>
+              </div>
+              <input id="empty-rate-slider" type="range" min="0" max="65" step="5" value="50" oninput="updateEmptyRate(this.value)" class="w-full accent-amber-600 cursor-pointer" />
+              <p class="text-[11px] text-slate-500">À <strong>50 %</strong> à vide, 100 km facturés avec un patient correspondent à <strong>200 km réels parcourus</strong>.</p>
+            </div>
+
+            <!-- Ventilation parc commun -->
+            <div class="bg-white border border-amber-200 rounded-xl p-4 space-y-2.5 flex flex-col justify-between">
+              <div>
+                <label for="road-split-mode" class="text-xs font-extrabold text-slate-900 block mb-1.5">Ventilation du « Parc commun (km) » entre Payan et ACM</label>
+                <select id="road-split-mode" onchange="setRoadSplitMode(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">
+                  <option value="km">Au prorata des km réels (≈ 39,5 % Payan / 60,5 % ACM)</option>
+                  <option value="5050">Répartition 50 / 50</option>
+                  <option value="6040">Répartition 60 % Payan / 40 % ACM</option>
+                </select>
+              </div>
+              <p class="text-[11px] text-slate-500">S'applique automatiquement à toutes les charges et factures affectées à <strong>Parc commun (km)</strong> (ex. Entretien &amp; Pneus, Péages).</p>
+            </div>
+          </div>
+
+          <div id="fleet-tco-box" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+
+          <p class="text-[11px] text-slate-600 bg-white/80 border border-amber-100 rounded-xl px-3 py-2">
+            <strong>Note TVA sur les 4 postes route repris :</strong> Carburant Payan (10 000 €), Carburant ACM (10 000 €), Entretien &amp; Pneus (8 000 €) et Péages (4 000 €) sont initialisés à <strong>0 % de TVA</strong> pour conserver exactement vos <strong>32 000 € HT/mois</strong>. Vous pouvez passer chaque ligne à <strong>20 %</strong> (ou autre taux) dès que vous saisissez en TTC.
+          </p>
+        </div>
+      </details>
+
+      <!-- FORMULAIRE FACTURE RÉELLE -->
       <div id="fixed-invoice-form" class="hidden glass-card rounded-2xl p-5 space-y-4 border-2 border-indigo-200">
         <div class="flex items-center justify-between"><h3 class="font-extrabold text-slate-900">Nouvelle facture / dépense réelle</h3><button onclick="closeFixedInvoiceForm()" class="text-slate-500 hover:text-slate-900"><i data-lucide="x" class="w-5 h-5"></i></button></div>
         <input id="invoice-edit-id" type="hidden" /><input id="invoice-attachment-id" type="hidden" />
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Prestataire</label><select id="invoice-supplier" onchange="refreshInvoiceRecurringOptions(undefined, true)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold"></select></div>
-          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Société qui supporte la charge</label><select id="invoice-entity" onchange="refreshInvoiceRecurringOptions(undefined, false)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold"><option value="payan">Ambulance Payan</option><option value="acm">Taxi ACM</option><option value="almae">Holding SEYAXO</option></select></div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Type de dépense</label><select id="invoice-charge-type" onchange="refreshInvoiceRecurringOptions(undefined, false)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold"><option value="fixed">Charge fixe</option><option value="road">Frais de route</option></select></div>
+          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Société qui supporte la charge</label><select id="invoice-entity" onchange="refreshInvoiceRecurringOptions(undefined, false)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold"><option value="payan">Ambulance Payan</option><option value="acm">Taxi ACM</option><option value="almae">Holding SEYAXO</option><option value="shared_km">Parc commun (ventilé aux km)</option></select></div>
           <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Date de facture</label><input id="invoice-date" type="date" onchange="updateInvoiceRecurringHint()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold" /></div>
-          <div class="md:col-span-3 p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/80 space-y-2">
+          <div class="md:col-span-4 p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/80 space-y-2">
             <label class="block text-[11px] font-extrabold text-indigo-950">Remplacement du prévisionnel sur ce mois</label>
-            <select id="invoice-recurring-charge" onchange="updateInvoiceRecurringHint()" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm font-semibold"><option value="">Dépense ponctuelle — s'ajoute sans remplacer de prévisionnel</option></select>
+            <select id="invoice-recurring-charge" onchange="handleInvoiceRecurringChargeChange()" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm font-semibold"><option value="">Dépense ponctuelle — s'ajoute sans remplacer de prévisionnel</option></select>
             <div id="invoice-recurring-hint" class="text-[11px] text-indigo-900 font-medium">Sélectionnez un prestataire : si une charge récurrente correspond, elle est pré-sélectionnée automatiquement pour remplacer le prévisionnel de ce mois.</div>
             <label id="invoice-update-recurring-wrap" class="hidden pt-1 flex items-center gap-2 text-xs font-bold text-indigo-950 cursor-pointer select-none">
               <input id="invoice-update-recurring" type="checkbox" class="w-4 h-4 accent-indigo-700" />
@@ -1186,50 +1116,55 @@
             </label>
           </div>
           <div><label class="block text-[11px] font-bold text-slate-600 mb-1">N° facture</label><input id="invoice-number" type="text" placeholder="Ex. FAC-2026-001" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" /></div>
-          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Libellé</label><input id="invoice-label" type="text" placeholder="Nature de la dépense" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" /></div>
+          <div class="md:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Libellé</label><input id="invoice-label" type="text" placeholder="Nature de la dépense (ex. Révision ambulance, Carte Total, O2...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" /></div>
           <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Taux de TVA</label><select id="invoice-vat" onchange="syncInvoiceAmounts('ttc')" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm"><option value="0">0 % / Exonéré</option><option value="5.5">5,5 %</option><option value="10">10 %</option><option value="20" selected>20 %</option></select></div>
           <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Montant HT (€)</label><input id="invoice-ht" type="number" step="0.01" min="0" oninput="syncInvoiceAmounts('ht')" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm tabular font-bold" /></div>
           <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Montant TVA (€)</label><input id="invoice-tax" type="number" step="0.01" min="0" oninput="syncInvoiceAmounts('tax')" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm tabular" /></div>
-          <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Montant TTC (€)</label><input id="invoice-ttc" type="number" step="0.01" min="0" oninput="syncInvoiceAmounts('ttc')" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm tabular font-bold" /></div>
+          <div class="md:col-span-2"><label class="block text-[11px] font-bold text-slate-600 mb-1">Montant TTC (€)</label><input id="invoice-ttc" type="number" step="0.01" min="0" oninput="syncInvoiceAmounts('ttc')" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm tabular font-bold" /></div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-3"><label id="invoice-create-recurring-wrap" class="text-xs text-slate-600 flex items-center gap-2 cursor-pointer"><input id="invoice-recurring" type="checkbox" class="accent-indigo-700" /> Créer aussi une charge récurrente à partir du mois suivant</label><div class="flex gap-2"><button onclick="closeFixedInvoiceForm()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Annuler</button><button onclick="saveFixedInvoice()" class="px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold">Enregistrer la facture</button></div></div>
       </div>
 
+      <!-- FACTURES RÉELLES DU MOIS -->
       <div class="glass-card rounded-2xl p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h3 class="font-extrabold text-slate-900">Factures réelles du mois sélectionné</h3><p class="text-xs text-slate-500">Une facture rattachée à une charge récurrente remplace sa prévision pour ce mois uniquement (les autres mois conservent la prévision).</p></div><span id="fixed-invoice-count" class="text-xs font-bold text-slate-500"></span></div>
         <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="fixed-invoices-table w-full text-left text-xs sm:text-sm"><thead class="bg-slate-50 text-slate-600 uppercase text-[10px]"><tr><th class="p-3">Date / N°</th><th class="p-3">Prestataire / Libellé</th><th class="p-3">Société</th><th class="p-3 text-right">HT</th><th class="p-3 text-right">TVA</th><th class="p-3 text-right">TTC</th><th class="p-3 text-center">Actions</th></tr></thead><tbody id="fixed-invoices-tbody"></tbody><tfoot id="fixed-invoices-tfoot" class="bg-slate-900 text-white font-bold"></tfoot></table></div>
       </div>
 
+      <!-- CHARGES RÉCURRENTES (FIXES + ROUTE) -->
       <div class="glass-card rounded-2xl p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h3 class="font-extrabold text-slate-900">Charges récurrentes (Prévisionnel mensuel &amp; annuel)</h3>
-            <p class="text-xs text-slate-500">Quand une facture réelle est saisie sur le mois consulté, la ligne affiche directement le <strong>montant réel</strong> et l'écart par rapport au prévu. Cliquez sur la pastille d'un prestataire pour personnaliser sa couleur.</p>
+            <p class="text-xs text-slate-500">Regroupe vos charges fixes et vos frais de route. Quand une facture réelle est saisie sur le mois consulté, la ligne affiche directement le <strong>montant réel</strong> et l'écart par rapport au prévu.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="fixed-charges-sort" onchange="setFixedChargesSort(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700" title="Ordre d'affichage des charges récurrentes">
+              <option value="type">Regrouper Fixes / Route</option>
               <option value="supplier">Trier par prestataire</option>
               <option value="label">Trier par libellé (A → Z)</option>
             </select>
             <button onclick="importMissingFixedCharges2026()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">Reprendre les charges manquantes de 2026 (2027)</button>
-            <button onclick="addFixedChargeItem()" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">+ Ajouter une charge récurrente</button>
+            <button onclick="addFixedChargeItem()" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">+ Ajouter une charge</button>
           </div>
         </div>
         <div class="fixed-charges-table-wrap overflow-x-auto">
           <table class="fixed-charges-table">
             <colgroup>
-              <col style="width:19%">
               <col style="width:17%">
               <col style="width:10%">
-              <col style="width:8%">
+              <col style="width:15%">
               <col style="width:12%">
-              <col style="width:14%">
-              <col style="width:13%">
               <col style="width:7%">
+              <col style="width:10%">
+              <col style="width:12%">
+              <col style="width:11%">
+              <col style="width:6%">
             </colgroup>
             <thead>
               <tr>
                 <th>Libellé</th>
+                <th>Type</th>
                 <th>Prestataire</th>
                 <th>Société</th>
                 <th>TVA</th>
@@ -1246,15 +1181,17 @@
         <p class="text-[11px] text-slate-500">En mode annuel, le montant TTC annuel est divisé automatiquement par 12. Les autres mois conservent toujours le prévisionnel intact tant qu'aucune facture réelle n'y est rattachée.</p>
       </div>
 
+      <!-- LECTURE OCR FACTURES -->
       <div class="glass-card rounded-2xl p-5 space-y-3">
         <h3 class="font-extrabold text-slate-900">Lecture automatique des factures (OCR)</h3>
-        <p class="text-xs text-slate-500">Importez une photo ou un PDF. Le lecteur préremplit les champs détectés et propose automatiquement le remplacement de la charge récurrente correspondante.</p>
+        <p class="text-xs text-slate-500">Importez une photo ou un PDF (garage, carburant, péages, fournisseurs…). Le lecteur préremplit les champs détectés et propose automatiquement le remplacement de la charge récurrente correspondante.</p>
         <input id="fixed-ocr-file" type="file" accept="image/*,.pdf,application/pdf" class="hidden" onchange="processFixedInvoiceOCR(event)" />
         <div id="fixed-ocr-status" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900"></div>
         <div id="fixed-ocr-text" class="hidden"><label class="block text-[11px] font-bold text-slate-600 mb-1">Texte reconnu (modifiable / vérifiable)</label><textarea id="fixed-ocr-raw" rows="5" class="w-full p-3 rounded-xl border border-slate-300 text-xs"></textarea></div>
         <div class="flex flex-wrap gap-2"><button onclick="openFixedInvoiceForm()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Saisie manuelle</button><span class="text-[11px] text-slate-500 self-center">Les informations de facture sont synchronisées avec Supabase. Les fichiers originaux sont conservés dans le stockage local du navigateur (sur cet appareil) ; seul le détail des factures est synchronisé dans Supabase.</span></div>
       </div>
 
+      <!-- RÉPERTOIRE DES PRESTATAIRES -->
       <details class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
         <summary class="cursor-pointer list-none flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <span><span class="font-extrabold text-slate-900">Répertoire des prestataires</span><span class="block text-xs text-slate-500 mt-1">Répertoire commun aux trois sociétés • couleurs personnalisables • classement alphabétique</span></span>
@@ -1266,7 +1203,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- ONGLET 5 : SALAIRES (PAYAN, ACM & HOLDING SEYAXO)                   -->
+    <!-- ONGLET 4 : SALAIRES (PAYAN, ACM & HOLDING SEYAXO)                   -->
     <!-- =================================================================== -->
     <section id="view-salaries" class="hidden space-y-6">
       <div class="glass-card rounded-2xl p-5 space-y-5">
@@ -1305,7 +1242,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- ONGLET 6 : SUPABASE CLOUD & DÉPLOIEMENT GITHUB PAGES                -->
+    <!-- ONGLET 5 : SUPABASE CLOUD & DÉPLOIEMENT GITHUB PAGES                -->
     <!-- =================================================================== -->
     <section id="view-cloud" class="hidden space-y-6">
 
@@ -1660,23 +1597,30 @@ create policy "seyaxo_public_rw"
           emptyRatePct: 50,
           roadMode: 'flat',
           roadSplitMode: 'km',
+          roadMergedIntoFixed: true,
           defaultFuelPayan: 10000,
           defaultFuelAcm: 10000,
           defaultEntretien: 8000,
           defaultPeages: 4000
         },
         fixedCharges: [
-          { id: 'fx-locaux', label: 'Location locaux', entity: 'almae', amount: 7000, tvaRate: 0, grossMonthly: 7000 },
-          { id: 'fx-cred-payan', label: 'Crédit voitures Payan', entity: 'payan', amount: 10000, tvaRate: 0, grossMonthly: 10000 },
-          { id: 'fx-cred-acm', label: 'Crédit voitures ACM', entity: 'acm', amount: 5000, tvaRate: 0, grossMonthly: 5000 },
-          { id: 'fx-ass-payan', label: 'Assurance flotte Payan', entity: 'payan', amount: 7000, tvaRate: 0, grossMonthly: 7000 },
-          { id: 'fx-ass-acm', label: 'Assurance flotte ACM', entity: 'acm', amount: 2000, tvaRate: 0, grossMonthly: 2000 },
-          { id: 'fx-ass-rc', label: 'Assurance RC professionnelle', entity: 'almae', amount: 1000, tvaRate: 0, grossMonthly: 1000 }
+          { id: 'fx-locaux', label: 'Location locaux', category: 'Locaux', chargeType: 'fixed', entity: 'almae', type: 'monthly', amount: 7000, tvaRate: 0, grossMonthly: 7000, annualGross: 0, monthlyOverrides: {}, active: true },
+          { id: 'fx-cred-payan', label: 'Crédit voitures Payan', category: 'Crédit flotte', chargeType: 'fixed', entity: 'payan', type: 'monthly', amount: 10000, tvaRate: 0, grossMonthly: 10000, annualGross: 0, monthlyOverrides: {}, active: true },
+          { id: 'fx-cred-acm', label: 'Crédit voitures ACM', category: 'Crédit flotte', chargeType: 'fixed', entity: 'acm', type: 'monthly', amount: 5000, tvaRate: 0, grossMonthly: 5000, annualGross: 0, monthlyOverrides: {}, active: true },
+          { id: 'fx-ass-payan', label: 'Assurance flotte Payan', category: 'Assurance', chargeType: 'fixed', entity: 'payan', type: 'monthly', amount: 7000, tvaRate: 0, grossMonthly: 7000, annualGross: 0, monthlyOverrides: {}, active: true },
+          { id: 'fx-ass-acm', label: 'Assurance flotte ACM', category: 'Assurance', chargeType: 'fixed', entity: 'acm', type: 'monthly', amount: 2000, tvaRate: 0, grossMonthly: 2000, annualGross: 0, monthlyOverrides: {}, active: true },
+          { id: 'fx-ass-rc', label: 'Assurance RC professionnelle', category: 'Assurance', chargeType: 'fixed', entity: 'almae', type: 'monthly', amount: 1000, tvaRate: 0, grossMonthly: 1000, annualGross: 0, monthlyOverrides: {}, active: true },
+          { id: 'fx-road-fuel-payan', label: 'Carburant Payan', category: 'Carburant', chargeType: 'road', entity: 'payan', type: 'monthly', amount: 10000, tvaRate: 0, grossMonthly: 10000, annualGross: 0, monthlyOverrides: {}, active: true },
+          { id: 'fx-road-fuel-acm', label: 'Carburant ACM', category: 'Carburant', chargeType: 'road', entity: 'acm', type: 'monthly', amount: 10000, tvaRate: 0, grossMonthly: 10000, annualGross: 0, monthlyOverrides: {}, active: true },
+          { id: 'fx-road-entretien', label: 'Entretien & Pneus', category: 'Entretien', chargeType: 'road', entity: 'shared_km', type: 'monthly', amount: 8000, tvaRate: 0, grossMonthly: 8000, annualGross: 0, monthlyOverrides: {}, active: true },
+          { id: 'fx-road-peages', label: 'Frais de Péages', category: 'Péages', chargeType: 'road', entity: 'shared_km', type: 'monthly', amount: 4000, tvaRate: 0, grossMonthly: 4000, annualGross: 0, monthlyOverrides: {}, active: true }
         ],
         fixedMonthlyOverrides: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         fixedSuppliers: [],
         fixedInvoices: [],
         fixedSelectedMonth: 0,
+        fixedTypeFilter: 'all',
+        fixedChargesSort: 'type',
         customRoadItems: [],
         customSalaryItems: [],
         months: [
@@ -1792,6 +1736,84 @@ create policy "seyaxo_public_rw"
       };
     }
 
+    function migrateRoadIntoFixedCharges(st) {
+      if (!st.settings) st.settings = getDefaultState().settings;
+      if (st.settings.roadMergedIntoFixed === true) return;
+
+      if (!Array.isArray(st.fixedCharges)) st.fixedCharges = [];
+      const existingIds = new Set(st.fixedCharges.map(function (c) { return c && c.id; }));
+      const months = Array.isArray(st.months) ? st.months : [];
+
+      const roadDefs = [
+        { id: 'fx-road-fuel-payan', field: 'fuelPayan', label: 'Carburant Payan', category: 'Carburant', entity: 'payan', defVal: Number(st.settings.defaultFuelPayan) || 10000 },
+        { id: 'fx-road-fuel-acm', field: 'fuelAcm', label: 'Carburant ACM', category: 'Carburant', entity: 'acm', defVal: Number(st.settings.defaultFuelAcm) || 10000 },
+        { id: 'fx-road-entretien', field: 'entretien', label: 'Entretien & Pneus', category: 'Entretien', entity: 'shared_km', defVal: Number(st.settings.defaultEntretien) || 8000 },
+        { id: 'fx-road-peages', field: 'peages', label: 'Frais de Péages', category: 'Péages', entity: 'shared_km', defVal: Number(st.settings.defaultPeages) || 4000 }
+      ];
+
+      roadDefs.forEach(function (rd) {
+        if (existingIds.has(rd.id)) return;
+        const vals = months.map(function (m) {
+          return (m && m.road && m.road[rd.field] !== undefined) ? (Number(m.road[rd.field]) || 0) : rd.defVal;
+        });
+        let baseAmount = rd.defVal;
+        if (vals.length === 12) {
+          const allSame = vals.every(function (v) { return Math.abs(v - vals[0]) < 0.01; });
+          if (allSame) baseAmount = vals[0];
+        }
+        const overrides = {};
+        if (vals.length === 12) {
+          vals.forEach(function (v, idx) {
+            if (Math.abs(v - baseAmount) >= 0.01) overrides[idx] = v;
+          });
+        }
+        st.fixedCharges.push({
+          id: rd.id,
+          label: rd.label,
+          category: rd.category,
+          chargeType: 'road',
+          supplierId: '',
+          entity: rd.entity,
+          type: 'monthly',
+          amount: baseAmount,
+          tvaRate: 0,
+          grossMonthly: baseAmount,
+          annualGross: 0,
+          monthlyOverrides: overrides,
+          active: true
+        });
+      });
+
+      // Migrer les éventuels champs libres Frais de Route sans doublon
+      if (Array.isArray(st.customRoadItems) && st.customRoadItems.length) {
+        st.customRoadItems.forEach(function (cr, idx) {
+          if (!cr) return;
+          const cid = cr.id ? ('fx-migrated-' + cr.id) : ('fx-road-custom-' + idx);
+          if (existingIds.has(cid)) return;
+          const amt = Number(cr.amount) || 0;
+          st.fixedCharges.push({
+            id: cid,
+            label: cr.label || 'Frais de route divers',
+            category: 'Frais de route divers',
+            chargeType: 'road',
+            supplierId: '',
+            entity: cr.entity || 'payan',
+            type: 'monthly',
+            amount: amt,
+            tvaRate: 0,
+            grossMonthly: amt,
+            annualGross: 0,
+            monthlyOverrides: {},
+            active: true
+          });
+        });
+        st.customRoadItems = [];
+      }
+
+      st.settings.roadMergedIntoFixed = true;
+      st.settings.roadMode = 'flat';
+    }
+
     function normalizeStateData(st) {
       if (!st) return getDefaultState();
       if (!st.settings) st.settings = getDefaultState().settings;
@@ -1804,13 +1826,28 @@ create policy "seyaxo_public_rw"
       if (!Array.isArray(st.fixedSuppliers)) st.fixedSuppliers = [];
       if (!Array.isArray(st.fixedInvoices)) st.fixedInvoices = [];
       if (!Number.isInteger(st.fixedSelectedMonth) || st.fixedSelectedMonth < 0 || st.fixedSelectedMonth > 11) st.fixedSelectedMonth = 0;
+      if (!st.fixedTypeFilter || (st.fixedTypeFilter !== 'all' && st.fixedTypeFilter !== 'fixed' && st.fixedTypeFilter !== 'road')) st.fixedTypeFilter = 'all';
       if (!Array.isArray(st.deletedSupplierIds)) st.deletedSupplierIds = [];
-      if (!st.fixedChargesSort) st.fixedChargesSort = 'supplier';
+      if (!st.fixedChargesSort) st.fixedChargesSort = 'type';
+
+      // Migration unique des anciens Frais de Route vers la liste unifiée Charges & Frais de Route
+      migrateRoadIntoFixedCharges(st);
+
       const supplierLookup = {};
       (st.fixedSuppliers || []).forEach(function (s) { if (s && s.id && s.name) supplierLookup[s.id] = s.name; });
+      const chargeTypeLookup = {};
+      st.fixedCharges.forEach(function (it) {
+        if (!it) return;
+        if (it.chargeType !== 'road') it.chargeType = 'fixed';
+        if (it.id) chargeTypeLookup[it.id] = it.chargeType;
+      });
       st.fixedInvoices.forEach(function (inv) {
-        if (inv && inv.supplierId && !inv.supplierName && supplierLookup[inv.supplierId]) {
+        if (!inv) return;
+        if (inv.supplierId && !inv.supplierName && supplierLookup[inv.supplierId]) {
           inv.supplierName = supplierLookup[inv.supplierId];
+        }
+        if (inv.chargeType !== 'road' && inv.chargeType !== 'fixed') {
+          inv.chargeType = (inv.recurringChargeId && chargeTypeLookup[inv.recurringChargeId]) ? chargeTypeLookup[inv.recurringChargeId] : 'fixed';
         }
       });
       st.fixedCharges.forEach(function (it) {
@@ -2004,7 +2041,7 @@ create policy "seyaxo_public_rw"
     }
 
     function copy2026BaseToCurrentYear() {
-      showToast('La reprise globale de la base 2026 est désactivée pour protéger les données. Utilisez la reprise ciblée des charges dans le module 4.', 'warning');
+      showToast('La reprise globale de la base 2026 est désactivée pour protéger les données. Utilisez la reprise ciblée des charges dans l\'onglet 3.', 'warning');
     }
 
     // =========================================================================
@@ -2094,8 +2131,9 @@ create policy "seyaxo_public_rw"
     // 4. NAVIGATION & FILTRES GLOBAUX
     // =========================================================================
     function switchTab(tabName) {
+      if (tabName === 'road') tabName = 'fixed';
       activeTab = tabName;
-      const tabs = ['overview', 'revenue', 'road', 'fixed', 'salaries', 'cloud'];
+      const tabs = ['overview', 'revenue', 'fixed', 'salaries', 'cloud'];
       tabs.forEach(function (t) {
         const sec = document.getElementById('view-' + t);
         const btn = document.getElementById('tab-' + t);
@@ -2160,30 +2198,6 @@ create policy "seyaxo_public_rw"
     function computeAllMonths(customState) {
       const st = customState || state;
       const mult = getEmptyMultiplier(st);
-      const roadMode = st.settings.roadMode || 'flat';
-      const splitMode = st.settings.roadSplitMode || 'km';
-
-      let annPayanKm = 0;
-      let annAcmKm = 0;
-      let annFuelPayanBudget = 0;
-      let annFuelAcmBudget = 0;
-      let annEntBudget = 0;
-      let annPeageBudget = 0;
-
-      st.months.forEach(function (m) {
-        annPayanKm += (Number(m.amb.km) || 0) + (Number(m.vsl.km) || 0) + (Number(m.fin.km) || 0);
-        annAcmKm += Number(m.taxi.km) || 0;
-        annFuelPayanBudget += Number(m.road.fuelPayan) || 0;
-        annFuelAcmBudget += Number(m.road.fuelAcm) || 0;
-        annEntBudget += Number(m.road.entretien) || 0;
-        annPeageBudget += Number(m.road.peages) || 0;
-      });
-      const annTotalKm = annPayanKm + annAcmKm;
-
-
-      const extraRoadPayan = sumCustomList(st.customRoadItems, 'payan');
-      const extraRoadAcm = sumCustomList(st.customRoadItems, 'acm');
-      const extraRoadAlmae = sumCustomList(st.customRoadItems, 'almae');
 
       const extraSalPayan = sumCustomList(st.customSalaryItems, 'payan');
       const extraSalAcm = sumCustomList(st.customSalaryItems, 'acm');
@@ -2214,38 +2228,25 @@ create policy "seyaxo_public_rw"
         const salTotal = salPayan + salAcm + salAlmae;
 
         const monthlyOverride = Number(st.fixedMonthlyOverrides[idx]) || 0;
-        const fixPayan = getFixedMonthlyTotal(st, idx, 'payan');
-        const fixAcm = getFixedMonthlyTotal(st, idx, 'acm');
-        const fixAlmae = getFixedMonthlyTotal(st, idx, 'almae') + monthlyOverride;
+        const fixPayan = getFixedMonthlyTotal(st, idx, 'payan', 'fixed');
+        const fixAcm = getFixedMonthlyTotal(st, idx, 'acm', 'fixed');
+        const fixAlmae = getFixedMonthlyTotal(st, idx, 'almae', 'fixed') + monthlyOverride;
         const fixTotal = fixPayan + fixAcm + fixAlmae;
 
-        let fuelPayan = Number(m.road.fuelPayan) || 0;
-        let fuelAcm = Number(m.road.fuelAcm) || 0;
-        let entretien = Number(m.road.entretien) || 0;
-        let peages = Number(m.road.peages) || 0;
-
-        if (roadMode === 'km' && annTotalKm > 0) {
-          fuelPayan = annPayanKm > 0 ? annFuelPayanBudget * (payanKmBilled / annPayanKm) : 0;
-          fuelAcm = annAcmKm > 0 ? annFuelAcmBudget * (acmKmBilled / annAcmKm) : 0;
-          entretien = annEntBudget * (totalKmBilled / annTotalKm);
-          peages = annPeageBudget * (totalKmBilled / annTotalKm);
-        }
-
-        let payanShare = 0.5;
-        if (splitMode === 'km') {
-          payanShare = totalKmBilled > 0 ? (payanKmBilled / totalKmBilled) : 0.395;
-        } else if (splitMode === '6040') {
-          payanShare = 0.6;
-        } else {
-          payanShare = 0.5;
-        }
-        const acmShare = 1 - payanShare;
-
-        const epShared = entretien + peages;
-        const roadPayan = fuelPayan + epShared * payanShare + extraRoadPayan;
-        const roadAcm = fuelAcm + epShared * acmShare + extraRoadAcm;
-        const roadAlmae = extraRoadAlmae;
+        const roadPayan = getFixedMonthlyTotal(st, idx, 'payan', 'road');
+        const roadAcm = getFixedMonthlyTotal(st, idx, 'acm', 'road');
+        const roadAlmae = getFixedMonthlyTotal(st, idx, 'almae', 'road');
         const roadTotal = roadPayan + roadAcm + roadAlmae;
+
+        const shares = getEntityShareForMonth(st, idx);
+        const payanShare = shares.payan;
+        const acmShare = shares.acm;
+        const roadBreakdown = getRoadCategoryBreakdown(st, idx);
+        const fuelPayan = roadBreakdown.fuelPayan;
+        const fuelAcm = roadBreakdown.fuelAcm;
+        const entretien = roadBreakdown.entretien;
+        const peages = roadBreakdown.peages;
+        const epShared = entretien + peages;
 
         return {
           idx: idx,
@@ -2297,7 +2298,7 @@ create policy "seyaxo_public_rw"
             fuelAcm: fuelAcm,
             entretien: entretien,
             peages: peages,
-            extraRoad: extraRoadPayan + extraRoadAcm + extraRoadAlmae
+            extraRoad: roadBreakdown.extraRoad
           }
         };
       });
@@ -2747,9 +2748,7 @@ create policy "seyaxo_public_rw"
 
       const chartPill = document.getElementById('chart-mode-pill');
       if (chartPill) {
-        chartPill.textContent = state.settings.roadMode === 'km'
-          ? 'Mode Route : Indexé aux km réels (×' + fmtNum(mult, 2) + ')'
-          : 'Mode Route : Forfaits ' + fmtEUR(fullRes.totals.road / 12, 0) + '/mois';
+        chartPill.textContent = 'Frais de route : ' + fmtEUR(fullRes.totals.road / 12, 0) + '/mois • Retours à vide ' + (state.settings.emptyRatePct || 0) + ' % (×' + fmtNum(mult, 2) + ')';
       }
 
       const fullResForTable = fullRes;
@@ -3696,195 +3695,156 @@ create policy "seyaxo_public_rw"
     }
 
     // =========================================================================
-    // 8. RENDU ONGLET 3 : FRAIS DE ROUTE (32 000 €/MOIS)
+    // 8. PILOTAGE ROUTE & KM (INTÉGRÉ DANS L'ONGLET 3 CHARGES & FRAIS DE ROUTE)
     // =========================================================================
+    function getEntityShareForMonth(st, mIdx) {
+      const splitMode = (st && st.settings && st.settings.roadSplitMode) || 'km';
+      let payanShare = 0.5;
+      if (splitMode === '6040') {
+        payanShare = 0.6;
+      } else if (splitMode === '5050') {
+        payanShare = 0.5;
+      } else {
+        const m = (st && st.months && st.months[mIdx]) || null;
+        if (m) {
+          const pKm = (Number(m.amb && m.amb.km) || 0) + (Number(m.vsl && m.vsl.km) || 0) + (Number(m.fin && m.fin.km) || 0);
+          const aKm = Number(m.taxi && m.taxi.km) || 0;
+          const tKm = pKm + aKm;
+          payanShare = tKm > 0 ? (pKm / tKm) : 0.395;
+        } else {
+          payanShare = 0.395;
+        }
+      }
+      return { payan: payanShare, acm: 1 - payanShare, almae: 0 };
+    }
+
+    function getEntityWeight(itemEntity, targetEntity, st, mIdx) {
+      if (!targetEntity || targetEntity === 'all') return 1;
+      if (itemEntity === 'shared_km') {
+        return getEntityShareForMonth(st, mIdx)[targetEntity] || 0;
+      }
+      return itemEntity === targetEntity ? 1 : 0;
+    }
+
+    function matchesChargeTypeFilter(item, chargeTypeFilter) {
+      if (!chargeTypeFilter || chargeTypeFilter === 'all') return true;
+      const t = (item && item.chargeType === 'road') ? 'road' : 'fixed';
+      return t === chargeTypeFilter;
+    }
+
+    function getRoadCategoryBreakdown(st, monthIdx) {
+      const monthKey = String(st.year || activeYear) + '-' + String(monthIdx + 1).padStart(2, '0');
+      const monthInvs = (st.fixedInvoices || []).filter(function (inv) {
+        return String(inv.date || '').slice(0, 7) === monthKey;
+      });
+      const replacedIds = new Set(monthInvs.filter(function (inv) { return !!inv.recurringChargeId; }).map(function (inv) { return inv.recurringChargeId; }));
+      const out = { fuelPayan: 0, fuelAcm: 0, entretien: 0, peages: 0, extraRoad: 0 };
+
+      const classifyAndAdd = function (label, category, entity, amt) {
+        const val = Number(amt) || 0;
+        if (!val) return;
+        const txt = String((category || '') + ' ' + (label || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (txt.indexOf('carburant') !== -1 || txt.indexOf('gasoil') !== -1 || txt.indexOf('essence') !== -1) {
+          if (entity === 'payan') out.fuelPayan += val;
+          else if (entity === 'acm') out.fuelAcm += val;
+          else if (entity === 'shared_km') {
+            const sh = getEntityShareForMonth(st, monthIdx);
+            out.fuelPayan += val * sh.payan;
+            out.fuelAcm += val * sh.acm;
+          } else {
+            out.extraRoad += val;
+          }
+        } else if (txt.indexOf('entretien') !== -1 || txt.indexOf('pneu') !== -1 || txt.indexOf('atelier') !== -1 || txt.indexOf('repar') !== -1 || txt.indexOf('garage') !== -1 || txt.indexOf('revision') !== -1) {
+          out.entretien += val;
+        } else if (txt.indexOf('peage') !== -1 || txt.indexOf('autoroute') !== -1 || txt.indexOf('badge') !== -1) {
+          out.peages += val;
+        } else {
+          out.extraRoad += val;
+        }
+      };
+
+      (st.fixedCharges || []).forEach(function (ch) {
+        if (ch.active === false || ch.chargeType !== 'road' || replacedIds.has(ch.id)) return;
+        if (ch.startMonth && monthKey < ch.startMonth) return;
+        classifyAndAdd(ch.label, ch.category, ch.entity, getRecurringChargeMonthlyHT(ch, monthIdx));
+      });
+      monthInvs.forEach(function (inv) {
+        if (inv.chargeType !== 'road') return;
+        const linked = inv.recurringChargeId ? (st.fixedCharges || []).find(function (c) { return c.id === inv.recurringChargeId; }) : null;
+        classifyAndAdd(inv.label || (linked && linked.label) || '', (linked && linked.category) || '', inv.entity, inv.ht);
+      });
+      return out;
+    }
+
     function updateEmptyRate(val) {
       state.settings.emptyRatePct = Number(val) || 0;
       persistState(true);
-      renderRoadTab();
-    }
-
-    function setRoadMode(mode) {
-      state.settings.roadMode = mode === 'km' ? 'km' : 'flat';
-      persistState(true);
-      renderRoadTab();
+      renderFixedTab();
+      renderAll();
     }
 
     function setRoadSplitMode(mode) {
       state.settings.roadSplitMode = mode;
       persistState(true);
-      renderRoadTab();
+      renderFixedTab();
+      renderAll();
     }
 
-    function applyRoadDefault12m(field, inputId) {
-      const inp = document.getElementById(inputId);
-      const val = Number(inp ? inp.value : 0) || 0;
-      state.months.forEach(function (m) {
-        m.road[field] = val;
-      });
-      if (field === 'fuelPayan') state.settings.defaultFuelPayan = val;
-      if (field === 'fuelAcm') state.settings.defaultFuelAcm = val;
-      if (field === 'entretien') state.settings.defaultEntretien = val;
-      if (field === 'peages') state.settings.defaultPeages = val;
-      persistState(true);
-      renderRoadTab();
-      showToast('Montant de ' + fmtEUR(val, 0) + '/mois appliqué aux 12 mois');
-    }
-
-    function updateRoadMonthCell(mIdx, field, val) {
-      if (!state.months[mIdx]) return;
-      state.months[mIdx].road[field] = Number(val) || 0;
-      persistState(true);
-      renderRoadTab();
-    }
-
-    function addCustomRoadItem() {
-      state.customRoadItems.push({
-        id: 'rd-' + Date.now(),
-        label: 'Frais de route divers',
-        entity: 'payan',
-        amount: 0
-      });
-      persistState(true);
-      renderRoadTab();
-    }
-
-    function updateCustomRoadItem(idx, field, val) {
-      if (!state.customRoadItems[idx]) return;
-      state.customRoadItems[idx][field] = field === 'amount' ? (Number(val) || 0) : val;
-      persistState(true);
-      renderRoadTab();
-    }
-
-    function deleteCustomRoadItem(idx) {
-      state.customRoadItems.splice(idx, 1);
-      persistState(true);
-      renderRoadTab();
-    }
-
-    function renderRoadTab() {
+    function renderRoadPilotPanel(monthIdx) {
+      const slider = document.getElementById('empty-rate-slider');
+      const rateDisp = document.getElementById('empty-rate-display');
+      const multBadge = document.getElementById('road-multiplier-badge');
+      const splitSel = document.getElementById('road-split-mode');
+      const summaryLine = document.getElementById('road-pilot-summary-line');
+      const tcoBox = document.getElementById('fleet-tco-box');
       const mult = getEmptyMultiplier();
-      document.getElementById('empty-rate-slider').value = state.settings.emptyRatePct;
-      document.getElementById('empty-rate-display').textContent = state.settings.emptyRatePct + ' %';
-      document.getElementById('road-multiplier-badge').textContent = '× ' + fmtNum(mult, 2);
-      document.getElementById('road-split-mode').value = state.settings.roadSplitMode || 'km';
 
-      const btnFlat = document.getElementById('btn-road-mode-flat');
-      const btnKm = document.getElementById('btn-road-mode-km');
-      if (state.settings.roadMode === 'km') {
-        btnKm.className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-950 text-left transition';
-        btnFlat.className = 'p-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-left transition';
-      } else {
-        btnFlat.className = 'p-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-950 text-left transition';
-        btnKm.className = 'p-3 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-left transition';
-      }
-
-      document.getElementById('def-fuel-payan').value = state.settings.defaultFuelPayan;
-      document.getElementById('def-fuel-acm').value = state.settings.defaultFuelAcm;
-      document.getElementById('def-entretien').value = state.settings.defaultEntretien;
-      document.getElementById('def-peages').value = state.settings.defaultPeages;
+      if (slider) slider.value = state.settings.emptyRatePct;
+      if (rateDisp) rateDisp.textContent = (state.settings.emptyRatePct || 0) + ' %';
+      if (multBadge) multBadge.textContent = '× ' + fmtNum(mult, 2);
+      if (splitSel) splitSel.value = state.settings.roadSplitMode || 'km';
 
       const computed = computeAllMonths();
-      let totKmReal = 0, totPayanKmReal = 0, totAcmKmReal = 0;
-      let totFP = 0, totFA = 0, totEnt = 0, totPea = 0, totExt = 0, totRoad = 0;
-      let totPayanRoad = 0, totAcmRoad = 0;
-
+      let totKmBilled = 0, totKmReal = 0, totRoad = 0, totFleetFixed = 0;
       computed.forEach(function (c) {
+        totKmBilled += c.all.kmBilled;
         totKmReal += c.all.kmReal;
-        totPayanKmReal += c.payan.kmReal;
-        totAcmKmReal += c.acm.kmReal;
-        totFP += c.all.fuelPayan;
-        totFA += c.all.fuelAcm;
-        totEnt += c.all.entretien;
-        totPea += c.all.peages;
-        totExt += c.all.extraRoad;
         totRoad += c.all.road;
-        totPayanRoad += c.payan.road;
-        totAcmRoad += c.acm.road;
+        // Crédits & assurances flotte (charges fixes affectées à Payan ou ACM)
+        totFleetFixed += c.payan.fixed + c.acm.fixed;
       });
+      const fullFleetAnnual = totRoad + totFleetFixed;
+      const unitRoad = totKmReal > 0 ? totRoad / totKmReal : 0;
+      const unitFull = totKmReal > 0 ? fullFleetAnnual / totKmReal : 0;
+      const shares = getEntityShareForMonth(state, monthIdx);
 
-      document.getElementById('unit-fuel-payan').textContent = (totPayanKmReal > 0 ? fmtNum(totFP / totPayanKmReal, 3) : '0,000') + ' €/km réel (' + fmtEUR(totFP / 12, 0) + '/m)';
-      document.getElementById('unit-fuel-acm').textContent = (totAcmKmReal > 0 ? fmtNum(totFA / totAcmKmReal, 3) : '0,000') + ' €/km réel (' + fmtEUR(totFA / 12, 0) + '/m)';
-      document.getElementById('unit-entretien').textContent = (totKmReal > 0 ? fmtNum(totEnt / totKmReal, 3) : '0,000') + ' €/km réel (' + fmtEUR(totEnt / 12, 0) + '/m)';
-      document.getElementById('unit-peages').textContent = (totKmReal > 0 ? fmtNum(totPea / totKmReal, 3) : '0,000') + ' €/km réel (' + fmtEUR(totPea / 12, 0) + '/m)';
-
-      document.getElementById('road-totals-banner').innerHTML =
-        '<div class="text-slate-700">Payan : <span class="text-blue-700">' + fmtEUR(totPayanRoad / 12, 0) + '/m</span> • ACM : <span class="text-emerald-700">' + fmtEUR(totAcmRoad / 12, 0) + '/m</span></div>' +
-        '<div class="text-slate-900">Total Groupe : <span class="text-amber-700">' + fmtEUR(totRoad / 12, 0) + '/mois</span> (' + fmtEUR(totRoad, 0) + '/an)</div>';
-
-      // Champs libres Frais de route
-      const customEl = document.getElementById('custom-road-list');
-      if (!state.customRoadItems.length) {
-        customEl.innerHTML = '<div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs text-slate-500 text-center">Aucun champ libre supplémentaire ajouté (cliquez sur "Ajouter un champ €" pour en créer).</div>';
-      } else {
-        customEl.innerHTML = state.customRoadItems.map(function (it, i) {
-          return '<div class="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">' +
-            '<input type="text" value="' + escHTML(it.label) + '" onchange="updateCustomRoadItem(' + i + ',\'label\',this.value)" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold" />' +
-            '<select onchange="updateCustomRoadItem(' + i + ',\'entity\',this.value)" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold">' +
-              '<option value="payan"' + (it.entity === 'payan' ? ' selected' : '') + '>Payan</option>' +
-              '<option value="acm"' + (it.entity === 'acm' ? ' selected' : '') + '>ACM</option>' +
-              '<option value="almae"' + (it.entity === 'almae' ? ' selected' : '') + '>Holding SEYAXO</option>' +
-            '</select>' +
-            '<input type="number" step="50" value="' + it.amount + '" onchange="updateCustomRoadItem(' + i + ',\'amount\',this.value)" class="num-input w-24 text-right px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold" />' +
-            '<button onclick="deleteCustomRoadItem(' + i + ')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100"><i data-lucide="trash-2" class="w-4 h-4"></i></button>' +
-          '</div>';
-        }).join('');
+      if (summaryLine) {
+        summaryLine.textContent = 'Retours à vide : ' + (state.settings.emptyRatePct || 0) + ' % (×' + fmtNum(mult, 2) + ') • Route : ' + fmtNum(unitRoad, 3) + ' €/km réel • Flotte complète : ' + fmtNum(unitFull, 3) + ' €/km réel';
       }
 
-      // Repère Flotte complète (Route + Crédits & Assurances flotte)
-      const fleetFixedMonthly = getFixedRecurringTotal(state, 'payan') + getFixedRecurringTotal(state, 'acm');
-      const fullFleetAnnual = totRoad + fleetFixedMonthly * 12;
-      document.getElementById('fleet-tco-box').innerHTML =
-        '<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 tabular">' +
-          '<div class="text-[11px] font-bold text-amber-800 uppercase">Frais de Route seuls</div>' +
-          '<div class="text-base font-extrabold text-amber-950 mt-0.5">' + fmtEUR(totRoad / 12, 0) + ' / mois</div>' +
-          '<div class="text-[11px] text-amber-800">' + (totKmReal > 0 ? fmtNum(totRoad / totKmReal, 3) : '0,000') + ' €/km réel parcouru</div>' +
-        '</div>' +
-        '<div class="p-3 rounded-xl bg-slate-900 text-white tabular">' +
-          '<div class="text-[11px] font-bold text-slate-300 uppercase">Flotte complète (+ Crédits &amp; Assur.)</div>' +
-          '<div class="text-base font-extrabold text-white mt-0.5">' + fmtEUR(fullFleetAnnual / 12, 0) + ' / mois</div>' +
-          '<div class="text-[11px] text-amber-300">' + (totKmReal > 0 ? fmtNum(fullFleetAnnual / totKmReal, 3) : '0,000') + ' €/km réel tout compris</div>' +
-        '</div>';
-
-      // Tableau mensuel des frais de route
-      const isKmMode = state.settings.roadMode === 'km';
-      document.getElementById('road-monthly-tbody').innerHTML = computed.map(function (c, idx) {
-        const mRaw = state.months[idx].road;
-        const cellOrInput = function (field, calcVal) {
-          if (isKmMode) {
-            return '<span class="font-semibold text-slate-700">' + fmtEUR(calcVal, 0) + '</span>';
-          }
-          return '<input type="number" step="100" value="' + mRaw[field] + '" onchange="updateRoadMonthCell(' + idx + ',\'' + field + '\',this.value)" class="num-input w-24 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-bold text-slate-800" />';
-        };
-        return '<tr class="hover:bg-slate-50">' +
-          '<td class="py-2.5 px-4 font-bold text-slate-900">' + c.name + '</td>' +
-          '<td class="py-2.5 px-2 text-right text-amber-700 font-semibold">' + fmtNum(Math.round(c.all.kmReal)) + ' km</td>' +
-          '<td class="py-2.5 px-2 text-right">' + cellOrInput('fuelPayan', c.all.fuelPayan) + '</td>' +
-          '<td class="py-2.5 px-2 text-right">' + cellOrInput('fuelAcm', c.all.fuelAcm) + '</td>' +
-          '<td class="py-2.5 px-2 text-right">' + cellOrInput('entretien', c.all.entretien) + '</td>' +
-          '<td class="py-2.5 px-2 text-right">' + cellOrInput('peages', c.all.peages) + '</td>' +
-          '<td class="py-2.5 px-2 text-right text-slate-600">' + fmtEUR(c.all.extraRoad, 0) + '</td>' +
-          '<td class="py-2.5 px-4 text-right font-extrabold text-slate-900">' + fmtEUR(c.all.road, 0) + '</td>' +
-        '</tr>';
-      }).join('');
-
-      document.getElementById('road-monthly-tfoot').innerHTML =
-        '<tr>' +
-          '<td class="py-3.5 px-4 uppercase text-xs">TOTAL ANNUEL ' + activeYear + '</td>' +
-          '<td class="py-3.5 px-2 text-right text-amber-300">' + fmtNum(Math.round(totKmReal)) + ' km</td>' +
-          '<td class="py-3.5 px-2 text-right">' + fmtEUR(totFP, 0) + '</td>' +
-          '<td class="py-3.5 px-2 text-right">' + fmtEUR(totFA, 0) + '</td>' +
-          '<td class="py-3.5 px-2 text-right">' + fmtEUR(totEnt, 0) + '</td>' +
-          '<td class="py-3.5 px-2 text-right">' + fmtEUR(totPea, 0) + '</td>' +
-          '<td class="py-3.5 px-2 text-right">' + fmtEUR(totExt, 0) + '</td>' +
-          '<td class="py-3.5 px-4 text-right text-amber-300">' + fmtEUR(totRoad, 0) + '</td>' +
-        '</tr>';
-
-      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      if (tcoBox) {
+        const mCur = computed[monthIdx] || computed[0];
+        tcoBox.innerHTML =
+          '<div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 tabular">' +
+            '<div class="text-[10.5px] font-bold text-amber-800 uppercase">Frais de Route seuls (HT)</div>' +
+            '<div class="text-base font-extrabold text-amber-950 mt-0.5">' + fmtEUR(totRoad / 12, 0) + ' / mois</div>' +
+            '<div class="text-[11px] text-amber-800">' + fmtNum(unitRoad, 3) + ' €/km réel • ' + fmtEUR(totRoad, 0) + ' / an</div>' +
+          '</div>' +
+          '<div class="p-3.5 rounded-xl bg-slate-900 text-white tabular">' +
+            '<div class="text-[10.5px] font-bold text-slate-300 uppercase">Flotte complète (+ Fixes Payan/ACM)</div>' +
+            '<div class="text-base font-extrabold text-white mt-0.5">' + fmtEUR(fullFleetAnnual / 12, 0) + ' / mois</div>' +
+            '<div class="text-[11px] text-amber-300">' + fmtNum(unitFull, 3) + ' €/km réel tout compris</div>' +
+          '</div>' +
+          '<div class="p-3.5 rounded-xl bg-white border border-slate-200 tabular">' +
+            '<div class="text-[10.5px] font-bold text-slate-500 uppercase">Clé Parc commun (' + escHTML(mCur.name) + ')</div>' +
+            '<div class="text-sm font-extrabold text-slate-900 mt-0.5">' + fmtNum(shares.payan * 100, 1) + ' % Payan / ' + fmtNum(shares.acm * 100, 1) + ' % ACM</div>' +
+            '<div class="text-[11px] text-slate-500">' + fmtNum(Math.round(totKmReal)) + ' km réels/an (' + fmtNum(totKmBilled) + ' fact.)</div>' +
+          '</div>';
+      }
     }
 
     // =========================================================================
-    // 9. RENDU ONGLET 4 : CHARGES FIXES MÉMORISÉES (MENSUEL / ANNUEL / HT AUTO)
+    // 9. RENDU ONGLET 3 : CHARGES FIXES & FRAIS DE ROUTE UNIFIÉS
     // =========================================================================
     let activeColorPickerSupplierId = '';
 
@@ -4127,41 +4087,50 @@ create policy "seyaxo_public_rw"
       });
     }
 
-    function getFixedRecurringTotal(st, entity, monthIdx) {
+    function getFixedRecurringTotal(st, entity, monthIdx, chargeTypeFilter) {
       const hasMonth = Number.isInteger(monthIdx);
+      const selectedMonth = hasMonth ? monthIdx : 0;
       const monthKey = hasMonth ? String(st.year || activeYear) + '-' + String(monthIdx + 1).padStart(2, '0') : '';
       return (st.fixedCharges || []).reduce(function (sum, it) {
+        if (it.active === false || !matchesChargeTypeFilter(it, chargeTypeFilter)) return sum;
         const started = !it.startMonth || !monthKey || monthKey >= it.startMonth;
-        const selectedMonth = hasMonth ? monthIdx : 0;
-        const value = getRecurringChargeMonthlyHT(it, selectedMonth);
-        return sum + ((it.active !== false && started && (!entity || it.entity === entity)) ? value : 0);
+        if (!started) return sum;
+        const w = getEntityWeight(it.entity, entity, st, selectedMonth);
+        if (w <= 0) return sum;
+        return sum + getRecurringChargeMonthlyHT(it, selectedMonth) * w;
       }, 0);
     }
 
-    function getFixedInvoiceTotal(st, monthIdx, entity) {
-      return (st.fixedInvoices || []).reduce(function (sum, it) {
-        const d = String(it.date || '');
-        const matchMonth = d.slice(0, 7) === String(st.year || activeYear) + '-' + String(monthIdx + 1).padStart(2, '0');
-        return sum + (matchMonth && (!entity || it.entity === entity) ? (Number(it.ht) || 0) : 0);
-      }, 0);
-    }
-
-    function getFixedEffectiveRecurringTotal(st, monthIdx, entity) {
+    function getFixedInvoiceTotal(st, monthIdx, entity, chargeTypeFilter) {
       const monthKey = String(st.year || activeYear) + '-' + String(monthIdx + 1).padStart(2, '0');
-      // Dès qu'une facture réelle du mois est rattachée à une charge récurrente, sa prévision est remplacée (quelle que soit la société de la facture)
+      return (st.fixedInvoices || []).reduce(function (sum, it) {
+        if (String(it.date || '').slice(0, 7) !== monthKey) return sum;
+        if (!matchesChargeTypeFilter(it, chargeTypeFilter)) return sum;
+        const w = getEntityWeight(it.entity, entity, st, monthIdx);
+        if (w <= 0) return sum;
+        return sum + (Number(it.ht) || 0) * w;
+      }, 0);
+    }
+
+    function getFixedEffectiveRecurringTotal(st, monthIdx, entity, chargeTypeFilter) {
+      const monthKey = String(st.year || activeYear) + '-' + String(monthIdx + 1).padStart(2, '0');
+      // Dès qu'une facture réelle du mois est rattachée à une charge récurrente, sa prévision est remplacée (quelle que soit la société)
       const replacedIds = new Set((st.fixedInvoices || []).filter(function (inv) {
         return String(inv.date || '').slice(0, 7) === monthKey && !!inv.recurringChargeId;
       }).map(function (inv) { return inv.recurringChargeId; }));
       return (st.fixedCharges || []).reduce(function (sum, it) {
+        if (it.active === false || replacedIds.has(it.id) || !matchesChargeTypeFilter(it, chargeTypeFilter)) return sum;
         const started = !it.startMonth || monthKey >= it.startMonth;
-        const monthly = getRecurringChargeMonthlyHT(it, monthIdx);
-        return sum + ((it.active !== false && started && (!entity || it.entity === entity) && !replacedIds.has(it.id)) ? monthly : 0);
+        if (!started) return sum;
+        const w = getEntityWeight(it.entity, entity, st, monthIdx);
+        if (w <= 0) return sum;
+        return sum + getRecurringChargeMonthlyHT(it, monthIdx) * w;
       }, 0);
     }
 
-    function getFixedMonthlyTotal(st, monthIdx, entity) {
+    function getFixedMonthlyTotal(st, monthIdx, entity, chargeTypeFilter) {
       // Les factures rattachées remplacent la prévision mensuelle de leur charge ; les factures ponctuelles s'ajoutent.
-      return getFixedEffectiveRecurringTotal(st, monthIdx, entity) + getFixedInvoiceTotal(st, monthIdx, entity);
+      return getFixedEffectiveRecurringTotal(st, monthIdx, entity, chargeTypeFilter) + getFixedInvoiceTotal(st, monthIdx, entity, chargeTypeFilter);
     }
 
     function getSupplierName(id, fallbackName) {
@@ -4181,7 +4150,16 @@ create policy "seyaxo_public_rw"
     }
 
     function entityLabel(entity) {
-      return entity === 'payan' ? 'Ambulance Payan' : (entity === 'acm' ? 'Taxi ACM' : 'Holding SEYAXO');
+      if (entity === 'payan') return 'Ambulance Payan';
+      if (entity === 'acm') return 'Taxi ACM';
+      if (entity === 'shared_km') return 'Parc commun (km)';
+      return 'Holding SEYAXO';
+    }
+
+    function setFixedTypeFilter(filter) {
+      state.fixedTypeFilter = (filter === 'fixed' || filter === 'road') ? filter : 'all';
+      persistState(false);
+      renderFixedTab();
     }
 
     function setFixedMonth(value) {
@@ -4192,14 +4170,30 @@ create policy "seyaxo_public_rw"
     }
 
     function setFixedChargesSort(mode) {
-      state.fixedChargesSort = mode === 'label' ? 'label' : 'supplier';
+      state.fixedChargesSort = (mode === 'label' || mode === 'supplier') ? mode : 'type';
       persistState(false);
       renderFixedTab();
     }
 
     function addFixedChargeItem() {
-      const category = prompt('Catégorie de la charge (ex. assurance, locaux, crédit, énergie) :', 'Autres');
-      state.fixedCharges.push({ id: 'fx-' + Date.now(), label: 'Nouvelle charge récurrente', category: category || 'Autres', supplierId: '', entity: 'almae', type: 'monthly', amount: 0, tvaRate: 20, grossMonthly: 0, annualGross: 0, monthlyOverrides: {}, active: true });
+      const defaultType = state.fixedTypeFilter === 'road' ? 'road' : 'fixed';
+      const defaultCat = defaultType === 'road' ? 'Carburant' : 'Autres';
+      const category = prompt('Catégorie de la charge (ex. assurance, locaux, carburant, entretien, péages) :', defaultCat);
+      state.fixedCharges.push({
+        id: 'fx-' + Date.now(),
+        label: defaultType === 'road' ? 'Nouveau frais de route' : 'Nouvelle charge récurrente',
+        category: category || defaultCat,
+        chargeType: defaultType,
+        supplierId: '',
+        entity: defaultType === 'road' ? 'shared_km' : 'almae',
+        type: 'monthly',
+        amount: 0,
+        tvaRate: 20,
+        grossMonthly: 0,
+        annualGross: 0,
+        monthlyOverrides: {},
+        active: true
+      });
       persistState(true); renderFixedTab();
     }
 
@@ -4224,7 +4218,7 @@ create policy "seyaxo_public_rw"
 
     function updateFixedItem(idx, field, val) {
       const it = state.fixedCharges[idx]; if (!it) return;
-      if (field === 'label' || field === 'entity' || field === 'supplierId') {
+      if (field === 'label' || field === 'entity' || field === 'supplierId' || field === 'chargeType') {
         it[field] = val;
       } else if (field === 'type') {
         const prevType = it.type || 'monthly';
@@ -4431,7 +4425,7 @@ create policy "seyaxo_public_rw"
       const raw = localStorage.getItem(getYearStorageKey(2026)); if (!raw) { showToast('Aucune base locale 2026 trouvée.', 'warning'); return; }
       let source; try { source = normalizeStateData(JSON.parse(raw)); } catch (e) { showToast('Lecture de la base 2026 impossible.', 'error'); return; }
       const current = state.fixedCharges || [];
-      const keyOf = function (x) { return String(x.label || '').trim().toLowerCase() + '|' + String(x.entity || ''); };
+      const keyOf = function (x) { return String(x.label || '').trim().toLowerCase() + '|' + String(x.entity || '') + '|' + String(x.chargeType || 'fixed'); };
       const candidates = (source.fixedCharges || []).filter(function (x) { return !current.some(function (y) { return keyOf(y) === keyOf(x); }); });
       const conflicts = (source.fixedCharges || []).filter(function (x) { return current.some(function (y) { return keyOf(y) === keyOf(x) && (Math.abs((Number(y.amount)||0)-(Number(x.amount)||0)) > 0.01 || Number(y.tvaRate||0) !== Number(x.tvaRate||0)); }); });
       if (conflicts.length) showToast(conflicts.length + ' charge(s) au même intitulé existent déjà avec un montant ou une TVA différents : vérifiez-les manuellement. Aucune ne sera écrasée.', 'warning');
@@ -4502,9 +4496,11 @@ create policy "seyaxo_public_rw"
 
       // Si on vient de choisir un prestataire sur une nouvelle facture et qu'il a 1 seule charge récurrente,
       // on aligne automatiquement la société et la TVA (si pas encore de montant saisi) et on pré-sélectionne la charge.
+      const cTypeSel = document.getElementById('invoice-charge-type');
       if (fromSupplierChange && isNewInvoice && supplierCharges.length === 1) {
         const single = supplierCharges[0];
         if (entitySel) entitySel.value = single.entity;
+        if (cTypeSel) cTypeSel.value = single.chargeType === 'road' ? 'road' : 'fixed';
         const htEl = document.getElementById('invoice-ht');
         const ttcEl = document.getElementById('invoice-ttc');
         const vatEl = document.getElementById('invoice-vat');
@@ -4515,17 +4511,20 @@ create policy "seyaxo_public_rw"
 
       const entity = entitySel ? entitySel.value : 'payan';
       const supplierIdsSet = new Set(supplierCharges.map(function (c) { return c.id; }));
+      const cTypeFilter = cTypeSel ? cTypeSel.value : 'all';
       const otherEntityCharges = allActive.filter(function (c) {
-        return !supplierIdsSet.has(c.id) && c.entity === entity;
+        return !supplierIdsSet.has(c.id) && (c.entity === entity || (c.entity === 'shared_km' && (entity === 'payan' || entity === 'acm' || entity === 'shared_km')));
       }).sort(function (a, b) {
-        return String(a.label || '').localeCompare(String(b.label || ''), 'fr', { sensitivity: 'base' });
+        const aTypeMatch = (a.chargeType || 'fixed') === cTypeFilter ? 0 : 1;
+        const bTypeMatch = (b.chargeType || 'fixed') === cTypeFilter ? 0 : 1;
+        return (aTypeMatch - bTypeMatch) || String(a.label || '').localeCompare(String(b.label || ''), 'fr', { sensitivity: 'base' });
       });
 
       const dateVal = (document.getElementById('invoice-date') || {}).value || '';
       const mIdx = (dateVal.length >= 7) ? Math.max(0, Math.min(11, Number(dateVal.slice(5, 7)) - 1)) : (state.fixedSelectedMonth || 0);
       const formatChargeOpt = function (charge) {
         const ht = getRecurringChargeMonthlyHT(charge, mIdx);
-        return '<option value="' + escHTML(charge.id) + '">' + escHTML(charge.label || 'Charge sans libellé') + ' (' + escHTML(entityLabel(charge.entity)) + ') • Prévu : ' + fmtEUR(ht, 2) + ' HT/mois</option>';
+        return '<option value="' + escHTML(charge.id) + '">[' + (charge.chargeType === 'road' ? 'Route' : 'Fixe') + '] ' + escHTML(charge.label || 'Charge sans libellé') + ' (' + escHTML(entityLabel(charge.entity)) + ') • Prévu : ' + fmtEUR(ht, 2) + ' HT/mois</option>';
       };
 
       let htmlOpts = '<option value="">Dépense ponctuelle — ne remplace aucun prévisionnel</option>';
@@ -4556,6 +4555,19 @@ create policy "seyaxo_public_rw"
       updateInvoiceRecurringHint();
     }
 
+    function handleInvoiceRecurringChargeChange() {
+      const sel = document.getElementById('invoice-recurring-charge');
+      const chargeId = sel ? sel.value : '';
+      if (chargeId) {
+        const charge = (state.fixedCharges || []).find(function (c) { return c.id === chargeId; });
+        if (charge) {
+          const cTypeSel = document.getElementById('invoice-charge-type');
+          if (cTypeSel) cTypeSel.value = charge.chargeType === 'road' ? 'road' : 'fixed';
+        }
+      }
+      updateInvoiceRecurringHint();
+    }
+
     function openFixedInvoiceForm(invoiceId) {
       normalizeStateData(state);
       const form = document.getElementById('fixed-invoice-form');
@@ -4574,7 +4586,9 @@ create policy "seyaxo_public_rw"
       } else {
         supplierSelect.value = invoice ? invoice.supplierId : '';
       }
-      document.getElementById('invoice-entity').value = invoice ? invoice.entity : 'payan';
+      document.getElementById('invoice-entity').value = invoice ? invoice.entity : (state.fixedTypeFilter === 'road' ? 'shared_km' : 'payan');
+      const cTypeInp = document.getElementById('invoice-charge-type');
+      if (cTypeInp) cTypeInp.value = invoice ? (invoice.chargeType === 'road' ? 'road' : 'fixed') : (state.fixedTypeFilter === 'road' ? 'road' : 'fixed');
       document.getElementById('invoice-date').value = invoice ? invoice.date : (String(activeYear) + '-' + String((state.fixedSelectedMonth || 0) + 1).padStart(2, '0') + '-01');
       document.getElementById('invoice-number').value = invoice ? invoice.number || '' : '';
       document.getElementById('invoice-label').value = invoice ? invoice.label || '' : '';
@@ -4626,7 +4640,8 @@ create policy "seyaxo_public_rw"
       const duplicate = state.fixedInvoices.find(function (x) { return x.id !== document.getElementById('invoice-edit-id').value && x.supplierId === supplierId && String(x.number || '').trim().toLowerCase() === number.toLowerCase() && number; });
       if (duplicate && !confirm('Une facture du même numéro existe déjà pour ce prestataire. Enregistrer quand même ?')) return;
       const recurringChargeId = document.getElementById('invoice-recurring-charge').value || '';
-      const invoice = { id: document.getElementById('invoice-edit-id').value || 'inv-' + Date.now(), supplierId: supplierId, supplierName: supplierName, supplierDeleted: supplierDeleted, entity: document.getElementById('invoice-entity').value, date: date, recurringChargeId: recurringChargeId, number: number, label: document.getElementById('invoice-label').value.trim(), attachmentId: document.getElementById('invoice-attachment-id').value || '', vatRate: vatRate, ht: ht, tax: tax, ttc: ttc };
+      const chargeType = (document.getElementById('invoice-charge-type') || {}).value === 'road' ? 'road' : 'fixed';
+      const invoice = { id: document.getElementById('invoice-edit-id').value || 'inv-' + Date.now(), supplierId: supplierId, supplierName: supplierName, supplierDeleted: supplierDeleted, chargeType: chargeType, entity: document.getElementById('invoice-entity').value, date: date, recurringChargeId: recurringChargeId, number: number, label: document.getElementById('invoice-label').value.trim(), attachmentId: document.getElementById('invoice-attachment-id').value || '', vatRate: vatRate, ht: ht, tax: tax, ttc: ttc };
       const existing = state.fixedInvoices.findIndex(function (x) { return x.id === invoice.id; });
       if (existing >= 0) state.fixedInvoices[existing] = invoice; else state.fixedInvoices.push(invoice);
 
@@ -4648,7 +4663,7 @@ create policy "seyaxo_public_rw"
         toastMsg = 'Facture enregistrée : remplace le prévisionnel sur ' + mLabel + ' uniquement.';
       } else if (document.getElementById('invoice-recurring').checked) {
         const nextDate = new Date(date + 'T12:00:00'); nextDate.setMonth(nextDate.getMonth() + 1);
-        state.fixedCharges.push({ id: 'fx-' + Date.now(), label: invoice.label || supplierName, supplierId: supplierDeleted ? '' : supplierId, entity: invoice.entity, type: 'monthly', amount: ht, tvaRate: vatRate, grossMonthly: invoice.ttc, annualGross: 0, monthlyOverrides: {}, active: true, startMonth: nextDate.getFullYear() + '-' + String(nextDate.getMonth() + 1).padStart(2, '0') });
+        state.fixedCharges.push({ id: 'fx-' + Date.now(), label: invoice.label || supplierName, category: invoice.chargeType === 'road' ? 'Frais de route divers' : 'Autres', chargeType: invoice.chargeType, supplierId: supplierDeleted ? '' : supplierId, entity: invoice.entity, type: 'monthly', amount: ht, tvaRate: vatRate, grossMonthly: invoice.ttc, annualGross: 0, monthlyOverrides: {}, active: true, startMonth: nextDate.getFullYear() + '-' + String(nextDate.getMonth() + 1).padStart(2, '0') });
       }
       state.fixedSelectedMonth = Number(date.slice(5, 7)) - 1;
       persistState(true); closeFixedInvoiceForm(); renderFixedTab(); renderAll(); showToast(toastMsg, 'success');
@@ -4743,17 +4758,23 @@ create policy "seyaxo_public_rw"
       const monthKey = String(activeYear) + '-' + String(monthIdx + 1).padStart(2, '0');
       const entitySelect = document.getElementById('fixed-chart-entity');
       const entityFilter = entitySelect ? entitySelect.value : 'all';
-      const allowedEntity = function (entity) { return entityFilter === 'all' || entity === entityFilter; };
+      const typeFilter = state.fixedTypeFilter || 'all';
+
+      const chartTitle = document.getElementById('fixed-chart-title');
+      if (chartTitle) {
+        chartTitle.textContent = typeFilter === 'fixed'
+          ? 'Où partent les charges fixes ce mois-ci ? (par prestataire)'
+          : (typeFilter === 'road'
+              ? 'Où partent les frais de route ce mois-ci ? (par prestataire)'
+              : 'Où part l\'argent ce mois-ci ? (Fixes + Route, par prestataire)');
+      }
 
       const allMonthInvoices = (state.fixedInvoices || []).filter(function (inv) {
         return String(inv.date || '').slice(0, 7) === monthKey;
       });
-      const monthInvoices = allMonthInvoices.filter(function (inv) {
-        return allowedEntity(inv.entity);
-      });
       const replacedIds = new Set(allMonthInvoices.filter(function (inv) { return !!inv.recurringChargeId; }).map(function (inv) { return inv.recurringChargeId; }));
 
-      // Regroupement par PRESTATAIRE (factures réelles du mois + prévisionnel restant)
+      // Regroupement par PRESTATAIRE (factures réelles + prévisionnel restant, avec ventilation parc commun aux km)
       const buckets = {};
       const addToBucket = function (displayName, amount, sourceType, supplierId) {
         const cleanLabel = String(displayName || 'Autres dépenses').trim() || 'Autres dépenses';
@@ -4778,11 +4799,13 @@ create policy "seyaxo_public_rw"
         else buckets[normKey].invoices += value;
       };
 
-      // 1. Prévisionnel restant (charges récurrentes actives non remplacées par une facture ce mois-ci)
+      // 1. Prévisionnel restant
       (state.fixedCharges || []).forEach(function (charge) {
-        if (charge.active === false || !allowedEntity(charge.entity) || replacedIds.has(charge.id)) return;
+        if (charge.active === false || replacedIds.has(charge.id) || !matchesChargeTypeFilter(charge, typeFilter)) return;
         if (charge.startMonth && monthKey < charge.startMonth) return;
-        const amount = getRecurringChargeMonthlyHT(charge, monthIdx);
+        const w = getEntityWeight(charge.entity, entityFilter, state, monthIdx);
+        if (w <= 0) return;
+        const amount = getRecurringChargeMonthlyHT(charge, monthIdx) * w;
         if (amount <= 0) return;
         const supName = charge.supplierId ? getSupplierName(charge.supplierId, charge.supplierName) : '';
         const bucketLabel = (supName && supName !== 'Prestataire non renseigné')
@@ -4792,12 +4815,15 @@ create policy "seyaxo_public_rw"
       });
 
       // 2. Factures réelles du mois sélectionné
-      monthInvoices.forEach(function (inv) {
+      allMonthInvoices.forEach(function (inv) {
+        if (!matchesChargeTypeFilter(inv, typeFilter)) return;
+        const w = getEntityWeight(inv.entity, entityFilter, state, monthIdx);
+        if (w <= 0) return;
         const supName = getSupplierName(inv.supplierId, inv.supplierName);
         const bucketLabel = (supName && supName !== 'Prestataire non renseigné')
           ? supName
           : (inv.label || 'Facture ponctuelle');
-        addToBucket(bucketLabel, Number(inv.ht) || 0, 'invoice', inv.supplierId);
+        addToBucket(bucketLabel, (Number(inv.ht) || 0) * w, 'invoice', inv.supplierId);
       });
 
       const rows = Object.keys(buckets)
@@ -4806,7 +4832,7 @@ create policy "seyaxo_public_rw"
       const total = rows.reduce(function (sum, row) { return sum + row.value; }, 0);
 
       if (!rows.length || total <= 0) {
-        host.innerHTML = '<div class="md:col-span-2 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">Aucune charge récurrente ni facture à représenter pour ce mois et ce filtre.</div>';
+        host.innerHTML = '<div class="md:col-span-2 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">Aucune charge ni facture à représenter pour ce mois et ces filtres.</div>';
         return;
       }
 
@@ -4873,34 +4899,77 @@ create policy "seyaxo_public_rw"
       normalizeStateData(state);
       const monthIdx = state.fixedSelectedMonth || 0;
       const monthName = state.months[monthIdx] ? state.months[monthIdx].name : '';
+      const typeFilter = state.fixedTypeFilter || 'all';
       const monthSelect = document.getElementById('fixed-month-select');
       monthSelect.innerHTML = state.months.map(function (m, i) { return '<option value="' + i + '"' + (i === monthIdx ? ' selected' : '') + '>' + m.name + ' ' + activeYear + '</option>'; }).join('');
       const sortSelect = document.getElementById('fixed-charges-sort');
-      if (sortSelect) sortSelect.value = state.fixedChargesSort || 'supplier';
+      if (sortSelect) sortSelect.value = state.fixedChargesSort || 'type';
 
+      // Totaux pour les badges des 3 pilules de filtre (toujours sur l'ensemble du mois)
+      const monthlyOverride = Number(state.fixedMonthlyOverrides[monthIdx]) || 0;
+      const fullFixedMonth = getFixedMonthlyTotal(state, monthIdx, 'all', 'fixed') + monthlyOverride;
+      const fullRoadMonth = getFixedMonthlyTotal(state, monthIdx, 'all', 'road');
+      const fullAllMonth = fullFixedMonth + fullRoadMonth;
+
+      ['all', 'fixed', 'road'].forEach(function (f) {
+        const btn = document.getElementById('fx-filter-' + f);
+        if (!btn) return;
+        btn.classList.toggle('is-active', typeFilter === f);
+        if (f === 'road') btn.classList.toggle('is-road', typeFilter === 'road');
+        if (f === 'fixed') btn.classList.toggle('is-fixed', typeFilter === 'fixed');
+      });
+      const bAll = document.getElementById('fx-filter-all-val');
+      const bFix = document.getElementById('fx-filter-fixed-val');
+      const bRd = document.getElementById('fx-filter-road-val');
+      if (bAll) bAll.textContent = fmtEUR(fullAllMonth, 0);
+      if (bFix) bFix.textContent = fmtEUR(fullFixedMonth, 0);
+      if (bRd) bRd.textContent = fmtEUR(fullRoadMonth, 0);
+
+      // Calculs filtrés selon la pilule active
       const monthKey = String(activeYear) + '-' + String(monthIdx + 1).padStart(2, '0');
       const monthInvoicesAll = state.fixedInvoices.filter(function (it) { return String(it.date || '').slice(0, 7) === monthKey; });
+      const monthInvoicesFiltered = monthInvoicesAll.filter(function (it) { return matchesChargeTypeFilter(it, typeFilter); });
       const replacedChargeIds = new Set(monthInvoicesAll.filter(function (inv) { return !!inv.recurringChargeId; }).map(function (inv) { return inv.recurringChargeId; }));
 
-      const recurringByEntity = { payan: getFixedEffectiveRecurringTotal(state, monthIdx, 'payan'), acm: getFixedEffectiveRecurringTotal(state, monthIdx, 'acm'), almae: getFixedEffectiveRecurringTotal(state, monthIdx, 'almae') };
-      const invoiceByEntity = { payan: getFixedInvoiceTotal(state, monthIdx, 'payan'), acm: getFixedInvoiceTotal(state, monthIdx, 'acm'), almae: getFixedInvoiceTotal(state, monthIdx, 'almae') };
+      const applyOverride = (typeFilter !== 'road') ? monthlyOverride : 0;
+      const recurringByEntity = {
+        payan: getFixedEffectiveRecurringTotal(state, monthIdx, 'payan', typeFilter),
+        acm: getFixedEffectiveRecurringTotal(state, monthIdx, 'acm', typeFilter),
+        almae: getFixedEffectiveRecurringTotal(state, monthIdx, 'almae', typeFilter)
+      };
+      const invoiceByEntity = {
+        payan: getFixedInvoiceTotal(state, monthIdx, 'payan', typeFilter),
+        acm: getFixedInvoiceTotal(state, monthIdx, 'acm', typeFilter),
+        almae: getFixedInvoiceTotal(state, monthIdx, 'almae', typeFilter)
+      };
       const monthInvoiceTotal = invoiceByEntity.payan + invoiceByEntity.acm + invoiceByEntity.almae;
       const recurringRemainingTotal = recurringByEntity.payan + recurringByEntity.acm + recurringByEntity.almae;
-      const monthlyOverride = Number(state.fixedMonthlyOverrides[monthIdx]) || 0;
-      const totalEngagedMonth = monthInvoiceTotal + recurringRemainingTotal + monthlyOverride;
-      const baseRecurringTotal = getFixedRecurringTotal(state, null, monthIdx);
-      const replacedCount = (state.fixedCharges || []).filter(function (c) { return c.active !== false && replacedChargeIds.has(c.id); }).length;
+      const totalEngagedMonth = monthInvoiceTotal + recurringRemainingTotal + applyOverride;
+      const baseRecurringTotal = getFixedRecurringTotal(state, 'all', monthIdx, typeFilter);
+      const replacedCount = (state.fixedCharges || []).filter(function (c) {
+        return c.active !== false && matchesChargeTypeFilter(c, typeFilter) && replacedChargeIds.has(c.id);
+      }).length;
 
+      const engagedLbl = document.getElementById('fixed-engaged-label');
       const engagedEl = document.getElementById('fixed-engaged-total');
       const engagedSubEl = document.getElementById('fixed-engaged-sub');
       const monthSubEl = document.getElementById('fixed-month-sub');
       const recSubEl = document.getElementById('fixed-recurring-sub');
 
+      if (engagedLbl) {
+        engagedLbl.textContent = typeFilter === 'fixed'
+          ? 'Charges fixes engagées (HT)'
+          : (typeFilter === 'road' ? 'Frais de route engagés (HT)' : 'Total engagé du mois (HT)');
+      }
       if (engagedEl) engagedEl.textContent = fmtEUR(totalEngagedMonth, 2) + ' HT';
-      if (engagedSubEl) engagedSubEl.textContent = 'Réel ' + fmtEUR(monthInvoiceTotal, 0) + ' + Prévu restant ' + fmtEUR(recurringRemainingTotal, 0);
+      if (engagedSubEl) {
+        engagedSubEl.textContent = typeFilter === 'all'
+          ? 'Fixes ' + fmtEUR(fullFixedMonth, 0) + ' • Route ' + fmtEUR(fullRoadMonth, 0)
+          : 'Réel ' + fmtEUR(monthInvoiceTotal, 0) + ' + Prévu restant ' + fmtEUR(recurringRemainingTotal, 0);
+      }
       document.getElementById('fixed-month-total').textContent = fmtEUR(monthInvoiceTotal, 2) + ' HT';
       if (monthSubEl) {
-        monthSubEl.textContent = monthInvoicesAll.length + ' facture(s)' + (replacedCount > 0 ? ' • ' + replacedCount + ' prévision(s) remplacée(s)' : '');
+        monthSubEl.textContent = monthInvoicesFiltered.length + ' facture(s)' + (replacedCount > 0 ? ' • ' + replacedCount + ' prévision(s) remplacée(s)' : '');
       }
       document.getElementById('fixed-recurring-total').textContent = fmtEUR(recurringRemainingTotal, 2) + ' HT';
       if (recSubEl) {
@@ -4910,13 +4979,21 @@ create policy "seyaxo_public_rw"
       }
 
       document.getElementById('fixed-summary-cards').innerHTML = ['payan','acm','almae'].map(function (entity) {
-        const title = entityLabel(entity); const total = recurringByEntity[entity] + invoiceByEntity[entity] + (entity === 'almae' ? monthlyOverride : 0);
-        return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><div class="text-[10px] uppercase font-bold text-slate-500">' + title + '</div><div class="text-lg font-extrabold text-slate-900 tabular">' + fmtEUR(total, 2) + ' HT</div><div class="text-[10px] text-slate-500">Réel : ' + fmtEUR(invoiceByEntity[entity], 0) + ' • Prévisionnel restant : ' + fmtEUR(recurringByEntity[entity], 0) + '</div></div>';
+        const title = entityLabel(entity);
+        const total = recurringByEntity[entity] + invoiceByEntity[entity] + (entity === 'almae' ? applyOverride : 0);
+        const fixPart = getFixedMonthlyTotal(state, monthIdx, entity, 'fixed') + (entity === 'almae' ? monthlyOverride : 0);
+        const roadPart = getFixedMonthlyTotal(state, monthIdx, entity, 'road');
+        const subText = typeFilter === 'all'
+          ? 'Fixes : ' + fmtEUR(fixPart, 0) + ' • Route : ' + fmtEUR(roadPart, 0)
+          : 'Réel : ' + fmtEUR(invoiceByEntity[entity], 0) + ' • Prévu restant : ' + fmtEUR(recurringByEntity[entity], 0);
+        return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><div class="text-[10px] uppercase font-bold text-slate-500">' + title + '</div><div class="text-lg font-extrabold text-slate-900 tabular">' + fmtEUR(total, 2) + ' HT</div><div class="text-[10px] text-slate-500">' + subText + '</div></div>';
       }).join('');
-      renderFixedExpenseChart(monthIdx);
 
-      // Tableau des factures réelles du mois avec couleurs par prestataire, lien prévisionnel & conservation des noms supprimés
-      const invoices = monthInvoicesAll.slice().sort(function (a,b) {
+      renderFixedExpenseChart(monthIdx);
+      renderRoadPilotPanel(monthIdx);
+
+      // Tableau des factures réelles du mois avec couleurs par prestataire, type Fixe/Route & conservation des noms supprimés
+      const invoices = monthInvoicesFiltered.slice().sort(function (a,b) {
         const bySupplier = getSupplierName(a.supplierId, a.supplierName).localeCompare(getSupplierName(b.supplierId, b.supplierName), 'fr', { sensitivity: 'base' });
         return bySupplier || String(a.date || '').localeCompare(String(b.date || ''));
       });
@@ -4925,6 +5002,7 @@ create policy "seyaxo_public_rw"
         const supName = getSupplierName(it.supplierId, it.supplierName);
         const deletedFlag = it.supplierDeleted || isSupplierDeleted(it.supplierId);
         const theme = getSupplierTheme(supName, it.supplierId);
+        const isRoadInv = it.chargeType === 'road';
         const linkedCharge = it.recurringChargeId ? (state.fixedCharges || []).find(function (c) { return c.id === it.recurringChargeId; }) : null;
         const supBadge = !deletedFlag && it.supplierId
           ? '<button type="button" onclick="openSupplierColorPicker(\'' + escHTML(it.supplierId) + '\')" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-extrabold hover:opacity-85 transition cursor-pointer" style="background:' + theme.badgeBg + ';color:' + theme.badgeText + '" title="Changer la couleur de ' + escHTML(supName) + '"><span class="w-2 h-2 rounded-full" style="background:' + theme.accent + '"></span>' + escHTML(supName) + '</button>'
@@ -4935,6 +5013,7 @@ create policy "seyaxo_public_rw"
           '<td class="p-3">' +
             '<div class="flex flex-wrap items-center gap-1.5">' +
               supBadge +
+              '<span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold ' + (isRoadInv ? 'bg-amber-100 text-amber-800' : 'bg-violet-100 text-violet-800') + '">' + (isRoadInv ? 'Route' : 'Fixe') + '</span>' +
               (linkedCharge ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[9.5px] font-extrabold">Remplace : ' + escHTML(linkedCharge.label) + '</span>' : '<span class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9.5px] font-bold">Ponctuelle</span>') +
               (deletedFlag ? '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[9.5px] font-bold">fiche supprimée</span>' : '') +
             '</div>' +
@@ -4946,8 +5025,8 @@ create policy "seyaxo_public_rw"
           '<td class="p-3 text-right tabular font-extrabold text-slate-900">' + fmtEUR(it.ttc, 2) + '</td>' +
           '<td class="p-3 text-center whitespace-nowrap"><button onclick="editFixedInvoice(\'' + it.id + '\')" class="p-1.5 text-blue-700 hover:bg-white/80 rounded-lg" title="Modifier"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteFixedInvoice(\'' + it.id + '\')" class="p-1.5 text-rose-600 hover:bg-white/80 rounded-lg" title="Supprimer"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>' +
         '</tr>';
-      }).join('') : '<tr><td colspan="7" class="p-6 text-center text-slate-400">Aucune facture enregistrée pour ce mois.</td></tr>';
-      document.getElementById('fixed-invoices-tfoot').innerHTML = '<tr><td colspan="3" class="p-3">TOTAL FACTURES RÉELLES DU MOIS</td><td class="p-3 text-right">' + fmtEUR(monthInvoiceTotal, 2) + '</td><td class="p-3 text-right">' + fmtEUR(invoices.reduce(function(a,x){return a+(Number(x.tax)||0);},0),2) + '</td><td class="p-3 text-right">' + fmtEUR(invoices.reduce(function(a,x){return a+(Number(x.ttc)||0);},0),2) + '</td><td></td></tr>';
+      }).join('') : '<tr><td colspan="7" class="p-6 text-center text-slate-400">Aucune facture enregistrée pour ce mois et ce filtre.</td></tr>';
+      document.getElementById('fixed-invoices-tfoot').innerHTML = '<tr><td colspan="3" class="p-3">TOTAL FACTURES RÉELLES AFFICHÉES</td><td class="p-3 text-right">' + fmtEUR(monthInvoiceTotal, 2) + '</td><td class="p-3 text-right">' + fmtEUR(invoices.reduce(function(a,x){return a+(Number(x.tax)||0);},0),2) + '</td><td class="p-3 text-right">' + fmtEUR(invoices.reduce(function(a,x){return a+(Number(x.ttc)||0);},0),2) + '</td><td></td></tr>';
 
       // Répertoire des prestataires (Couleur personnalisable + Archiver + Supprimer définitivement)
       const sortedSuppliers = state.fixedSuppliers.slice().sort(function (a,b) { return String(a.name || '').localeCompare(String(b.name || ''), 'fr', { sensitivity: 'base' }); });
@@ -4978,17 +5057,25 @@ create policy "seyaxo_public_rw"
         </div>`;
       }).join('') : '<div class="p-4 rounded-xl border border-dashed border-slate-300 text-xs text-slate-500 md:col-span-2 xl:col-span-3">Aucun prestataire. Ajoutez une fiche pour commencer.</div>';
 
-      // Tableau des charges récurrentes (prévisionnel vs réel sur le mois consulté, aligné & coloré)
-      const sortMode = state.fixedChargesSort || 'supplier';
-      const sortedCharges = state.fixedCharges.map(function (it, i) { return { item: it, index: i }; }).sort(function (a, b) {
-        if (sortMode === 'supplier') {
-          const sa = a.item.supplierId ? getSupplierName(a.item.supplierId) : 'zzzzz';
-          const sb = b.item.supplierId ? getSupplierName(b.item.supplierId) : 'zzzzz';
-          const cmpSup = sa.localeCompare(sb, 'fr', { sensitivity: 'base' });
-          if (cmpSup !== 0) return cmpSup;
-        }
-        return String(a.item.label || '').localeCompare(String(b.item.label || ''), 'fr', { sensitivity: 'base' });
-      });
+      // Tableau unifié des charges récurrentes (Fixes + Route, aligné sur 9 colonnes, prévisionnel vs réel)
+      const sortMode = state.fixedChargesSort || 'type';
+      const sortedCharges = state.fixedCharges
+        .map(function (it, i) { return { item: it, index: i }; })
+        .filter(function (entry) { return matchesChargeTypeFilter(entry.item, typeFilter); })
+        .sort(function (a, b) {
+          if (sortMode === 'type') {
+            const ta = a.item.chargeType === 'road' ? 1 : 0;
+            const tb = b.item.chargeType === 'road' ? 1 : 0;
+            if (ta !== tb) return ta - tb;
+          }
+          if (sortMode === 'supplier') {
+            const sa = a.item.supplierId ? getSupplierName(a.item.supplierId) : 'zzzzz';
+            const sb = b.item.supplierId ? getSupplierName(b.item.supplierId) : 'zzzzz';
+            const cmpSup = sa.localeCompare(sb, 'fr', { sensitivity: 'base' });
+            if (cmpSup !== 0) return cmpSup;
+          }
+          return String(a.item.label || '').localeCompare(String(b.item.label || ''), 'fr', { sensitivity: 'base' });
+        });
 
       const activeSuppliersSorted = state.fixedSuppliers.slice().sort(function (a, b) {
         if (!!a.archived !== !!b.archived) return a.archived ? 1 : -1;
@@ -4999,15 +5086,18 @@ create policy "seyaxo_public_rw"
         const it = entry.item, i = entry.index;
         const tva = Number(it.tvaRate) || 0;
         const annual = it.type === 'annual';
+        const isRoad = it.chargeType === 'road';
         const monthlyTTC = getRecurringChargeMonthlyTTC(it);
         const monthlyHT = getRecurringChargeMonthlyHT(it, monthIdx);
         const hasMonthOverride = it.monthlyOverrides && it.monthlyOverrides[monthIdx] !== undefined && it.monthlyOverrides[monthIdx] !== '';
         const enteredAmount = annual ? (Number(it.annualGross) || (monthlyTTC * 12)) : monthlyTTC;
         const supName = it.supplierId ? getSupplierName(it.supplierId) : '';
-        const theme = getSupplierTheme(supName, it.supplierId);
+        const fallbackAccent = isRoad ? '#d97706' : '';
+        const theme = supName
+          ? getSupplierTheme(supName, it.supplierId)
+          : (fallbackAccent ? buildThemeFromHex(fallbackAccent) : SUPPLIER_THEME_NEUTRAL);
         const isActive = it.active !== false;
 
-        // Vérifier si une ou plusieurs factures réelles remplacent cette charge sur le mois consulté
         const linkedInvs = getLinkedInvoicesForCharge(state, it.id, monthIdx);
         const isReplaced = linkedInvs.length > 0;
         const realHT = linkedInvs.reduce(function (s, inv) { return s + (Number(inv.ht) || 0); }, 0);
@@ -5050,6 +5140,13 @@ create policy "seyaxo_public_rw"
             </div>
           </td>
           <td>
+            <select class="fx-ctrl fx-type-select ${isRoad ? 'is-road' : 'is-fixed'}" aria-label="Type de charge" onchange="updateFixedItem(${i},'chargeType',this.value)">
+              <option value="fixed"${!isRoad?' selected':''}>Fixe</option>
+              <option value="road"${isRoad?' selected':''}>Route</option>
+            </select>
+            <div class="fx-subline"><span>${isRoad ? 'Coût kilométrique' : 'Charge fixe'}</span></div>
+          </td>
+          <td>
             <select class="fx-ctrl" aria-label="Prestataire" onchange="updateFixedItem(${i},'supplierId',this.value)">${supplierOptions}</select>
             <div class="fx-subline">${supName && it.supplierId
               ? `<button type="button" onclick="openSupplierColorPicker('${escHTML(it.supplierId)}')" class="fx-supplier-pill" title="Cliquer pour changer la couleur de ${escHTML(supName)}"><span class="fx-supplier-dot"></span><span class="truncate">${escHTML(supName)}</span></button>`
@@ -5060,6 +5157,7 @@ create policy "seyaxo_public_rw"
               <option value="payan"${it.entity==='payan'?' selected':''}>Payan</option>
               <option value="acm"${it.entity==='acm'?' selected':''}>ACM</option>
               <option value="almae"${it.entity==='almae'?' selected':''}>Holding</option>
+              <option value="shared_km"${it.entity==='shared_km'?' selected':''}>Commun (km)</option>
             </select>
           </td>
           <td>
@@ -5094,12 +5192,15 @@ create policy "seyaxo_public_rw"
             </div>
           </td>
         </tr>`;
-      }).join('') : '<tr><td colspan="8" class="p-6 text-center text-slate-400 bg-white rounded-xl">Aucune charge récurrente configurée.</td></tr>';
+      }).join('') : '<tr><td colspan="9" class="p-6 text-center text-slate-400 bg-white rounded-xl">Aucune charge récurrente pour ce filtre.</td></tr>';
 
-      const totalActiveMonthlyTTC = state.fixedCharges.filter(function (x) { return x.active !== false; }).reduce(function (acc, x) {
+      const visibleActiveCharges = state.fixedCharges.filter(function (x) {
+        return x.active !== false && matchesChargeTypeFilter(x, typeFilter);
+      });
+      const totalActiveMonthlyTTC = visibleActiveCharges.reduce(function (acc, x) {
         return acc + getRecurringChargeMonthlyTTC(x);
       }, 0);
-      const totalRetainedForChargesHT = state.fixedCharges.filter(function (x) { return x.active !== false; }).reduce(function (acc, x) {
+      const totalRetainedForChargesHT = visibleActiveCharges.reduce(function (acc, x) {
         const linked = getLinkedInvoicesForCharge(state, x.id, monthIdx);
         if (linked.length > 0) {
           return acc + linked.reduce(function (s, inv) { return s + (Number(inv.ht) || 0); }, 0);
@@ -5109,7 +5210,7 @@ create policy "seyaxo_public_rw"
 
       document.getElementById('fixed-items-tfoot').innerHTML =
         '<tr>' +
-          '<td colspan="5" class="text-xs uppercase tracking-wider">TOTAL CHARGES RÉCURRENTES (' + escHTML(monthName.toUpperCase()) + ')' + (replacedCount > 0 ? ' • ' + replacedCount + ' PASSÉE(S) EN RÉEL' : '') + '</td>' +
+          '<td colspan="6" class="text-xs uppercase tracking-wider">TOTAL RÉCURRENT AFFICHÉ (' + escHTML(monthName.toUpperCase()) + ')' + (replacedCount > 0 ? ' • ' + replacedCount + ' PASSÉE(S) EN RÉEL' : '') + '</td>' +
           '<td class="text-right tabular text-slate-300">' + fmtEUR(totalActiveMonthlyTTC, 2) + ' TTC</td>' +
           '<td class="text-right tabular text-emerald-300">' + fmtEUR(totalRetainedForChargesHT, 2) + ' HT</td>' +
           '<td></td>' +
@@ -5707,15 +5808,16 @@ create policy "seyaxo_public_rw"
           doc.addPage();
           doc.setFontSize(12);
           doc.setFont('helvetica', 'bold');
-          doc.text(pdfClean('4. Charges Fixes Mémorisées (Mensuel, Annuel & HT)'), 14, 16);
+          doc.text(pdfClean('4. Charges Fixes & Frais de Route (Mensuel, Annuel & HT)'), 14, 16);
 
           const fxRows = state.fixedCharges.filter(function (it) { return it.active !== false; }).map(function (it) {
-            const gM = Number(it.grossMonthly) || 0;
-            const htM = Number(it.amount) || 0;
-            const entLabel = it.entity === 'payan' ? 'Payan' : (it.entity === 'acm' ? 'ACM' : 'Holding SEYAXO');
+            const gM = getRecurringChargeMonthlyTTC(it);
+            const htM = getRecurringChargeMonthlyHT(it);
+            const entLabel = entityLabel(it.entity);
+            const typeTag = it.chargeType === 'road' ? '[Route] ' : '[Fixe] ';
             return [
-              pdfClean(it.label),
-              entLabel,
+              pdfClean(typeTag + it.label),
+              pdfClean(entLabel),
               pdfClean(fmtNum(it.tvaRate || 0, 1) + ' %'),
               pdfClean(fmtEUR(gM, 2)),
               pdfClean(fmtEUR(gM * 12, 0)),
@@ -5723,7 +5825,10 @@ create policy "seyaxo_public_rw"
               pdfClean(fmtEUR(htM * 12, 0))
             ];
           });
-          state.fixedInvoices.forEach(function (it) { fxRows.push([pdfClean((it.date || '') + ' • ' + getSupplierName(it.supplierId) + ' • ' + (it.label || it.number || 'Facture')), it.entity === 'payan' ? 'Payan' : (it.entity === 'acm' ? 'ACM' : 'Holding'), pdfClean(fmtNum(it.vatRate || 0, 1) + ' %'), pdfClean(fmtEUR(it.ttc, 2)), pdfClean(fmtEUR(it.ttc, 2)), pdfClean(fmtEUR(it.ht, 2)), pdfClean(fmtEUR(it.ht, 2))]); });
+          state.fixedInvoices.forEach(function (it) {
+            const typeTag = it.chargeType === 'road' ? '[Route] ' : '[Fixe] ';
+            fxRows.push([pdfClean(typeTag + (it.date || '') + ' • ' + getSupplierName(it.supplierId, it.supplierName) + ' • ' + (it.label || it.number || 'Facture')), pdfClean(entityLabel(it.entity)), pdfClean(fmtNum(it.vatRate || 0, 1) + ' %'), pdfClean(fmtEUR(it.ttc, 2)), pdfClean(fmtEUR(it.ttc, 2)), pdfClean(fmtEUR(it.ht, 2)), pdfClean(fmtEUR(it.ht, 2))]);
+          });
           doc.autoTable({
             startY: 21,
             head: [['Charge / facture', 'Entité', 'TVA', 'TTC / mois', 'TTC', 'HT retenu', 'HT']],
@@ -6018,7 +6123,6 @@ create policy "seyaxo_public_rw"
       renderAccessSecurityUI();
       if (activeTab === 'overview') renderOverviewTab();
       else if (activeTab === 'revenue') renderRevenueTab();
-      else if (activeTab === 'road') renderRoadTab();
       else if (activeTab === 'fixed') renderFixedTab();
       else if (activeTab === 'salaries') renderSalariesTab();
       if (typeof lucide !== 'undefined' && lucide.createIcons) {
