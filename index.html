@@ -65,6 +65,210 @@
       scrollbar-width: none;
     }
   </style>
+
+  <style id="fixed-charges-table-styles">
+    /* Mise en page dédiée uniquement à l'onglet Charges Fixes */
+    .fixed-charges-table-wrap {
+      border-radius: 16px;
+      background: #f8fafc;
+      padding: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .fixed-charges-table {
+      width: 100%;
+      min-width: 1120px;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0 7px;
+    }
+    .fixed-charges-table thead th {
+      padding: 10px 10px 8px;
+      text-align: left;
+      font-size: 10.5px;
+      line-height: 1.3;
+      letter-spacing: .05em;
+      font-weight: 800;
+      color: #475569;
+      text-transform: uppercase;
+      vertical-align: bottom;
+      border: none;
+      background: transparent;
+    }
+    .fixed-charges-table tbody tr.fixed-charge-row td {
+      padding: 11px 9px;
+      vertical-align: top;
+      background: var(--row-bg, #ffffff);
+      border-top: 1px solid var(--row-border, #e2e8f0);
+      border-bottom: 1px solid var(--row-border, #e2e8f0);
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .fixed-charges-table tbody tr.fixed-charge-row td:first-child {
+      border-left: 5px solid var(--row-accent, #94a3b8);
+      border-top-left-radius: 12px;
+      border-bottom-left-radius: 12px;
+      padding-left: 12px;
+    }
+    .fixed-charges-table tbody tr.fixed-charge-row td:last-child {
+      border-right: 1px solid var(--row-border, #e2e8f0);
+      border-top-right-radius: 12px;
+      border-bottom-right-radius: 12px;
+      padding-right: 10px;
+    }
+    .fixed-charges-table tbody tr.fixed-charge-row:hover td {
+      background: var(--row-hover, #f1f5f9);
+    }
+    .fixed-charges-table tbody tr.fixed-charge-row.is-inactive {
+      opacity: 0.58;
+    }
+    .fixed-charges-table .fx-ctrl {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      height: 40px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 0 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0f172a;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .fixed-charges-table .fx-ctrl:focus {
+      outline: none;
+      border-color: var(--row-accent, #4f46e5);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+    }
+    .fixed-charges-table .fx-amount-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 40px;
+    }
+    .fixed-charges-table .fx-amount-wrap input {
+      padding-right: 46px;
+      text-align: right;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .fixed-charges-table .fx-amount-suffix {
+      position: absolute;
+      right: 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      pointer-events: none;
+    }
+    .fixed-charges-table .fx-period-select.is-annual {
+      background: #f5f3ff;
+      border-color: #c4b5fd;
+      color: #5b21b6;
+      font-weight: 800;
+    }
+    .fixed-charges-table .fx-monthly-box {
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--row-border, #e2e8f0);
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .fixed-charges-table .fx-subline {
+      margin-top: 6px;
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .fixed-charges-table .fx-subline.right {
+      justify-content: flex-end;
+      text-align: right;
+    }
+    .fixed-charges-table .fx-recalc-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: #ede9fe;
+      color: #5b21b6;
+      font-variant-numeric: tabular-nums;
+    }
+    .fixed-charges-table .fx-supplier-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--row-badge-bg, #f1f5f9);
+      color: var(--row-badge-text, #475569);
+      max-width: 100%;
+    }
+    .fixed-charges-table .fx-supplier-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--row-accent, #94a3b8);
+      flex-shrink: 0;
+    }
+    .fixed-charges-table .fx-actions-slot {
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .fixed-charges-table .fixed-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      transition: background-color 0.15s ease;
+    }
+    .fixed-charges-table .fixed-action-btn:hover { background: #ffe4e6; }
+    .fixed-charges-table input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: #4f46e5;
+      cursor: pointer;
+    }
+    .fixed-charges-table tfoot td {
+      padding: 13px 12px;
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .fixed-charges-table tfoot td:first-child { border-top-left-radius: 11px; border-bottom-left-radius: 11px; }
+    .fixed-charges-table tfoot td:last-child { border-top-right-radius: 11px; border-bottom-right-radius: 11px; }
+    /* Couleurs par prestataire sur le tableau des factures du mois */
+    .fixed-invoices-table tbody tr.fixed-invoice-row td {
+      background: var(--row-bg, #ffffff);
+      border-bottom: 1px solid var(--row-border, #f1f5f9);
+      transition: background-color 0.15s ease;
+    }
+    .fixed-invoices-table tbody tr.fixed-invoice-row td:first-child {
+      border-left: 4px solid var(--row-accent, #94a3b8);
+    }
+    .fixed-invoices-table tbody tr.fixed-invoice-row:hover td {
+      background: var(--row-hover, #f8fafc);
+    }
+    @media (max-width: 640px) { .fixed-charges-table-wrap { border-radius: 12px; padding: 6px; } }
+  </style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -871,7 +1075,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Gestion des charges &amp; fournisseurs</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Saisissez les factures au réel, gérez les charges récurrentes et affectez chaque dépense à Payan, ACM ou Holding SEYAXO.</p>
+            <p class="text-xs sm:text-sm text-slate-500">Saisissez les factures au réel, gérez les charges récurrentes (mensuelles ou annuelles) et affectez chaque dépense à Payan, ACM ou Holding SEYAXO.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="fixed-undo-button" onclick="undoLastChange()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200 disabled:opacity-40 disabled:cursor-not-allowed" disabled title="Annuler la dernière modification enregistrée"><i data-lucide="undo-2" class="w-4 h-4"></i> Annuler la dernière modification</button>
@@ -885,7 +1089,16 @@
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] uppercase font-bold text-slate-500">Charges récurrentes (HT/mois)</div><div id="fixed-recurring-total" class="text-xl font-extrabold text-slate-900">0 €</div></div>
         </div>
         <div id="fixed-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-        <p class="text-[11px] text-slate-500">Les listes de prestataires, factures et charges sont triées par ordre alphabétique. L’annulation restaure une version précédente de l’exercice sélectionné (jusqu’à 12 étapes enregistrées).</p>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div><h3 class="font-extrabold text-slate-900">Où part l'argent ce mois-ci ? (par prestataire)</h3><p class="text-xs text-slate-500">Cumul des charges récurrentes (mensuelles et annuelles ÷ 12) et des factures du mois par prestataire, en HT.</p></div>
+            <select id="fixed-chart-entity" onchange="renderFixedExpenseChart(state.fixedSelectedMonth || 0)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold"><option value="all">Toutes les sociétés</option><option value="payan">Ambulance Payan</option><option value="acm">Taxi ACM</option><option value="almae">Holding SEYAXO</option></select>
+          </div>
+          <div id="fixed-expense-chart" class="grid grid-cols-1 md:grid-cols-[minmax(200px,240px)_1fr] items-center gap-6">
+            <div class="text-sm text-slate-400">Chargement du graphique…</div>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500">Les lignes partagent la couleur de leur prestataire pour une lecture immédiate (ex. OLYSTA en violet). L’annulation restaure une version précédente de l’exercice sélectionné (jusqu’à 12 étapes enregistrées).</p>
       </div>
 
       <div id="fixed-invoice-form" class="hidden glass-card rounded-2xl p-5 space-y-4 border-indigo-200">
@@ -907,19 +1120,54 @@
       </div>
 
       <div class="glass-card rounded-2xl p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h3 class="font-extrabold text-slate-900">Factures du mois sélectionné</h3><p class="text-xs text-slate-500">Chaque facture est affectée à une société et à son mois de date. Une facture rattachée remplace la prévision récurrente correspondante pour ce mois.</p></div><span id="fixed-invoice-count" class="text-xs font-bold text-slate-500"></span></div>
-        <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-left text-xs sm:text-sm"><thead class="bg-slate-50 text-slate-600 uppercase text-[10px]"><tr><th class="p-3">Date / N°</th><th class="p-3">Prestataire / Libellé</th><th class="p-3">Société</th><th class="p-3 text-right">HT</th><th class="p-3 text-right">TVA</th><th class="p-3 text-right">TTC</th><th class="p-3 text-center">Actions</th></tr></thead><tbody id="fixed-invoices-tbody" class="divide-y divide-slate-100"></tbody><tfoot id="fixed-invoices-tfoot" class="bg-slate-900 text-white font-bold"></tfoot></table></div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h3 class="font-extrabold text-slate-900">Factures du mois sélectionné</h3><p class="text-xs text-slate-500">Chaque facture est affectée à une société et à son mois de date, avec un code couleur par prestataire. Une facture rattachée remplace la prévision récurrente correspondante pour ce mois.</p></div><span id="fixed-invoice-count" class="text-xs font-bold text-slate-500"></span></div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="fixed-invoices-table w-full text-left text-xs sm:text-sm"><thead class="bg-slate-50 text-slate-600 uppercase text-[10px]"><tr><th class="p-3">Date / N°</th><th class="p-3">Prestataire / Libellé</th><th class="p-3">Société</th><th class="p-3 text-right">HT</th><th class="p-3 text-right">TVA</th><th class="p-3 text-right">TTC</th><th class="p-3 text-center">Actions</th></tr></thead><tbody id="fixed-invoices-tbody"></tbody><tfoot id="fixed-invoices-tfoot" class="bg-slate-900 text-white font-bold"></tfoot></table></div>
       </div>
 
       <div class="glass-card rounded-2xl p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h3 class="font-extrabold text-slate-900">Répertoire des prestataires</h3><p class="text-xs text-slate-500">Une fiche unique par fournisseur, utilisable par les trois sociétés.</p></div><button onclick="addFixedSupplier()" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Ajouter un prestataire</button></div>
-        <div id="fixed-suppliers-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
-      </div>
-
-      <div class="glass-card rounded-2xl p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h3 class="font-extrabold text-slate-900">Charges récurrentes</h3><p class="text-xs text-slate-500">Modèles mensuels reconduits dans le calcul financier. Ils peuvent être modifiés ou désactivés à tout moment.</p></div><button onclick="addFixedChargeItem()" class="px-3 py-2 rounded-xl bg-indigo-700 text-white text-xs font-bold">+ Ajouter une charge récurrente</button></div>
-        <div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-left text-xs sm:text-sm"><thead class="bg-slate-50 text-slate-600 uppercase text-[10px]"><tr><th class="p-3">Libellé</th><th class="p-3">Prestataire</th><th class="p-3">Société</th><th class="p-3">TVA</th><th class="p-3 text-right">TTC / mois</th><th class="p-3 text-right">HT / mois</th><th class="p-3 text-center">Actif</th><th class="p-3"></th></tr></thead><tbody id="fixed-items-tbody" class="divide-y divide-slate-100"></tbody><tfoot id="fixed-items-tfoot" class="bg-slate-900 text-white font-bold"></tfoot></table></div>
-        <p class="text-[11px] text-slate-500">Les anciennes charges fixes ont été conservées comme modèles récurrents. Les anciennes corrections mensuelles restent également prises en compte.</p>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-slate-900">Charges récurrentes</h3>
+            <p class="text-xs text-slate-500">Choisissez <strong>Mensuelle</strong> ou <strong>Annuelle</strong> : un montant annuel saisi est automatiquement divisé par 12 pour le calcul mensuel HT/TTC. Chaque prestataire dispose de sa propre couleur.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="fixed-charges-sort" onchange="setFixedChargesSort(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700" title="Ordre d'affichage des charges récurrentes">
+              <option value="supplier">Trier par prestataire</option>
+              <option value="label">Trier par libellé (A → Z)</option>
+            </select>
+            <button onclick="importMissingFixedCharges2026()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">Reprendre les charges manquantes de 2026 (2027)</button>
+            <button onclick="addFixedChargeItem()" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">+ Ajouter une charge récurrente</button>
+          </div>
+        </div>
+        <div class="fixed-charges-table-wrap overflow-x-auto">
+          <table class="fixed-charges-table">
+            <colgroup>
+              <col style="width:20%">
+              <col style="width:17%">
+              <col style="width:11%">
+              <col style="width:8%">
+              <col style="width:12%">
+              <col style="width:14%">
+              <col style="width:11%">
+              <col style="width:7%">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Libellé</th>
+                <th>Prestataire</th>
+                <th>Société</th>
+                <th>TVA</th>
+                <th>Périodicité</th>
+                <th class="text-right">Montant TTC</th>
+                <th class="text-right">Coût mensuel HT</th>
+                <th class="text-center">Actif / Suppr.</th>
+              </tr>
+            </thead>
+            <tbody id="fixed-items-tbody"></tbody>
+            <tfoot id="fixed-items-tfoot" class="font-bold"></tfoot>
+          </table>
+        </div>
+        <p class="text-[11px] text-slate-500">Les anciennes charges fixes ont été conservées comme modèles récurrents. En mode annuel, vous pouvez ajuster un mois précis sans modifier le montant annuel de référence.</p>
       </div>
 
       <div class="glass-card rounded-2xl p-5 space-y-3">
@@ -930,6 +1178,15 @@
         <div id="fixed-ocr-text" class="hidden"><label class="block text-[11px] font-bold text-slate-600 mb-1">Texte reconnu (modifiable / vérifiable)</label><textarea id="fixed-ocr-raw" rows="5" class="w-full p-3 rounded-xl border border-slate-300 text-xs"></textarea></div>
         <div class="flex flex-wrap gap-2"><button onclick="openFixedInvoiceForm()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Saisie manuelle</button><span class="text-[11px] text-slate-500 self-center">Les informations de facture sont synchronisées avec Supabase. Les fichiers originaux sont conservés dans le stockage local du navigateur (sur cet appareil) ; seul le détail des factures est synchronisé dans Supabase.</span></div>
       </div>
+
+      <details class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <summary class="cursor-pointer list-none flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <span><span class="font-extrabold text-slate-900">Répertoire des prestataires</span><span class="block text-xs text-slate-500 mt-1">Répertoire commun aux trois sociétés • classement alphabétique</span></span>
+          <span class="text-xs font-bold text-indigo-700">Afficher / masquer le répertoire</span>
+        </summary>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-slate-100"><p class="text-xs text-slate-500"><strong>Archiver</strong> conserve le prestataire et son historique. <strong>Supprimer définitivement</strong> le retire du répertoire et des menus déroulants tout en conservant son nom sur ses anciennes factures.</p><button onclick="addFixedSupplier()" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0">+ Ajouter un prestataire</button></div>
+        <div id="fixed-suppliers-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 pt-2"></div>
+      </details>
     </section>
 
     <!-- =================================================================== -->
@@ -1181,6 +1438,8 @@ create policy "seyaxo_public_rw"
     const ACCESS_CFG_KEY = 'seyaxo_access_cfg_v1';
     const ACCESS_SESSION_KEY = 'seyaxo_unlocked_session_v1';
     const ACCESS_DEVICE_KEY = 'seyaxo_unlocked_device_v1';
+    const FIXED_SUPPLIERS_SHARED_KEY = 'seyaxo_fixed_suppliers_shared_v1';
+    const FIXED_SUPPLIERS_DELETED_KEY = 'seyaxo_fixed_suppliers_deleted_v1';
 
     let activeYear = Number(localStorage.getItem(ACTIVE_YEAR_KEY)) || 2026;
     let activeTab = 'overview';
@@ -1239,6 +1498,8 @@ create policy "seyaxo_public_rw"
       try {
         state = normalizeStateData(JSON.parse(previous));
         state.year = activeYear;
+        syncDeletedSuppliersAfterUndo(state);
+        saveSharedFixedSuppliers();
         localStorage.setItem(getYearStorageKey(activeYear), JSON.stringify(state));
         localStorage.setItem(getUndoStorageKey(activeYear), JSON.stringify(history));
         if (supabaseClient && sbConfig.autoSync) {
@@ -1407,17 +1668,32 @@ create policy "seyaxo_public_rw"
       if (!Array.isArray(st.fixedSuppliers)) st.fixedSuppliers = [];
       if (!Array.isArray(st.fixedInvoices)) st.fixedInvoices = [];
       if (!Number.isInteger(st.fixedSelectedMonth) || st.fixedSelectedMonth < 0 || st.fixedSelectedMonth > 11) st.fixedSelectedMonth = 0;
-      st.fixedCharges.forEach(function (it) { if (typeof it.active !== 'boolean') it.active = true; if (!it.supplierId) it.supplierId = ''; });
-      if (Array.isArray(st.fixedCharges)) {
-        st.fixedCharges.forEach(function (it) {
-          const tva = Number(it.tvaRate) || 0;
-          it.tvaRate = tva;
-          if (typeof it.grossMonthly !== 'number' || isNaN(it.grossMonthly)) {
-            it.grossMonthly = (Number(it.amount) || 0) * (1 + tva / 100);
+      if (!Array.isArray(st.deletedSupplierIds)) st.deletedSupplierIds = [];
+      if (!st.fixedChargesSort) st.fixedChargesSort = 'supplier';
+      const supplierLookup = {};
+      (st.fixedSuppliers || []).forEach(function (s) { if (s && s.id && s.name) supplierLookup[s.id] = s.name; });
+      st.fixedInvoices.forEach(function (inv) {
+        if (inv && inv.supplierId && !inv.supplierName && supplierLookup[inv.supplierId]) {
+          inv.supplierName = supplierLookup[inv.supplierId];
+        }
+      });
+      st.fixedCharges.forEach(function (it) {
+        if (typeof it.active !== 'boolean') it.active = true;
+        if (!it.supplierId) it.supplierId = '';
+        if (!it.type) it.type = 'monthly';
+        if (!it.monthlyOverrides || typeof it.monthlyOverrides !== 'object') it.monthlyOverrides = {};
+        const tva = Number(it.tvaRate) || 0; it.tvaRate = tva;
+        if (it.type === 'annual') {
+          if (!Number.isFinite(Number(it.annualGross)) || (Number(it.annualGross) === 0 && Number(it.grossMonthly) > 0)) {
+            it.annualGross = (Number(it.grossMonthly) || 0) * 12;
           }
+          it.grossMonthly = (Number(it.annualGross) || 0) / 12;
           it.amount = it.grossMonthly / (1 + tva / 100);
-        });
-      }
+        } else {
+          if (typeof it.grossMonthly !== 'number' || isNaN(it.grossMonthly)) it.grossMonthly = (Number(it.amount) || 0) * (1 + tva / 100);
+          it.amount = it.grossMonthly / (1 + tva / 100);
+        }
+      });
       if (Array.isArray(st.months)) {
         st.months.forEach(function (m) {
           if (!m.tracking || typeof m.tracking !== 'object') {
@@ -1434,6 +1710,56 @@ create policy "seyaxo_public_rw"
     // =========================================================================
     // 2. PERSISTANCE LOCALE & MULTI-EXERCICES (2026, 2027, 2028...)
     // =========================================================================
+    function loadDeletedFixedSupplierIds() {
+      try { const rows = JSON.parse(localStorage.getItem(FIXED_SUPPLIERS_DELETED_KEY) || '[]'); return Array.isArray(rows) ? rows : []; }
+      catch (e) { return []; }
+    }
+    function saveDeletedFixedSupplierIds(ids) {
+      try {
+        const uniq = Array.from(new Set((ids || []).filter(Boolean)));
+        localStorage.setItem(FIXED_SUPPLIERS_DELETED_KEY, JSON.stringify(uniq));
+      } catch (e) {}
+    }
+    function syncDeletedSuppliersAfterUndo(restoredState) {
+      const restoredIds = new Set((restoredState && restoredState.fixedSuppliers || []).map(function (s) { return s.id; }));
+      const remainingDeleted = loadDeletedFixedSupplierIds().filter(function (id) { return !restoredIds.has(id); });
+      saveDeletedFixedSupplierIds(remainingDeleted);
+    }
+    function loadSharedFixedSuppliers() {
+      try { const rows = JSON.parse(localStorage.getItem(FIXED_SUPPLIERS_SHARED_KEY) || '[]'); return Array.isArray(rows) ? rows : []; }
+      catch (e) { return []; }
+    }
+    function mergeSharedFixedSuppliers(st) {
+      const deletedSet = new Set(loadDeletedFixedSupplierIds().concat(Array.isArray(st.deletedSupplierIds) ? st.deletedSupplierIds : []));
+      if (deletedSet.size) {
+        saveDeletedFixedSupplierIds(Array.from(deletedSet));
+        st.deletedSupplierIds = Array.from(deletedSet);
+      }
+      // Protéger le nom sur toutes les factures avant filtrage
+      const allKnown = {};
+      loadSharedFixedSuppliers().concat(st.fixedSuppliers || []).forEach(function (s) {
+        if (s && s.id && s.name) allKnown[s.id] = s.name;
+      });
+      (st.fixedInvoices || []).forEach(function (inv) {
+        if (inv && inv.supplierId && !inv.supplierName && allKnown[inv.supplierId]) {
+          inv.supplierName = allKnown[inv.supplierId];
+        }
+      });
+      const shared = loadSharedFixedSuppliers();
+      const byId = new Map();
+      (st.fixedSuppliers || []).forEach(function (x) { if (x && x.id && !deletedSet.has(x.id)) byId.set(x.id, x); });
+      shared.forEach(function (x) { if (x && x.id && !deletedSet.has(x.id)) byId.set(x.id, Object.assign({}, byId.get(x.id) || {}, x)); });
+      st.fixedSuppliers = Array.from(byId.values());
+      return st;
+    }
+    function saveSharedFixedSuppliers() {
+      const deletedSet = new Set(loadDeletedFixedSupplierIds().concat(Array.isArray(state.deletedSupplierIds) ? state.deletedSupplierIds : []));
+      const byId = new Map();
+      loadSharedFixedSuppliers().forEach(function (x) { if (x && x.id && !deletedSet.has(x.id)) byId.set(x.id, x); });
+      (state.fixedSuppliers || []).forEach(function (x) { if (x && x.id && !deletedSet.has(x.id)) byId.set(x.id, x); });
+      try { localStorage.setItem(FIXED_SUPPLIERS_SHARED_KEY, JSON.stringify(Array.from(byId.values()))); } catch (e) { console.warn('Répertoire partagé indisponible', e); }
+    }
+
     function loadLocalState(yr, readonlyPeek) {
       const targetYear = Number(yr) || 2026;
       const key = getYearStorageKey(targetYear);
@@ -1443,14 +1769,14 @@ create policy "seyaxo_public_rw"
           if (!existing) {
             const cloned = normalizeStateData(JSON.parse(JSON.stringify(window.__PRELOADED_ALMAE_V2__)));
             if (!readonlyPeek) localStorage.setItem(key, JSON.stringify(cloned));
-            return cloned;
+            return mergeSharedFixedSuppliers(cloned);
           }
         }
         const raw = localStorage.getItem(key);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.version === 2 && Array.isArray(parsed.months) && parsed.months.length === 12) {
-            return normalizeStateData(parsed);
+            return mergeSharedFixedSuppliers(normalizeStateData(parsed));
           }
         }
         if (targetYear > 2026) {
@@ -1461,17 +1787,18 @@ create policy "seyaxo_public_rw"
           nextState.year = targetYear;
           nextState.fixedMonthlyOverrides = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
           if (!readonlyPeek) localStorage.setItem(key, JSON.stringify(nextState));
-          return nextState;
+          return mergeSharedFixedSuppliers(nextState);
         }
       } catch (e) {
         console.warn('Lecture cache ignorée, chargement valeurs par défaut.', e);
       }
-      return normalizeStateData(getDefaultState());
+      return mergeSharedFixedSuppliers(normalizeStateData(getDefaultState()));
     }
 
     function persistState(triggerCloudSync) {
       try {
         state.year = activeYear;
+        saveSharedFixedSuppliers();
         const storageKey = getYearStorageKey(activeYear);
         const nextSnapshot = JSON.stringify(state);
         const previousSnapshot = localStorage.getItem(storageKey);
@@ -1535,17 +1862,7 @@ create policy "seyaxo_public_rw"
     }
 
     function copy2026BaseToCurrentYear() {
-      openConfirmModal(
-        'Pré-remplir ' + activeYear + ' avec la base 2026 ?',
-        'Les chiffres d\'affaires, kilomètres et salaires de 2026 seront copiés dans l\'exercice ' + activeYear + ' comme base prévisionnelle modifiable.',
-        function () {
-          const base2026 = loadLocalState(2026, true);
-          state.months = JSON.parse(JSON.stringify(base2026.months));
-          persistState(true);
-          renderAll();
-          showToast('Base 2026 copiée dans l\'exercice ' + activeYear);
-        }
-      );
+      showToast('La reprise globale de la base 2026 est désactivée pour protéger les données. Utilisez la reprise ciblée des charges dans le module 4.', 'warning');
     }
 
     // =========================================================================
@@ -3427,11 +3744,93 @@ create policy "seyaxo_public_rw"
     // =========================================================================
     // 9. RENDU ONGLET 4 : CHARGES FIXES MÉMORISÉES (MENSUEL / ANNUEL / HT AUTO)
     // =========================================================================
-    function getFixedRecurringTotal(st, entity) {
-      const monthKey = Number.isInteger(arguments[2]) ? String(st.year || activeYear) + '-' + String(arguments[2] + 1).padStart(2, '0') : '';
+    const SUPPLIER_THEME_NEUTRAL = {
+      accent: '#94a3b8',
+      bg: '#ffffff',
+      hover: '#f8fafc',
+      border: '#e2e8f0',
+      badgeBg: '#f1f5f9',
+      badgeText: '#475569'
+    };
+
+    const SUPPLIER_THEME_VIOLET = {
+      accent: '#7c3aed',
+      bg: '#f5f3ff',
+      hover: '#ede9fe',
+      border: '#ddd6fe',
+      badgeBg: '#ede9fe',
+      badgeText: '#5b21b6'
+    };
+
+    const SUPPLIER_THEME_PALETTE = [
+      { accent: '#2563eb', bg: '#eff6ff', hover: '#dbeafe', border: '#bfdbfe', badgeBg: '#dbeafe', badgeText: '#1e40af' }, // Bleu
+      { accent: '#0d9488', bg: '#f0fdfa', hover: '#ccfbf1', border: '#99f6e4', badgeBg: '#ccfbf1', badgeText: '#115e59' }, // Sarcelle
+      { accent: '#d97706', bg: '#fffbeb', hover: '#fef3c7', border: '#fde68a', badgeBg: '#fef3c7', badgeText: '#92400e' }, // Ambre
+      { accent: '#e11d48', bg: '#fff1f2', hover: '#ffe4e6', border: '#fecdd3', badgeBg: '#ffe4e6', badgeText: '#9f1239' }, // Rose
+      { accent: '#059669', bg: '#ecfdf5', hover: '#d1fae5', border: '#a7f3d0', badgeBg: '#d1fae5', badgeText: '#065f46' }, // Émeraude
+      { accent: '#4f46e5', bg: '#eef2ff', hover: '#e0e7ff', border: '#c7d2fe', badgeBg: '#e0e7ff', badgeText: '#3730a3' }, // Indigo
+      { accent: '#0891b2', bg: '#ecfeff', hover: '#cffafe', border: '#a5f3fc', badgeBg: '#cffafe', badgeText: '#155e75' }, // Cyan
+      { accent: '#ea580c', bg: '#fff7ed', hover: '#ffedd5', border: '#fed7aa', badgeBg: '#ffedd5', badgeText: '#9a3412' }, // Orange
+      { accent: '#c026d3', bg: '#fdf4ff', hover: '#fae8ff', border: '#f5d0fe', badgeBg: '#fae8ff', badgeText: '#86198f' }, // Fuchsia
+      { accent: '#0284c7', bg: '#f0f9ff', hover: '#e0f2fe', border: '#bae6fd', badgeBg: '#e0f2fe', badgeText: '#075985' }, // Ciel
+      { accent: '#65a30d', bg: '#f7fee7', hover: '#ecfccb', border: '#d9f99d', badgeBg: '#ecfccb', badgeText: '#3f6212' }  // Olive
+    ];
+
+    function getSupplierTheme(supplierName) {
+      const clean = String(supplierName || '').trim();
+      if (!clean || clean === 'Prestataire non renseigné' || clean === '— Aucun —') {
+        return SUPPLIER_THEME_NEUTRAL;
+      }
+      const norm = clean.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (norm.indexOf('olysta') !== -1) {
+        return SUPPLIER_THEME_VIOLET;
+      }
+      let hash = 0;
+      for (let i = 0; i < norm.length; i++) {
+        hash = ((hash << 5) - hash) + norm.charCodeAt(i);
+        hash |= 0;
+      }
+      return SUPPLIER_THEME_PALETTE[Math.abs(hash) % SUPPLIER_THEME_PALETTE.length];
+    }
+
+    function supplierThemeStyleAttr(theme) {
+      const t = theme || SUPPLIER_THEME_NEUTRAL;
+      return '--row-accent:' + t.accent + ';--row-bg:' + t.bg + ';--row-hover:' + t.hover + ';--row-border:' + t.border + ';--row-badge-bg:' + t.badgeBg + ';--row-badge-text:' + t.badgeText + ';';
+    }
+
+    function getRecurringChargeMonthlyTTC(it) {
+      if (!it) return 0;
+      const tva = Number(it.tvaRate) || 0;
+      if (it.type === 'annual') {
+        const ann = Number(it.annualGross);
+        if (Number.isFinite(ann) && ann > 0) return ann / 12;
+        if (Number(it.grossMonthly) > 0) return Number(it.grossMonthly);
+        return (Number(it.amount) || 0) * (1 + tva / 100);
+      }
+      if (Number.isFinite(Number(it.grossMonthly)) && Number(it.grossMonthly) > 0) {
+        return Number(it.grossMonthly);
+      }
+      return (Number(it.amount) || 0) * (1 + tva / 100);
+    }
+
+    function getRecurringChargeMonthlyHT(it, monthIdx) {
+      if (!it) return 0;
+      const hasMonth = Number.isInteger(monthIdx);
+      if (hasMonth && it.monthlyOverrides && it.monthlyOverrides[monthIdx] !== undefined && it.monthlyOverrides[monthIdx] !== '') {
+        return Number(it.monthlyOverrides[monthIdx]) || 0;
+      }
+      const tva = Number(it.tvaRate) || 0;
+      return getRecurringChargeMonthlyTTC(it) / (1 + tva / 100);
+    }
+
+    function getFixedRecurringTotal(st, entity, monthIdx) {
+      const hasMonth = Number.isInteger(monthIdx);
+      const monthKey = hasMonth ? String(st.year || activeYear) + '-' + String(monthIdx + 1).padStart(2, '0') : '';
       return (st.fixedCharges || []).reduce(function (sum, it) {
         const started = !it.startMonth || !monthKey || monthKey >= it.startMonth;
-        return sum + ((it.active !== false && started && (!entity || it.entity === entity)) ? (Number(it.amount) || 0) : 0);
+        const selectedMonth = hasMonth ? monthIdx : 0;
+        const value = getRecurringChargeMonthlyHT(it, selectedMonth);
+        return sum + ((it.active !== false && started && (!entity || it.entity === entity)) ? value : 0);
       }, 0);
     }
 
@@ -3450,7 +3849,8 @@ create policy "seyaxo_public_rw"
       }).map(function (inv) { return inv.recurringChargeId; }));
       return (st.fixedCharges || []).reduce(function (sum, it) {
         const started = !it.startMonth || monthKey >= it.startMonth;
-        return sum + ((it.active !== false && started && (!entity || it.entity === entity) && !replacedIds.has(it.id)) ? (Number(it.amount) || 0) : 0);
+        const monthly = getRecurringChargeMonthlyHT(it, monthIdx);
+        return sum + ((it.active !== false && started && (!entity || it.entity === entity) && !replacedIds.has(it.id)) ? monthly : 0);
       }, 0);
     }
 
@@ -3459,9 +3859,20 @@ create policy "seyaxo_public_rw"
       return getFixedEffectiveRecurringTotal(st, monthIdx, entity) + getFixedInvoiceTotal(st, monthIdx, entity);
     }
 
-    function getSupplierName(id) {
+    function getSupplierName(id, fallbackName) {
       const found = (state.fixedSuppliers || []).find(function (x) { return x.id === id; });
-      return found ? found.name : 'Prestataire non renseigné';
+      if (found && found.name) return found.name;
+      if (fallbackName && String(fallbackName).trim()) return String(fallbackName).trim();
+      if (id) {
+        const invWithName = (state.fixedInvoices || []).find(function (inv) { return inv.supplierId === id && inv.supplierName; });
+        if (invWithName && invWithName.supplierName) return invWithName.supplierName;
+      }
+      return 'Prestataire non renseigné';
+    }
+
+    function isSupplierDeleted(id) {
+      if (!id) return false;
+      return !(state.fixedSuppliers || []).some(function (x) { return x.id === id; });
     }
 
     function entityLabel(entity) {
@@ -3475,17 +3886,71 @@ create policy "seyaxo_public_rw"
       renderAll();
     }
 
+    function setFixedChargesSort(mode) {
+      state.fixedChargesSort = mode === 'label' ? 'label' : 'supplier';
+      persistState(false);
+      renderFixedTab();
+    }
+
     function addFixedChargeItem() {
-      state.fixedCharges.push({ id: 'fx-' + Date.now(), label: 'Nouvelle charge récurrente', supplierId: '', entity: 'almae', amount: 0, tvaRate: 20, grossMonthly: 0, active: true });
+      const category = prompt('Catégorie de la charge (ex. assurance, locaux, crédit, énergie) :', 'Autres');
+      state.fixedCharges.push({ id: 'fx-' + Date.now(), label: 'Nouvelle charge récurrente', category: category || 'Autres', supplierId: '', entity: 'almae', type: 'monthly', amount: 0, tvaRate: 20, grossMonthly: 0, annualGross: 0, monthlyOverrides: {}, active: true });
       persistState(true); renderFixedTab();
+    }
+
+    function previewFixedRowAmount(idx, isAnnual, rawVal) {
+      const it = state.fixedCharges[idx];
+      if (!it) return;
+      const val = Number(rawVal) || 0;
+      const tva = Number(it.tvaRate) || 0;
+      const monthlyTTC = isAnnual ? (val / 12) : val;
+      const monthlyHT = monthlyTTC / (1 + tva / 100);
+      const recalcEl = document.getElementById('fx-recalc-' + idx);
+      const htEl = document.getElementById('fx-ht-' + idx);
+      if (recalcEl) {
+        recalcEl.innerHTML = isAnnual
+          ? '<span class="fx-recalc-pill">÷ 12 = ' + fmtEUR(monthlyTTC, 2) + ' TTC/mois</span>'
+          : '<span>Soit ' + fmtEUR(monthlyTTC * 12, 0) + ' TTC / an</span>';
+      }
+      if (htEl) {
+        htEl.textContent = fmtEUR(monthlyHT, 2);
+      }
     }
 
     function updateFixedItem(idx, field, val) {
       const it = state.fixedCharges[idx]; if (!it) return;
-      if (field === 'label' || field === 'entity' || field === 'supplierId') it[field] = val;
-      else if (field === 'active') it.active = val === 'true';
-      else if (field === 'tvaRate') { it.tvaRate = Number(val) || 0; it.amount = (Number(it.grossMonthly) || 0) / (1 + it.tvaRate / 100); }
-      else if (field === 'grossMonthly') { it.grossMonthly = Number(val) || 0; it.amount = it.grossMonthly / (1 + (Number(it.tvaRate) || 0) / 100); }
+      if (field === 'label' || field === 'entity' || field === 'supplierId') {
+        it[field] = val;
+      } else if (field === 'type') {
+        const prevType = it.type || 'monthly';
+        it.type = val === 'annual' ? 'annual' : 'monthly';
+        if (it.type === 'annual' && prevType !== 'annual') {
+          const baseMonthly = getRecurringChargeMonthlyTTC(Object.assign({}, it, { type: 'monthly' }));
+          if (!Number(it.annualGross) && baseMonthly > 0) {
+            it.annualGross = Math.round(baseMonthly * 12 * 100) / 100;
+          }
+          it.grossMonthly = (Number(it.annualGross) || 0) / 12;
+          it.amount = it.grossMonthly / (1 + (Number(it.tvaRate) || 0) / 100);
+        } else if (it.type === 'monthly' && prevType === 'annual') {
+          it.grossMonthly = Math.round(((Number(it.annualGross) || 0) / 12) * 100) / 100;
+          it.amount = it.grossMonthly / (1 + (Number(it.tvaRate) || 0) / 100);
+        }
+      } else if (field === 'annualGross') {
+        it.annualGross = Math.max(0, Number(val) || 0);
+        it.grossMonthly = it.annualGross / 12;
+        it.amount = it.grossMonthly / (1 + (Number(it.tvaRate) || 0) / 100);
+      } else if (field === 'active') {
+        it.active = val === 'true';
+      } else if (field === 'tvaRate') {
+        it.tvaRate = Number(val) || 0;
+        const mTTC = getRecurringChargeMonthlyTTC(it);
+        it.grossMonthly = mTTC;
+        it.amount = mTTC / (1 + it.tvaRate / 100);
+      } else if (field === 'grossMonthly') {
+        it.grossMonthly = Math.max(0, Number(val) || 0);
+        if (it.type === 'annual') it.annualGross = it.grossMonthly * 12;
+        it.amount = it.grossMonthly / (1 + (Number(it.tvaRate) || 0) / 100);
+      }
       persistState(true); renderFixedTab(); renderAll();
     }
 
@@ -3496,7 +3961,7 @@ create policy "seyaxo_public_rw"
 
     function addFixedSupplier() {
       const name = prompt('Nom du prestataire :'); if (!name || !name.trim()) return;
-      const supplier = { id: 'sup-' + Date.now(), name: name.trim(), category: '', siret: '', email: '', phone: '', notes: '' };
+      const supplier = { id: 'sup-' + Date.now(), name: name.trim(), address: '', category: '', siret: '', email: '', phone: '', notes: '', archived: false };
       state.fixedSuppliers.push(supplier); persistState(true); renderFixedTab();
       editFixedSupplier(supplier.id);
     }
@@ -3506,30 +3971,179 @@ create policy "seyaxo_public_rw"
       const name = prompt('Nom du prestataire :', it.name); if (name === null) return;
       if (!name.trim()) { showToast('Le nom du prestataire est obligatoire.', 'warning'); return; }
       it.name = name.trim();
+      it.address = prompt('Adresse (facultatif) :', it.address || '') || '';
       it.category = prompt('Catégorie (ex. énergie, garage, comptabilité) :', it.category || '') || '';
       it.siret = prompt('SIRET (facultatif) :', it.siret || '') || '';
       it.email = prompt('E-mail (facultatif) :', it.email || '') || '';
       it.phone = prompt('Téléphone (facultatif) :', it.phone || '') || '';
+      (state.fixedInvoices || []).forEach(function (inv) {
+        if (inv.supplierId === id) inv.supplierName = it.name;
+      });
       persistState(true); renderFixedTab();
     }
 
     function deleteFixedSupplier(id) {
-      const used = state.fixedInvoices.some(function (x) { return x.supplierId === id; }) || state.fixedCharges.some(function (x) { return x.supplierId === id; });
-      if (used) { showToast('Ce prestataire est utilisé par une facture ou une charge récurrente.', 'warning'); return; }
-      state.fixedSuppliers = state.fixedSuppliers.filter(function (x) { return x.id !== id; }); persistState(true); renderFixedTab();
+      archiveFixedSupplier(id);
+    }
+
+    function archiveFixedSupplier(id) {
+      const it = state.fixedSuppliers.find(function (x) { return x.id === id; }); if (!it) return;
+      openConfirmModal(
+        'Archiver « ' + it.name + ' » ?',
+        'Le prestataire sera masqué des nouveaux choix mais restera conservé dans le répertoire (archivé) avec tout son historique. Vous pourrez le restaurer à tout moment.',
+        function () {
+          it.archived = true;
+          persistState(true);
+          renderFixedTab();
+          showToast('Prestataire archivé. Son historique est conservé.', 'success');
+        }
+      );
+    }
+
+    function permanentlyDeleteFixedSupplier(id) {
+      const it = state.fixedSuppliers.find(function (x) { return x.id === id; });
+      if (!it) return;
+      const supplierName = it.name;
+      const invoiceCount = (state.fixedInvoices || []).filter(function (inv) { return inv.supplierId === id; }).length;
+      const chargeCount = (state.fixedCharges || []).filter(function (ch) { return ch.supplierId === id; }).length;
+
+      let msg = 'Voulez-vous supprimer définitivement la fiche « ' + supplierName + ' » ? Elle sera retirée du répertoire et de tous les menus déroulants.';
+      if (invoiceCount > 0) {
+        msg += ' Pour protéger vos ' + invoiceCount + ' ancienne(s) facture(s), le nom « ' + supplierName + ' » restera conservé dans leur historique.';
+      } else {
+        msg += ' Si des factures existent sur d\'autres exercices, son nom y restera conservé dans leur historique.';
+      }
+      if (chargeCount > 0) {
+        msg += ' Les ' + chargeCount + ' charge(s) récurrente(s) liées seront détachées (sans être supprimées).';
+      }
+
+      openConfirmModal('Supprimer définitivement « ' + supplierName + ' » ?', msg, function () {
+        // 1. Protéger les anciennes factures sur l'exercice courant
+        (state.fixedInvoices || []).forEach(function (inv) {
+          if (inv.supplierId === id) {
+            inv.supplierName = supplierName;
+            inv.supplierDeleted = true;
+          }
+        });
+        // 2. Détacher les charges récurrentes liées sur l'exercice courant
+        (state.fixedCharges || []).forEach(function (ch) {
+          if (ch.supplierId === id) {
+            if (!ch.label || !String(ch.label).trim()) ch.label = supplierName;
+            ch.supplierId = '';
+          }
+        });
+        // 3. Retirer la fiche du répertoire courant et mémoriser la suppression
+        state.fixedSuppliers = (state.fixedSuppliers || []).filter(function (x) { return x.id !== id; });
+        if (!Array.isArray(state.deletedSupplierIds)) state.deletedSupplierIds = [];
+        if (state.deletedSupplierIds.indexOf(id) === -1) state.deletedSupplierIds.push(id);
+
+        const allDeleted = loadDeletedFixedSupplierIds();
+        allDeleted.push(id);
+        saveDeletedFixedSupplierIds(allDeleted);
+
+        // 4. Nettoyer le répertoire partagé et protéger les factures des autres exercices locaux
+        try {
+          const sharedCleaned = loadSharedFixedSuppliers().filter(function (x) { return x && x.id !== id; });
+          localStorage.setItem(FIXED_SUPPLIERS_SHARED_KEY, JSON.stringify(sharedCleaned));
+        } catch (e) {}
+
+        [2026, 2027, 2028, 2029, 2030].forEach(function (yr) {
+          if (yr === activeYear) return;
+          const k = getYearStorageKey(yr);
+          try {
+            const raw = localStorage.getItem(k);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            let changed = false;
+            if (Array.isArray(parsed.fixedInvoices)) {
+              parsed.fixedInvoices.forEach(function (inv) {
+                if (inv && inv.supplierId === id) {
+                  inv.supplierName = inv.supplierName || supplierName;
+                  inv.supplierDeleted = true;
+                  changed = true;
+                }
+              });
+            }
+            if (Array.isArray(parsed.fixedCharges)) {
+              parsed.fixedCharges.forEach(function (ch) {
+                if (ch && ch.supplierId === id) {
+                  if (!ch.label || !String(ch.label).trim()) ch.label = supplierName;
+                  ch.supplierId = '';
+                  changed = true;
+                }
+              });
+            }
+            if (Array.isArray(parsed.fixedSuppliers)) {
+              const before = parsed.fixedSuppliers.length;
+              parsed.fixedSuppliers = parsed.fixedSuppliers.filter(function (s) { return s && s.id !== id; });
+              if (parsed.fixedSuppliers.length !== before) changed = true;
+            }
+            if (changed) {
+              if (!Array.isArray(parsed.deletedSupplierIds)) parsed.deletedSupplierIds = [];
+              if (parsed.deletedSupplierIds.indexOf(id) === -1) parsed.deletedSupplierIds.push(id);
+              localStorage.setItem(k, JSON.stringify(parsed));
+            }
+          } catch (e) {}
+        });
+
+        persistState(true);
+        renderFixedTab();
+        renderAll();
+        showToast('Prestataire « ' + supplierName + ' » supprimé définitivement. Son nom reste conservé sur les anciennes factures.', 'success');
+      });
+    }
+
+    function restoreFixedSupplier(id) {
+      const it = state.fixedSuppliers.find(function (x) { return x.id === id; }); if (!it) return;
+      it.archived = false; persistState(true); renderFixedTab();
+    }
+
+    function editFixedChargeAnnual(id) {
+      const it = state.fixedCharges.find(function (x) { return x.id === id; }); if (!it) return;
+      if (it.type !== 'annual') { showToast('Cette charge est mensuelle.', 'warning'); return; }
+      const raw = prompt('Montant annuel TTC de référence (€) :', Number(it.annualGross || 0).toFixed(2)); if (raw === null) return;
+      const amount = Number(String(raw).replace(',', '.')); if (!Number.isFinite(amount) || amount < 0) { showToast('Montant annuel invalide.', 'warning'); return; }
+      it.annualGross = amount; it.grossMonthly = amount / 12; it.amount = it.grossMonthly / (1 + (Number(it.tvaRate) || 0) / 100);
+      persistState(true); renderFixedTab(); renderAll();
+    }
+
+    function editFixedChargeMonth(id) {
+      const it = state.fixedCharges.find(function (x) { return x.id === id; }); if (!it || it.type !== 'annual') return;
+      const idx = state.fixedSelectedMonth || 0;
+      const base = (Number(it.annualGross) || 0) / 12 / (1 + (Number(it.tvaRate) || 0) / 100);
+      const current = it.monthlyOverrides && it.monthlyOverrides[idx] !== undefined ? it.monthlyOverrides[idx] : base;
+      const raw = prompt('Prévision HT pour ' + state.months[idx].name + ' ' + activeYear + ' (€). Laisser vide pour rétablir le calcul annuel :', Number(current).toFixed(2));
+      if (raw === null) return;
+      if (!String(raw).trim()) delete it.monthlyOverrides[idx];
+      else { const value = Number(String(raw).replace(',', '.')); if (!Number.isFinite(value) || value < 0) { showToast('Montant mensuel invalide.', 'warning'); return; } it.monthlyOverrides[idx] = value; }
+      persistState(true); renderFixedTab(); renderAll();
+    }
+
+    function importMissingFixedCharges2026() {
+      if (activeYear !== 2027) { showToast('La reprise proposée concerne uniquement 2026 vers 2027.', 'warning'); return; }
+      const raw = localStorage.getItem(getYearStorageKey(2026)); if (!raw) { showToast('Aucune base locale 2026 trouvée.', 'warning'); return; }
+      let source; try { source = normalizeStateData(JSON.parse(raw)); } catch (e) { showToast('Lecture de la base 2026 impossible.', 'error'); return; }
+      const current = state.fixedCharges || [];
+      const keyOf = function (x) { return String(x.label || '').trim().toLowerCase() + '|' + String(x.entity || ''); };
+      const candidates = (source.fixedCharges || []).filter(function (x) { return !current.some(function (y) { return keyOf(y) === keyOf(x); }); });
+      const conflicts = (source.fixedCharges || []).filter(function (x) { return current.some(function (y) { return keyOf(y) === keyOf(x) && (Math.abs((Number(y.amount)||0)-(Number(x.amount)||0)) > 0.01 || Number(y.tvaRate||0) !== Number(x.tvaRate||0)); }); });
+      if (conflicts.length) showToast(conflicts.length + ' charge(s) au même intitulé existent déjà avec un montant ou une TVA différents : vérifiez-les manuellement. Aucune ne sera écrasée.', 'warning');
+      if (!candidates.length) { showToast('Aucune charge manquante à importer. Les éventuels écarts ont été signalés.', 'success'); return; }
+      if (!confirm(candidates.length + ' charge(s) absente(s) seront ajoutées à 2027. ' + conflicts.length + ' charge(s) similaire(s) avec des paramètres différents seront laissées intactes pour vérification. Continuer ?')) return;
+      candidates.forEach(function (x) { const clone = JSON.parse(JSON.stringify(x)); clone.id = 'fx-2027-' + Date.now() + '-' + Math.random().toString(36).slice(2,7); clone.monthlyOverrides = {}; state.fixedCharges.push(clone); });
+      persistState(true); renderFixedTab(); renderAll(); showToast(candidates.length + ' charge(s) importée(s) sans écraser 2027.', 'success');
     }
 
     function refreshInvoiceRecurringOptions(selectedId) {
       const select = document.getElementById('invoice-recurring-charge');
       if (!select) return;
-      const supplierId = document.getElementById('invoice-supplier').value;
       const entity = document.getElementById('invoice-entity').value;
       const keep = selectedId !== undefined ? selectedId : select.value;
       const eligible = (state.fixedCharges || []).filter(function (charge) {
-        return charge.active !== false && charge.entity === entity && (!charge.supplierId || !supplierId || charge.supplierId === supplierId);
+        return charge.active !== false && charge.entity === entity;
       }).sort(function (a,b) { return String(a.label || '').localeCompare(String(b.label || ''), 'fr', { sensitivity: 'base' }); });
       select.innerHTML = '<option value="">Dépense ponctuelle — ne remplace aucune charge</option>' + eligible.map(function (charge) {
-        return '<option value="' + escHTML(charge.id) + '">' + escHTML(charge.label || 'Charge sans libellé') + ' • ' + fmtEUR(charge.amount, 2) + ' HT/mois</option>';
+        return '<option value="' + escHTML(charge.id) + '">' + escHTML(charge.label || 'Charge sans libellé') + ' • ' + fmtEUR(getRecurringChargeMonthlyHT(charge, state.fixedSelectedMonth || 0), 2) + ' HT/mois</option>';
       }).join('');
       select.value = eligible.some(function (x) { return x.id === keep; }) ? keep : '';
     }
@@ -3540,8 +4154,18 @@ create policy "seyaxo_public_rw"
       const invoice = invoiceId ? state.fixedInvoices.find(function (x) { return x.id === invoiceId; }) : null;
       document.getElementById('invoice-edit-id').value = invoice ? invoice.id : '';
       document.getElementById('invoice-attachment-id').value = invoice ? (invoice.attachmentId || '') : (document.getElementById('invoice-attachment-id').value || '');
-      document.getElementById('invoice-supplier').innerHTML = '<option value="">— Choisir un prestataire —</option>' + state.fixedSuppliers.slice().sort(function (a,b) { return String(a.name || '').localeCompare(String(b.name || ''), 'fr', { sensitivity: 'base' }); }).map(function (x) { return '<option value="' + escHTML(x.id) + '">' + escHTML(x.name) + '</option>'; }).join('');
-      document.getElementById('invoice-supplier').value = invoice ? invoice.supplierId : '';
+      const supplierSelect = document.getElementById('invoice-supplier');
+      let deletedOption = '';
+      if (invoice && invoice.supplierId && isSupplierDeleted(invoice.supplierId)) {
+        const preservedName = getSupplierName(invoice.supplierId, invoice.supplierName);
+        deletedOption = '<option value="__keep_deleted__" data-orig-id="' + escHTML(invoice.supplierId) + '" data-orig-name="' + escHTML(preservedName) + '">' + escHTML(preservedName) + ' (fiche supprimée)</option>';
+      }
+      supplierSelect.innerHTML = '<option value="">— Choisir un prestataire —</option>' + deletedOption + state.fixedSuppliers.filter(function (x) { return !x.archived || (invoice && invoice.supplierId === x.id); }).slice().sort(function (a,b) { return String(a.name || '').localeCompare(String(b.name || ''), 'fr', { sensitivity: 'base' }); }).map(function (x) { return '<option value="' + escHTML(x.id) + '">' + escHTML(x.name) + (x.archived ? ' (archivé)' : '') + '</option>'; }).join('');
+      if (invoice && invoice.supplierId && isSupplierDeleted(invoice.supplierId)) {
+        supplierSelect.value = '__keep_deleted__';
+      } else {
+        supplierSelect.value = invoice ? invoice.supplierId : '';
+      }
       document.getElementById('invoice-entity').value = invoice ? invoice.entity : 'payan';
       refreshInvoiceRecurringOptions(invoice ? (invoice.recurringChargeId || '') : '');
       document.getElementById('invoice-date').value = invoice ? invoice.date : (String(activeYear) + '-' + String((state.fixedSelectedMonth || 0) + 1).padStart(2, '0') + '-01');
@@ -3568,17 +4192,34 @@ create policy "seyaxo_public_rw"
 
     function saveFixedInvoice() {
       const date = document.getElementById('invoice-date').value;
-      const supplierId = document.getElementById('invoice-supplier').value;
+      const supplierSel = document.getElementById('invoice-supplier');
+      let supplierId = supplierSel.value;
+      let supplierName = '';
+      let supplierDeleted = false;
+      if (supplierId === '__keep_deleted__') {
+        const opt = supplierSel.options[supplierSel.selectedIndex];
+        supplierId = opt ? (opt.getAttribute('data-orig-id') || '') : '';
+        supplierName = opt ? (opt.getAttribute('data-orig-name') || '') : '';
+        supplierDeleted = true;
+      } else if (supplierId) {
+        supplierName = getSupplierName(supplierId);
+      }
       const ht = Number(document.getElementById('invoice-ht').value) || 0;
-      if (!date || !supplierId || ht < 0) { showToast('Renseignez au minimum le prestataire, la date et le montant HT.', 'warning'); return; }
+      if (!date || (!supplierId && !supplierName) || ht < 0) { showToast('Renseignez au minimum le prestataire, la date et le montant HT.', 'warning'); return; }
       if (Number(date.slice(0, 4)) !== Number(activeYear)) { showToast('La date de facture doit appartenir à l’exercice ' + activeYear + '. Changez d’exercice avant de l’enregistrer.', 'warning'); return; }
       const vatRate = Number(document.getElementById('invoice-vat').value) || 0;
-      const invoice = { id: document.getElementById('invoice-edit-id').value || 'inv-' + Date.now(), supplierId: supplierId, entity: document.getElementById('invoice-entity').value, date: date, recurringChargeId: document.getElementById('invoice-recurring-charge').value || '', number: document.getElementById('invoice-number').value.trim(), label: document.getElementById('invoice-label').value.trim(), attachmentId: document.getElementById('invoice-attachment-id').value || '', vatRate: vatRate, ht: ht, tax: Number(document.getElementById('invoice-tax').value) || 0, ttc: Number(document.getElementById('invoice-ttc').value) || 0 };
+      const tax = Number(document.getElementById('invoice-tax').value) || 0;
+      const ttc = Number(document.getElementById('invoice-ttc').value) || 0;
+      if (Math.abs((ht + tax) - ttc) > 0.03) { showToast('Vérification nécessaire : HT + TVA doit être égal au TTC (tolérance 0,03 €).', 'warning'); return; }
+      const number = document.getElementById('invoice-number').value.trim();
+      const duplicate = state.fixedInvoices.find(function (x) { return x.id !== document.getElementById('invoice-edit-id').value && x.supplierId === supplierId && String(x.number || '').trim().toLowerCase() === number.toLowerCase() && number; });
+      if (duplicate && !confirm('Une facture du même numéro existe déjà pour ce prestataire. Enregistrer quand même ?')) return;
+      const invoice = { id: document.getElementById('invoice-edit-id').value || 'inv-' + Date.now(), supplierId: supplierId, supplierName: supplierName, supplierDeleted: supplierDeleted, entity: document.getElementById('invoice-entity').value, date: date, recurringChargeId: document.getElementById('invoice-recurring-charge').value || '', number: number, label: document.getElementById('invoice-label').value.trim(), attachmentId: document.getElementById('invoice-attachment-id').value || '', vatRate: vatRate, ht: ht, tax: tax, ttc: ttc };
       const existing = state.fixedInvoices.findIndex(function (x) { return x.id === invoice.id; });
       if (existing >= 0) state.fixedInvoices[existing] = invoice; else state.fixedInvoices.push(invoice);
       if (document.getElementById('invoice-recurring').checked) {
         const nextDate = new Date(date + 'T12:00:00'); nextDate.setMonth(nextDate.getMonth() + 1);
-        state.fixedCharges.push({ id: 'fx-' + Date.now(), label: invoice.label || getSupplierName(supplierId), supplierId: supplierId, entity: invoice.entity, amount: ht, tvaRate: vatRate, grossMonthly: invoice.ttc, active: true, startMonth: nextDate.getFullYear() + '-' + String(nextDate.getMonth() + 1).padStart(2, '0') });
+        state.fixedCharges.push({ id: 'fx-' + Date.now(), label: invoice.label || supplierName, supplierId: supplierDeleted ? '' : supplierId, entity: invoice.entity, type: 'monthly', amount: ht, tvaRate: vatRate, grossMonthly: invoice.ttc, annualGross: 0, monthlyOverrides: {}, active: true, startMonth: nextDate.getFullYear() + '-' + String(nextDate.getMonth() + 1).padStart(2, '0') });
       }
       state.fixedSelectedMonth = Number(date.slice(5, 7)) - 1;
       persistState(true); closeFixedInvoiceForm(); renderFixedTab(); renderAll(); showToast('Facture enregistrée.', 'success');
@@ -3586,6 +4227,7 @@ create policy "seyaxo_public_rw"
 
     function editFixedInvoice(id) { openFixedInvoiceForm(id); }
     function deleteFixedInvoice(id) {
+      if (!confirm('Supprimer cette facture ? Cette action peut être annulée avec « Annuler la dernière modification ».')) return;
       state.fixedInvoices = state.fixedInvoices.filter(function (x) { return x.id !== id; });
       persistState(true); renderFixedTab(); renderAll();
     }
@@ -3649,7 +4291,7 @@ create policy "seyaxo_public_rw"
         const fallbackAmounts = text.match(/[\d\s]+[,.]\d{2}\s*€/g) || [];
         const detectedAmount = totalMatch ? totalMatch[1] : (fallbackAmounts.length ? fallbackAmounts[fallbackAmounts.length - 1].replace(/€/g, '') : '');
         openFixedInvoiceForm();
-        const supplier = state.fixedSuppliers.find(function (x) { return text.toLowerCase().includes(x.name.toLowerCase()); });
+        const supplier = state.fixedSuppliers.find(function (x) { return !x.archived && text.toLowerCase().includes(x.name.toLowerCase()); });
         if (supplier) document.getElementById('invoice-supplier').value = supplier.id;
         const dateMatch = text.match(/\b(\d{2})[\/.-](\d{2})[\/.-](20\d{2})\b/);
         if (dateMatch) document.getElementById('invoice-date').value = dateMatch[3] + '-' + dateMatch[2] + '-' + dateMatch[1];
@@ -3663,11 +4305,128 @@ create policy "seyaxo_public_rw"
       event.target.value = '';
     }
 
+    function renderFixedExpenseChart(monthIdx) {
+      const host = document.getElementById('fixed-expense-chart');
+      if (!host) return;
+      const monthKey = String(activeYear) + '-' + String(monthIdx + 1).padStart(2, '0');
+      const entitySelect = document.getElementById('fixed-chart-entity');
+      const entityFilter = entitySelect ? entitySelect.value : 'all';
+      const allowedEntity = function (entity) { return entityFilter === 'all' || entity === entityFilter; };
+
+      const monthInvoices = (state.fixedInvoices || []).filter(function (inv) {
+        return String(inv.date || '').slice(0, 7) === monthKey && allowedEntity(inv.entity);
+      });
+      const replacedIds = new Set(monthInvoices.filter(function (inv) { return !!inv.recurringChargeId; }).map(function (inv) { return inv.recurringChargeId; }));
+
+      // Regroupement par PRESTATAIRE (charges récurrentes actives + factures du mois)
+      const buckets = {};
+      const addToBucket = function (displayName, amount, sourceType) {
+        const cleanLabel = String(displayName || 'Autres dépenses').trim() || 'Autres dépenses';
+        const normKey = cleanLabel.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const value = Number(amount) || 0;
+        if (value <= 0) return;
+        if (!buckets[normKey]) {
+          buckets[normKey] = { name: cleanLabel, value: 0, recurring: 0, invoices: 0 };
+        }
+        buckets[normKey].value += value;
+        if (sourceType === 'recurring') buckets[normKey].recurring += value;
+        else buckets[normKey].invoices += value;
+      };
+
+      // 1. Toutes les charges récurrentes actives (mensuelles + annuelles ÷ 12), sauf celles remplacées par une facture rattachée ce mois-ci
+      (state.fixedCharges || []).forEach(function (charge) {
+        if (charge.active === false || !allowedEntity(charge.entity) || replacedIds.has(charge.id)) return;
+        if (charge.startMonth && monthKey < charge.startMonth) return;
+        const amount = getRecurringChargeMonthlyHT(charge, monthIdx);
+        if (amount <= 0) return;
+        const supName = charge.supplierId ? getSupplierName(charge.supplierId, charge.supplierName) : '';
+        const bucketLabel = (supName && supName !== 'Prestataire non renseigné')
+          ? supName
+          : (charge.label || 'Charge récurrente');
+        addToBucket(bucketLabel, amount, 'recurring');
+      });
+
+      // 2. Toutes les factures du mois sélectionné
+      monthInvoices.forEach(function (inv) {
+        const supName = getSupplierName(inv.supplierId, inv.supplierName);
+        const bucketLabel = (supName && supName !== 'Prestataire non renseigné')
+          ? supName
+          : (inv.label || 'Facture ponctuelle');
+        addToBucket(bucketLabel, Number(inv.ht) || 0, 'invoice');
+      });
+
+      const rows = Object.keys(buckets)
+        .map(function (k) { return buckets[k]; })
+        .sort(function (a, b) { return b.value - a.value; });
+      const total = rows.reduce(function (sum, row) { return sum + row.value; }, 0);
+
+      if (!rows.length || total <= 0) {
+        host.innerHTML = '<div class="md:col-span-2 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">Aucune charge récurrente ni facture à représenter pour ce mois et ce filtre.</div>';
+        return;
+      }
+
+      const totalRec = rows.reduce(function (s, r) { return s + r.recurring; }, 0);
+      const totalInv = rows.reduce(function (s, r) { return s + r.invoices; }, 0);
+
+      let cursor = 0;
+      const stops = rows.map(function (row) {
+        const theme = getSupplierTheme(row.name);
+        const start = cursor;
+        cursor += (row.value / total) * 100;
+        return theme.accent + ' ' + start.toFixed(2) + '% ' + cursor.toFixed(2) + '%';
+      }).join(', ');
+
+      const legend = rows.map(function (row) {
+        const theme = getSupplierTheme(row.name);
+        const pct = (row.value / total) * 100;
+        let sourceTag = 'Récurrent';
+        if (row.recurring > 0 && row.invoices > 0) sourceTag = 'Récurrent + Factures';
+        else if (row.invoices > 0) sourceTag = 'Factures';
+        return '<div class="py-2 border-b border-slate-100 last:border-0">' +
+          '<div class="flex items-center justify-between gap-3">' +
+            '<div class="flex items-center gap-2.5 min-w-0">' +
+              '<span class="w-3.5 h-3.5 rounded-md shrink-0 shadow-xs" style="background:' + theme.accent + '"></span>' +
+              '<div class="min-w-0">' +
+                '<span class="text-xs font-extrabold text-slate-900 truncate block">' + escHTML(row.name) + '</span>' +
+                '<span class="text-[10px] font-semibold text-slate-500">' + sourceTag + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="text-right shrink-0">' +
+              '<span class="text-xs sm:text-sm font-extrabold text-slate-900 tabular">' + fmtEUR(row.value, 2) + '</span>' +
+              '<span class="block text-[10px] font-bold text-slate-500 tabular">' + pct.toFixed(1).replace('.', ',') + ' %</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">' +
+            '<div class="h-full rounded-full" style="width:' + Math.max(2, pct).toFixed(1) + '%;background:' + theme.accent + '"></div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      host.innerHTML =
+        '<div class="flex flex-col items-center gap-2.5">' +
+          '<div class="relative w-52 h-52 rounded-full shadow-inner" style="background:conic-gradient(' + stops + ')">' +
+            '<div class="absolute inset-8 rounded-full bg-white shadow-sm flex flex-col items-center justify-center text-center px-2">' +
+              '<span class="text-[10px] uppercase font-bold text-slate-500">Total mensuel</span>' +
+              '<strong class="text-lg font-extrabold text-slate-900 tabular">' + fmtEUR(total, 0) + '</strong>' +
+              '<span class="text-[10px] font-semibold text-slate-500">HT (' + rows.length + ' poste' + (rows.length > 1 ? 's' : '') + ')</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold tabular">' +
+            '<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">Récurrent : ' + fmtEUR(totalRec, 0) + '</span>' +
+            '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">Factures : ' + fmtEUR(totalInv, 0) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="min-w-0 max-h-72 overflow-y-auto pr-1">' + legend + '</div>';
+    }
+
     function renderFixedTab() {
       normalizeStateData(state);
       const monthIdx = state.fixedSelectedMonth || 0;
       const monthSelect = document.getElementById('fixed-month-select');
       monthSelect.innerHTML = state.months.map(function (m, i) { return '<option value="' + i + '"' + (i === monthIdx ? ' selected' : '') + '>' + m.name + ' ' + activeYear + '</option>'; }).join('');
+      const sortSelect = document.getElementById('fixed-charges-sort');
+      if (sortSelect) sortSelect.value = state.fixedChargesSort || 'supplier';
+
       const recurringByEntity = { payan: getFixedEffectiveRecurringTotal(state, monthIdx, 'payan'), acm: getFixedEffectiveRecurringTotal(state, monthIdx, 'acm'), almae: getFixedEffectiveRecurringTotal(state, monthIdx, 'almae') };
       const invoiceByEntity = { payan: getFixedInvoiceTotal(state, monthIdx, 'payan'), acm: getFixedInvoiceTotal(state, monthIdx, 'acm'), almae: getFixedInvoiceTotal(state, monthIdx, 'almae') };
       const monthInvoiceTotal = invoiceByEntity.payan + invoiceByEntity.acm + invoiceByEntity.almae;
@@ -3678,34 +4437,166 @@ create policy "seyaxo_public_rw"
         const title = entityLabel(entity); const total = recurringByEntity[entity] + invoiceByEntity[entity] + (entity === 'almae' ? (Number(state.fixedMonthlyOverrides[monthIdx]) || 0) : 0);
         return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50"><div class="text-[10px] uppercase font-bold text-slate-500">' + title + '</div><div class="text-lg font-extrabold text-slate-900 tabular">' + fmtEUR(total, 2) + ' HT</div><div class="text-[10px] text-slate-500">Récurrent : ' + fmtEUR(recurringByEntity[entity], 0) + ' • Factures : ' + fmtEUR(invoiceByEntity[entity], 0) + '</div></div>';
       }).join('');
+      renderFixedExpenseChart(monthIdx);
 
+      // Tableau des factures du mois avec couleurs par prestataire et conservation des noms supprimés
       const monthKey = String(activeYear) + '-' + String(monthIdx + 1).padStart(2, '0');
       const invoices = state.fixedInvoices.filter(function (it) { return String(it.date || '').slice(0, 7) === monthKey; }).sort(function (a,b) {
-        const bySupplier = getSupplierName(a.supplierId).localeCompare(getSupplierName(b.supplierId), 'fr', { sensitivity: 'base' });
+        const bySupplier = getSupplierName(a.supplierId, a.supplierName).localeCompare(getSupplierName(b.supplierId, b.supplierName), 'fr', { sensitivity: 'base' });
         return bySupplier || String(a.date || '').localeCompare(String(b.date || ''));
       });
       document.getElementById('fixed-invoice-count').textContent = invoices.length + ' facture(s)';
       document.getElementById('fixed-invoices-tbody').innerHTML = invoices.length ? invoices.map(function (it) {
-        return '<tr class="hover:bg-slate-50"><td class="p-3 whitespace-nowrap">' + escHTML(it.date || '') + '<div class="text-[10px] text-slate-500">' + escHTML(it.number || '') + '</div></td><td class="p-3"><div class="font-bold">' + escHTML(getSupplierName(it.supplierId)) + '</div><div class="text-[10px] text-slate-500">' + escHTML(it.label || '') + '</div></td><td class="p-3">' + escHTML(entityLabel(it.entity)) + '</td><td class="p-3 text-right tabular">' + fmtEUR(it.ht, 2) + '</td><td class="p-3 text-right tabular">' + fmtEUR(it.tax, 2) + '</td><td class="p-3 text-right tabular font-bold">' + fmtEUR(it.ttc, 2) + '</td><td class="p-3 text-center whitespace-nowrap"><button onclick="editFixedInvoice(\'' + it.id + '\')" class="p-1.5 text-blue-700" title="Modifier"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteFixedInvoice(\'' + it.id + '\')" class="p-1.5 text-rose-600" title="Supprimer"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>';
+        const supName = getSupplierName(it.supplierId, it.supplierName);
+        const deletedFlag = it.supplierDeleted || isSupplierDeleted(it.supplierId);
+        const theme = getSupplierTheme(supName);
+        return '<tr class="fixed-invoice-row" style="' + supplierThemeStyleAttr(theme) + '">' +
+          '<td class="p-3 whitespace-nowrap font-semibold text-slate-800">' + escHTML(it.date || '') + '<div class="text-[10px] text-slate-500 font-normal">' + escHTML(it.number || '') + '</div></td>' +
+          '<td class="p-3">' +
+            '<div class="flex flex-wrap items-center gap-1.5">' +
+              '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-extrabold" style="background:' + theme.badgeBg + ';color:' + theme.badgeText + '"><span class="w-2 h-2 rounded-full" style="background:' + theme.accent + '"></span>' + escHTML(supName) + '</span>' +
+              (deletedFlag ? '<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[9.5px] font-bold">fiche supprimée</span>' : '') +
+            '</div>' +
+            '<div class="text-[11px] text-slate-600 mt-1">' + escHTML(it.label || '') + '</div>' +
+          '</td>' +
+          '<td class="p-3 font-medium text-slate-700">' + escHTML(entityLabel(it.entity)) + '</td>' +
+          '<td class="p-3 text-right tabular font-semibold">' + fmtEUR(it.ht, 2) + '</td>' +
+          '<td class="p-3 text-right tabular text-slate-600">' + fmtEUR(it.tax, 2) + '</td>' +
+          '<td class="p-3 text-right tabular font-extrabold text-slate-900">' + fmtEUR(it.ttc, 2) + '</td>' +
+          '<td class="p-3 text-center whitespace-nowrap"><button onclick="editFixedInvoice(\'' + it.id + '\')" class="p-1.5 text-blue-700 hover:bg-white/80 rounded-lg" title="Modifier"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteFixedInvoice(\'' + it.id + '\')" class="p-1.5 text-rose-600 hover:bg-white/80 rounded-lg" title="Supprimer"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>' +
+        '</tr>';
       }).join('') : '<tr><td colspan="7" class="p-6 text-center text-slate-400">Aucune facture enregistrée pour ce mois.</td></tr>';
       document.getElementById('fixed-invoices-tfoot').innerHTML = '<tr><td colspan="3" class="p-3">TOTAL FACTURES DU MOIS</td><td class="p-3 text-right">' + fmtEUR(monthInvoiceTotal, 2) + '</td><td class="p-3 text-right">' + fmtEUR(invoices.reduce(function(a,x){return a+(Number(x.tax)||0);},0),2) + '</td><td class="p-3 text-right">' + fmtEUR(invoices.reduce(function(a,x){return a+(Number(x.ttc)||0);},0),2) + '</td><td></td></tr>';
 
+      // Répertoire des prestataires (Archiver + Supprimer définitivement)
       const sortedSuppliers = state.fixedSuppliers.slice().sort(function (a,b) { return String(a.name || '').localeCompare(String(b.name || ''), 'fr', { sensitivity: 'base' }); });
       document.getElementById('fixed-suppliers-list').innerHTML = sortedSuppliers.length ? sortedSuppliers.map(function (it) {
         const count = state.fixedInvoices.filter(function (x) { return x.supplierId === it.id; }).length;
-        return '<div class="p-3 rounded-xl border border-slate-200 bg-white"><div class="flex items-start justify-between gap-2"><div><div class="font-extrabold text-sm text-slate-900">' + escHTML(it.name) + '</div><div class="text-[11px] text-slate-500">' + escHTML(it.category || 'Prestataire') + ' • ' + count + ' facture(s)</div></div><div class="flex gap-1"><button onclick="editFixedSupplier(\'' + it.id + '\')" class="p-1.5 text-blue-700"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteFixedSupplier(\'' + it.id + '\')" class="p-1.5 text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div><div class="text-[10px] text-slate-500 mt-2">' + escHTML(it.siret || '') + (it.email ? ' • ' + escHTML(it.email) : '') + '</div></div>';
+        const archived = it.archived === true;
+        const theme = getSupplierTheme(it.name);
+        return `<div class="p-3.5 rounded-xl border ${archived ? 'border-amber-200 bg-amber-50/80' : 'border-slate-200 bg-white'}" style="border-left:4px solid ${theme.accent}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${theme.accent}"></span>
+                <span class="font-extrabold text-sm text-slate-900 truncate">${escHTML(it.name)}</span>
+                ${archived ? '<span class="px-1.5 py-0.5 rounded bg-amber-200/80 text-[10px] font-bold text-amber-900">ARCHIVÉ</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${escHTML(it.category || 'Prestataire')} • ${count} facture(s)</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="editFixedSupplier('${it.id}')" class="p-1.5 rounded-lg text-blue-700 hover:bg-blue-50 transition" title="Modifier la fiche"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+              ${archived
+                ? `<button onclick="restoreFixedSupplier('${it.id}')" class="p-1.5 rounded-lg text-emerald-700 hover:bg-emerald-50 transition" title="Restaurer le prestataire"><i data-lucide="archive-restore" class="w-4 h-4"></i></button>`
+                : `<button onclick="archiveFixedSupplier('${it.id}')" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-100 transition" title="Archiver (conserve le prestataire et son historique)"><i data-lucide="archive" class="w-4 h-4"></i></button>`}
+              <button onclick="permanentlyDeleteFixedSupplier('${it.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 transition" title="Supprimer définitivement (conserve son nom dans l'historique des anciennes factures)"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-500 mt-2">${escHTML(it.address || '')}${it.siret ? ' • ' + escHTML(it.siret) : ''}${it.email ? ' • ' + escHTML(it.email) : ''}</div>
+        </div>`;
       }).join('') : '<div class="p-4 rounded-xl border border-dashed border-slate-300 text-xs text-slate-500 md:col-span-2 xl:col-span-3">Aucun prestataire. Ajoutez une fiche pour commencer.</div>';
 
-      const sortedCharges = state.fixedCharges.map(function (it, i) { return { item: it, index: i }; }).sort(function (a,b) {
+      // Tableau des charges récurrentes (aligné, coloré par prestataire, annuel ÷ 12 direct)
+      const sortMode = state.fixedChargesSort || 'supplier';
+      const sortedCharges = state.fixedCharges.map(function (it, i) { return { item: it, index: i }; }).sort(function (a, b) {
+        if (sortMode === 'supplier') {
+          const sa = a.item.supplierId ? getSupplierName(a.item.supplierId) : 'zzzzz';
+          const sb = b.item.supplierId ? getSupplierName(b.item.supplierId) : 'zzzzz';
+          const cmpSup = sa.localeCompare(sb, 'fr', { sensitivity: 'base' });
+          if (cmpSup !== 0) return cmpSup;
+        }
         return String(a.item.label || '').localeCompare(String(b.item.label || ''), 'fr', { sensitivity: 'base' });
       });
-      document.getElementById('fixed-items-tbody').innerHTML = sortedCharges.map(function (entry) {
+
+      const activeSuppliersSorted = state.fixedSuppliers.slice().sort(function (a, b) {
+        if (!!a.archived !== !!b.archived) return a.archived ? 1 : -1;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'fr', { sensitivity: 'base' });
+      });
+
+      document.getElementById('fixed-items-tbody').innerHTML = sortedCharges.length ? sortedCharges.map(function (entry) {
         const it = entry.item, i = entry.index;
-        const tva = Number(it.tvaRate) || 0; const gross = Number(it.grossMonthly) || (Number(it.amount) || 0) * (1 + tva / 100);
-        const supplierOptions = '<option value="">— Aucun —</option>' + state.fixedSuppliers.map(function (x) { return '<option value="' + escHTML(x.id) + '"' + (it.supplierId === x.id ? ' selected' : '') + '>' + escHTML(x.name) + '</option>'; }).join('');
-        return '<tr class="hover:bg-slate-50"><td class="p-2"><input value="' + escHTML(it.label) + '" onchange="updateFixedItem(' + i + ',\'label\',this.value)" class="w-40 px-2 py-1.5 rounded-lg border border-slate-200" /></td><td class="p-2"><select onchange="updateFixedItem(' + i + ',\'supplierId\',this.value)" class="w-36 px-2 py-1.5 rounded-lg border border-slate-200 bg-white">' + supplierOptions + '</select></td><td class="p-2"><select onchange="updateFixedItem(' + i + ',\'entity\',this.value)" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-white"><option value="payan"' + (it.entity==='payan'?' selected':'') + '>Payan</option><option value="acm"' + (it.entity==='acm'?' selected':'') + '>ACM</option><option value="almae"' + (it.entity==='almae'?' selected':'') + '>Holding</option></select></td><td class="p-2"><select onchange="updateFixedItem(' + i + ',\'tvaRate\',this.value)" class="px-2 py-1.5 rounded-lg border border-slate-200 bg-white"><option value="0"' + (tva===0?' selected':'') + '>0 %</option><option value="5.5"' + (tva===5.5?' selected':'') + '>5,5 %</option><option value="10"' + (tva===10?' selected':'') + '>10 %</option><option value="20"' + (tva===20?' selected':'') + '>20 %</option></select></td><td class="p-2 text-right"><input type="number" step="0.01" value="' + gross.toFixed(2) + '" onchange="updateFixedItem(' + i + ',\'grossMonthly\',this.value)" class="w-24 text-right px-2 py-1.5 rounded-lg border border-slate-200" /></td><td class="p-2 text-right font-bold tabular">' + fmtEUR(it.amount,2) + '</td><td class="p-2 text-center"><input type="checkbox" ' + (it.active!==false?'checked':'') + ' onchange="updateFixedItem(' + i + ',\'active\',this.checked?\'true\':\'false\')" /></td><td class="p-2 text-center"><button onclick="deleteFixedItem(' + i + ')" class="text-rose-600 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>';
-      }).join('');
-      document.getElementById('fixed-items-tfoot').innerHTML = '<tr><td colspan="4" class="p-3">TOTAL RÉCURRENT ACTIF</td><td class="p-3 text-right">' + fmtEUR(state.fixedCharges.filter(function(x){return x.active!==false;}).reduce(function(a,x){return a+(Number(x.grossMonthly)||0);},0),2) + '</td><td class="p-3 text-right">' + fmtEUR(recurringTotal,2) + ' HT</td><td colspan="2"></td></tr>';
+        const tva = Number(it.tvaRate) || 0;
+        const annual = it.type === 'annual';
+        const monthlyTTC = getRecurringChargeMonthlyTTC(it);
+        const monthlyHT = getRecurringChargeMonthlyHT(it, monthIdx);
+        const hasMonthOverride = it.monthlyOverrides && it.monthlyOverrides[monthIdx] !== undefined && it.monthlyOverrides[monthIdx] !== '';
+        const enteredAmount = annual ? (Number(it.annualGross) || (monthlyTTC * 12)) : monthlyTTC;
+        const supName = it.supplierId ? getSupplierName(it.supplierId) : '';
+        const theme = getSupplierTheme(supName);
+        const isActive = it.active !== false;
+
+        const supplierOptions = '<option value="">— Aucun —</option>' + activeSuppliersSorted.map(function (x) {
+          return '<option value="' + escHTML(x.id) + '"' + (it.supplierId === x.id ? ' selected' : '') + '>' + escHTML(x.name) + (x.archived ? ' (archivé)' : '') + '</option>';
+        }).join('');
+
+        return `<tr class="fixed-charge-row ${isActive ? '' : 'is-inactive'}" style="${supplierThemeStyleAttr(theme)}">
+          <td>
+            <input class="fx-ctrl" aria-label="Libellé de la charge" value="${escHTML(it.label || '')}" onchange="updateFixedItem(${i},'label',this.value)" />
+            <div class="fx-subline"><span>${escHTML(it.category || 'Autres')}</span></div>
+          </td>
+          <td>
+            <select class="fx-ctrl" aria-label="Prestataire" onchange="updateFixedItem(${i},'supplierId',this.value)">${supplierOptions}</select>
+            <div class="fx-subline">${supName ? `<span class="fx-supplier-pill"><span class="fx-supplier-dot"></span><span class="truncate">${escHTML(supName)}</span></span>` : '<span>Sans prestataire</span>'}</div>
+          </td>
+          <td>
+            <select class="fx-ctrl" aria-label="Société" onchange="updateFixedItem(${i},'entity',this.value)">
+              <option value="payan"${it.entity==='payan'?' selected':''}>Payan</option>
+              <option value="acm"${it.entity==='acm'?' selected':''}>ACM</option>
+              <option value="almae"${it.entity==='almae'?' selected':''}>Holding</option>
+            </select>
+          </td>
+          <td>
+            <select class="fx-ctrl" aria-label="Taux de TVA" onchange="updateFixedItem(${i},'tvaRate',this.value)">
+              <option value="0"${tva===0?' selected':''}>0 %</option>
+              <option value="5.5"${tva===5.5?' selected':''}>5,5 %</option>
+              <option value="10"${tva===10?' selected':''}>10 %</option>
+              <option value="20"${tva===20?' selected':''}>20 %</option>
+            </select>
+          </td>
+          <td>
+            <select class="fx-ctrl fx-period-select ${annual ? 'is-annual' : ''}" aria-label="Périodicité" onchange="updateFixedItem(${i},'type',this.value)">
+              <option value="monthly"${!annual?' selected':''}>Mensuelle</option>
+              <option value="annual"${annual?' selected':''}>Annuelle (÷12)</option>
+            </select>
+            <div class="fx-subline">${annual ? '<span style="color:#6d28d9;font-weight:700">Lissée sur 12 mois</span>' : '<span>Échéance mensuelle</span>'}</div>
+          </td>
+          <td>
+            <div class="fx-amount-wrap">
+              <input class="fx-ctrl" aria-label="${annual ? 'Montant TTC annuel' : 'Montant TTC mensuel'}" type="number" min="0" step="0.01" value="${enteredAmount.toFixed(2)}" oninput="previewFixedRowAmount(${i},${annual?'true':'false'},this.value)" onchange="updateFixedItem(${i},'${annual?'annualGross':'grossMonthly'}',this.value)" />
+              <span class="fx-amount-suffix">${annual ? '€/an' : '€/m'}</span>
+            </div>
+            <div id="fx-recalc-${i}" class="fx-subline right">${annual
+              ? '<span class="fx-recalc-pill">÷ 12 = ' + fmtEUR(monthlyTTC, 2) + ' TTC/mois</span>'
+              : '<span>Soit ' + fmtEUR(monthlyTTC * 12, 0) + ' TTC / an</span>'}</div>
+          </td>
+          <td>
+            <div id="fx-ht-${i}" class="fx-monthly-box">${fmtEUR(monthlyHT, 2)}</div>
+            <div class="fx-subline right">
+              <span>${hasMonthOverride ? 'Ajusté ce mois' : 'HT / mois'}</span>
+              ${annual ? `<button onclick="editFixedChargeMonth('${it.id}')" class="text-indigo-700 font-bold underline">Ajuster</button>` : ''}
+            </div>
+          </td>
+          <td>
+            <div class="fx-actions-slot">
+              <input aria-label="Charge active" type="checkbox" ${isActive?'checked':''} onchange="updateFixedItem(${i},'active',this.checked?'true':'false')" title="Activer / désactiver cette charge" />
+              <button onclick="deleteFixedItem(${i})" class="fixed-action-btn text-rose-600" title="Supprimer cette charge" aria-label="Supprimer cette charge"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="8" class="p-6 text-center text-slate-400 bg-white rounded-xl">Aucune charge récurrente configurée.</td></tr>';
+
+      const totalActiveMonthlyTTC = state.fixedCharges.filter(function (x) { return x.active !== false; }).reduce(function (acc, x) {
+        return acc + getRecurringChargeMonthlyTTC(x);
+      }, 0);
+      const totalActiveMonthlyHT = getFixedRecurringTotal(state, null, monthIdx);
+
+      document.getElementById('fixed-items-tfoot').innerHTML =
+        '<tr>' +
+          '<td colspan="5" class="text-xs uppercase tracking-wider">TOTAL CHARGES RÉCURRENTES ACTIVES (MENSUALISÉ)</td>' +
+          '<td class="text-right tabular">' + fmtEUR(totalActiveMonthlyTTC, 2) + ' TTC/m</td>' +
+          '<td class="text-right tabular text-emerald-300">' + fmtEUR(totalActiveMonthlyHT, 2) + ' HT/m</td>' +
+          '<td></td>' +
+        '</tr>';
       refreshUndoButton();
       if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
     }
@@ -3947,7 +4838,11 @@ create policy "seyaxo_public_rw"
 
         if (res.error) throw res.error;
         if (res.data && res.data.payload && Array.isArray(res.data.payload.months)) {
-          state = normalizeStateData(res.data.payload);
+          // Fusionner le répertoire partagé après chaque chargement Cloud.
+          // Sans cette étape, le chargement Supabase de l'exercice cible pouvait
+          // remplacer l'état local et faire disparaître les prestataires partagés.
+          state = mergeSharedFixedSuppliers(normalizeStateData(res.data.payload));
+          saveSharedFixedSuppliers();
           if (state.security && typeof state.security.enabled === 'boolean') {
             accessCfg.enabled = state.security.enabled;
             if (state.security.hash) accessCfg.hash = state.security.hash;
