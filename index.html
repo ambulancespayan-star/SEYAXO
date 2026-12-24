@@ -1218,7 +1218,7 @@
               <option value="supplier">Trier par prestataire</option>
               <option value="label">Trier par libellé (A → Z)</option>
             </select>
-            <button onclick="importMissingFixedCharges2026()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">Reprendre les charges manquantes de 2026 (2027)</button>
+            <button id="btn-fixed-transpose" type="button" onclick="openTransposeYearModal(null, 'fixed')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition" title="Transposer les charges fixes, frais de route et/ou remontées Holding depuis une autre année (ex. 2027 → 2026)"><i data-lucide="arrow-right-left" class="w-3.5 h-3.5"></i> <span>Transposer depuis 2027…</span></button>
             <button onclick="addFixedChargeItem()" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold transition">+ Ajouter une charge</button>
           </div>
         </div>
@@ -1336,6 +1336,10 @@
             <button id="holding-undo-button" onclick="undoLastChange()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200 disabled:opacity-40 disabled:cursor-not-allowed transition" disabled title="Annuler la dernière modification enregistrée">
               <i data-lucide="undo-2" class="w-4 h-4"></i>
               Annuler
+            </button>
+            <button id="btn-holding-transpose" type="button" onclick="openTransposeYearModal(null, 'holding')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition" title="Transposer les remontées Holding (et/ou charges fixes) depuis une autre année">
+              <i data-lucide="arrow-right-left" class="w-4 h-4"></i>
+              <span>Transposer depuis 2027…</span>
             </button>
             <button onclick="exportHoldingCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
               <i data-lucide="download" class="w-4 h-4"></i>
@@ -1626,6 +1630,10 @@ create policy "seyaxo_public_rw"
                 Importer un fichier JSON
                 <input type="file" accept=".json" onchange="importStateJSON(event)" class="hidden" />
               </label>
+              <button type="button" onclick="openTransposeYearModal(null, 'both')" id="btn-cloud-transpose" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-300 hover:bg-indigo-100 text-indigo-900 text-xs font-bold transition">
+                <i data-lucide="arrow-right-left" class="w-4 h-4"></i>
+                <span>Transposer charges &amp; Holding…</span>
+              </button>
               <button type="button" onclick="restore2026DefaultRevenue()" id="cloud-restore-2026-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 text-emerald-900 text-xs font-bold transition">
                 <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                 Restaurer CA &amp; Km 2026 (base d'origine)
@@ -1689,6 +1697,128 @@ create policy "seyaxo_public_rw"
       <div class="flex items-center justify-between pt-2 border-t border-slate-100">
         <button onclick="resetSupplierColor()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">Couleur auto</button>
         <button onclick="closeSupplierColorPicker()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE TRANSPOSITION CHARGES & REMONTÉES HOLDING ENTRE EXERCICES -->
+  <div id="transpose-year-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this)closeTransposeYearModal()">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i data-lucide="arrow-right-left" class="w-5 h-5 text-emerald-700 shrink-0"></i>
+            <span>Transposer charges &amp; remontées Holding</span>
+          </h3>
+          <p id="tr-modal-subtitle" class="text-xs text-slate-500 mt-0.5">Copiez vos charges fixes et remontées Holding depuis un autre exercice vers l'exercice affiché, sans toucher aux CA, km, salaires ni factures réelles.</p>
+        </div>
+        <button type="button" onclick="closeTransposeYearModal()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Choix année source & provenance (Local / Supabase Cloud) -->
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+          <div>
+            <label for="tr-source-year" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Exercice source (à copier)</label>
+            <select id="tr-source-year" onchange="changeTransposeSourceYear(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-extrabold text-slate-900"></select>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase text-blue-700">Exercice cible</span>
+            <span id="tr-target-year-badge" class="text-sm font-extrabold text-blue-950">Exercice 2026</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
+          <div class="inline-flex items-center bg-white p-1 rounded-xl border border-slate-200 text-xs font-bold">
+            <button type="button" id="tr-origin-local" onclick="setTransposeOrigin('local')" class="px-2.5 py-1 rounded-lg transition">Navigateur local</button>
+            <button type="button" id="tr-origin-cloud" onclick="setTransposeOrigin('cloud')" class="px-2.5 py-1 rounded-lg transition">Cloud Supabase</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="tr-origin-status" class="text-[11px] font-semibold text-slate-600"></span>
+            <button type="button" id="tr-refresh-cloud-btn" onclick="refreshTransposeCloudSource()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-bold text-slate-700 transition" title="Relire la dernière version de l'exercice source sur Supabase">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              <span>Lire Cloud</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="tr-diff-warning" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-semibold text-amber-900"></div>
+      </div>
+
+      <!-- Cases à cocher des éléments à transposer -->
+      <div class="space-y-2.5">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Éléments à transposer</div>
+
+        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+          <input id="tr-inc-fixed" type="checkbox" checked onchange="renderTransposeModalUI()" class="w-4 h-4 mt-0.5 accent-emerald-700 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-slate-900">Charges fixes récurrentes</span>
+              <span id="tr-badge-fixed" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-800">Fixe</span>
+            </div>
+            <div id="tr-stats-fixed" class="text-[11px] text-slate-600 mt-0.5 tabular"></div>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+          <input id="tr-inc-road" type="checkbox" onchange="renderTransposeModalUI()" class="w-4 h-4 mt-0.5 accent-amber-600 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-extrabold text-slate-900">Frais de route récurrents <span class="font-semibold text-slate-500">(optionnel)</span></span>
+              <span id="tr-badge-road" class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Route</span>
+            </div>
+            <div id="tr-stats-road" class="text-[11px] text-slate-600 mt-0.5 tabular"></div>
+          </div>
+        </label>
+
+        <div class="p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition space-y-2">
+          <label class="flex items-start gap-3 cursor-pointer">
+            <input id="tr-inc-holding" type="checkbox" checked onchange="renderTransposeModalUI()" class="w-4 h-4 mt-0.5 accent-blue-700 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-extrabold text-slate-900">Remontées Holding (Payan &amp; ACM → SEYAXO)</span>
+                <span class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Holding</span>
+              </div>
+              <div id="tr-stats-holding" class="text-[11px] text-slate-600 mt-0.5 tabular"></div>
+            </div>
+          </label>
+          <label id="tr-holding-notes-wrap" class="pl-7 flex items-center gap-2 text-[11px] font-semibold text-slate-600 cursor-pointer">
+            <input id="tr-inc-holding-notes" type="checkbox" class="w-3.5 h-3.5 accent-blue-700" />
+            <span>Copier aussi les notes/références mensuelles de la Holding</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Mode de copie des charges (Remplacer vs Fusionner) -->
+      <div id="tr-charge-mode-wrap" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Mode de copie des charges cochées</div>
+        <label class="flex items-start gap-2.5 text-xs text-slate-800 cursor-pointer">
+          <input type="radio" name="tr-charge-mode" value="replace" checked onchange="renderTransposeModalUI()" class="mt-0.5 accent-emerald-700 shrink-0" />
+          <span><strong>Remplacer</strong> les catégories cochées sur <span class="tr-tgt-yr">2026</span> par celles de <span class="tr-src-yr">2027</span> <span class="text-slate-500">(recommandé si <span class="tr-tgt-yr">2026</span> a encore les montants provisoires)</span>.</span>
+        </label>
+        <label class="flex items-start gap-2.5 text-xs text-slate-800 cursor-pointer">
+          <input type="radio" name="tr-charge-mode" value="merge" onchange="renderTransposeModalUI()" class="mt-0.5 accent-indigo-700 shrink-0" />
+          <span><strong>Fusionner</strong> : garder les lignes déjà présentes sur <span class="tr-tgt-yr">2026</span> et ajouter uniquement les libellés absents.</span>
+        </label>
+      </div>
+
+      <!-- Alerte éventuelle (source vide ou factures liées) -->
+      <div id="tr-extra-warning" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-800 space-y-1"></div>
+
+      <!-- Garanties de sécurité -->
+      <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] text-emerald-950 space-y-1">
+        <div class="font-extrabold">Ce qui reste intact sur <span class="tr-tgt-yr">2026</span> :</div>
+        <p>Vos <strong>CA &amp; kilomètres</strong>, vos <strong>salaires</strong> et vos <strong>factures réelles</strong> ne sont pas modifiés. Les dates de démarrage (<code class="bg-white/70 px-1 rounded">startMonth</code>) propres à <span class="tr-src-yr">2027</span> sont effacées pour que les charges s'appliquent de janvier à décembre <span class="tr-tgt-yr">2026</span>, et les fiches prestataires liées (noms &amp; couleurs) sont ajoutées si besoin. Un instantané est enregistré pour le bouton <strong>Annuler</strong>.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeTransposeYearModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Annuler
+        </button>
+        <button type="button" id="tr-apply-btn" onclick="applyTransposeFromModal()" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span id="tr-apply-btn-label">Transposer vers 2026</span>
+        </button>
       </div>
     </div>
   </div>
@@ -5508,19 +5638,500 @@ create policy "seyaxo_public_rw"
       persistState(true); renderFixedTab(); renderAll();
     }
 
+    // =========================================================================
+    // TRANSPOSITION CHARGES FIXES / ROUTE & REMONTÉES HOLDING ENTRE EXERCICES
+    // =========================================================================
+    let transposeCtx = {
+      sourceYear: 2027,
+      origin: 'local',
+      localState: null,
+      cloudState: null,
+      cloudUpdatedAt: '',
+      cloudLoading: false,
+      cloudError: '',
+      reqToken: 0
+    };
+
+    function getDefaultTransposeSourceYear() {
+      return activeYear === 2026 ? 2027 : 2026;
+    }
+
+    function updateTransposeButtons() {
+      const srcYr = getDefaultTransposeSourceYear();
+      const fxBtn = document.getElementById('btn-fixed-transpose');
+      if (fxBtn) {
+        const sp = fxBtn.querySelector('span');
+        if (sp) sp.textContent = 'Transposer depuis ' + srcYr + '…';
+      }
+      const hfBtn = document.getElementById('btn-holding-transpose');
+      if (hfBtn) {
+        const sp = hfBtn.querySelector('span');
+        if (sp) sp.textContent = 'Transposer depuis ' + srcYr + '…';
+      }
+      const clBtn = document.getElementById('btn-cloud-transpose');
+      if (clBtn) {
+        const sp = clBtn.querySelector('span');
+        if (sp) sp.textContent = 'Transposer ' + srcYr + ' → ' + activeYear + '…';
+      }
+    }
+
+    function readLocalYearPeekState(yr) {
+      try {
+        const raw = localStorage.getItem(getYearStorageKey(yr));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.months) && parsed.months.length === 12) {
+          return normalizeStateData(JSON.parse(JSON.stringify(parsed)));
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function computeTransposeMetrics(st) {
+      const empty = {
+        fixedCount: 0, fixedActiveCount: 0, fixedHT: 0, fixedTTC: 0,
+        roadCount: 0, roadActiveCount: 0, roadHT: 0, roadTTC: 0,
+        holdingPayan: 0, holdingAcm: 0, holdingTotal: 0, holdingNature: 'management_fees',
+        holdingNoteCount: 0
+      };
+      if (!st) return empty;
+      (st.fixedCharges || []).forEach(function (ch) {
+        if (!ch) return;
+        const isRoad = ch.chargeType === 'road';
+        const mHT = getRecurringChargeMonthlyHT(ch);
+        const mTTC = getRecurringChargeMonthlyTTC(ch);
+        if (isRoad) {
+          empty.roadCount += 1;
+          if (ch.active !== false) {
+            empty.roadActiveCount += 1;
+            empty.roadHT += mHT;
+            empty.roadTTC += mTTC;
+          }
+        } else {
+          empty.fixedCount += 1;
+          if (ch.active !== false) {
+            empty.fixedActiveCount += 1;
+            empty.fixedHT += mHT;
+            empty.fixedTTC += mTTC;
+          }
+        }
+      });
+      const hf = st.holdingFlows || {};
+      empty.holdingNature = hf.nature === 'cash_transfer' ? 'cash_transfer' : 'management_fees';
+      (hf.months || []).forEach(function (m) {
+        const p = Math.max(0, Number(m && m.payan) || 0);
+        const a = Math.max(0, Number(m && m.acm) || 0);
+        empty.holdingPayan += p;
+        empty.holdingAcm += a;
+        if (m && typeof m.note === 'string' && m.note.trim()) empty.holdingNoteCount += 1;
+      });
+      empty.holdingTotal = empty.holdingPayan + empty.holdingAcm;
+      return empty;
+    }
+
+    function getActiveTransposeSourceState() {
+      if (transposeCtx.origin === 'cloud') return transposeCtx.cloudState;
+      return transposeCtx.localState;
+    }
+
+    function openTransposeYearModal(preferredSourceYear, context) {
+      const years = [2026, 2027, 2028, 2029, 2030].filter(function (y) { return y !== activeYear; });
+      const chosenYear = (preferredSourceYear && years.indexOf(Number(preferredSourceYear)) !== -1)
+        ? Number(preferredSourceYear)
+        : getDefaultTransposeSourceYear();
+
+      const sel = document.getElementById('tr-source-year');
+      if (sel) {
+        sel.innerHTML = years.map(function (y) {
+          return '<option value="' + y + '"' + (y === chosenYear ? ' selected' : '') + '>Exercice ' + y + '</option>';
+        }).join('');
+      }
+
+      const incFixed = document.getElementById('tr-inc-fixed');
+      const incRoad = document.getElementById('tr-inc-road');
+      const incHolding = document.getElementById('tr-inc-holding');
+      const incNotes = document.getElementById('tr-inc-holding-notes');
+      if (incRoad) incRoad.checked = false;
+      if (incNotes) incNotes.checked = false;
+      if (context === 'holding') {
+        if (incFixed) incFixed.checked = false;
+        if (incHolding) incHolding.checked = true;
+      } else {
+        if (incFixed) incFixed.checked = true;
+        if (incHolding) incHolding.checked = true;
+      }
+
+      const replaceRadio = document.querySelector('input[name="tr-charge-mode"][value="replace"]');
+      if (replaceRadio) replaceRadio.checked = true;
+
+      const modal = document.getElementById('transpose-year-modal');
+      if (modal) modal.classList.remove('hidden');
+
+      changeTransposeSourceYear(chosenYear);
+      if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+    }
+
+    function closeTransposeYearModal() {
+      const modal = document.getElementById('transpose-year-modal');
+      if (modal) modal.classList.add('hidden');
+      transposeCtx.reqToken += 1;
+    }
+
+    function changeTransposeSourceYear(yr) {
+      const srcYear = Number(yr) || getDefaultTransposeSourceYear();
+      transposeCtx.sourceYear = srcYear;
+      transposeCtx.localState = readLocalYearPeekState(srcYear);
+      transposeCtx.cloudState = null;
+      transposeCtx.cloudUpdatedAt = '';
+      transposeCtx.cloudError = '';
+      transposeCtx.cloudLoading = false;
+      transposeCtx.origin = transposeCtx.localState ? 'local' : 'cloud';
+      renderTransposeModalUI();
+      if (supabaseClient) {
+        refreshTransposeCloudSource();
+      }
+    }
+
+    function setTransposeOrigin(origin) {
+      transposeCtx.origin = origin === 'cloud' ? 'cloud' : 'local';
+      renderTransposeModalUI();
+    }
+
+    async function refreshTransposeCloudSource() {
+      if (!supabaseClient) {
+        transposeCtx.cloudError = 'Supabase non connecté sur cet appareil.';
+        renderTransposeModalUI();
+        return;
+      }
+      const token = ++transposeCtx.reqToken;
+      const srcYear = transposeCtx.sourceYear;
+      const wsId = 'seyaxo-' + srcYear;
+      transposeCtx.cloudLoading = true;
+      transposeCtx.cloudError = '';
+      renderTransposeModalUI();
+      try {
+        const res = await supabaseClient
+          .from('seyaxo_pilotage')
+          .select('payload, updated_at')
+          .eq('workspace_id', wsId)
+          .maybeSingle();
+        if (token !== transposeCtx.reqToken) return;
+        if (res.error) throw res.error;
+        if (res.data && res.data.payload && Array.isArray(res.data.payload.months) && res.data.payload.months.length === 12) {
+          transposeCtx.cloudState = normalizeStateData(JSON.parse(JSON.stringify(res.data.payload)));
+          transposeCtx.cloudUpdatedAt = res.data.updated_at || '';
+          if (!transposeCtx.localState) {
+            transposeCtx.origin = 'cloud';
+          }
+        } else {
+          transposeCtx.cloudState = null;
+          transposeCtx.cloudError = 'Aucune sauvegarde Cloud trouvée sous "' + wsId + '".';
+        }
+      } catch (err) {
+        if (token !== transposeCtx.reqToken) return;
+        transposeCtx.cloudState = null;
+        transposeCtx.cloudError = 'Lecture Cloud impossible (' + (err.message || 'vérifiez la connexion') + ').';
+      } finally {
+        if (token === transposeCtx.reqToken) {
+          transposeCtx.cloudLoading = false;
+          renderTransposeModalUI();
+        }
+      }
+    }
+
+    function renderTransposeModalUI() {
+      const srcYear = transposeCtx.sourceYear;
+      const tgtBadge = document.getElementById('tr-target-year-badge');
+      if (tgtBadge) tgtBadge.textContent = 'Exercice ' + activeYear;
+
+      document.querySelectorAll('.tr-src-yr').forEach(function (el) { el.textContent = String(srcYear); });
+      document.querySelectorAll('.tr-tgt-yr').forEach(function (el) { el.textContent = String(activeYear); });
+
+      const btnLocal = document.getElementById('tr-origin-local');
+      const btnCloud = document.getElementById('tr-origin-cloud');
+      if (btnLocal && btnCloud) {
+        if (transposeCtx.origin === 'cloud') {
+          btnCloud.className = 'px-2.5 py-1 rounded-lg bg-emerald-700 text-white transition';
+          btnLocal.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        } else {
+          btnLocal.className = 'px-2.5 py-1 rounded-lg bg-slate-900 text-white transition';
+          btnCloud.className = 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+        }
+      }
+
+      const originStatus = document.getElementById('tr-origin-status');
+      const refBtn = document.getElementById('tr-refresh-cloud-btn');
+      if (refBtn) refBtn.classList.toggle('hidden', !supabaseClient);
+      if (originStatus) {
+        if (transposeCtx.cloudLoading) {
+          originStatus.textContent = 'Lecture Supabase seyaxo-' + srcYear + '…';
+        } else if (transposeCtx.origin === 'cloud') {
+          if (transposeCtx.cloudState) {
+            let dtStr = '';
+            if (transposeCtx.cloudUpdatedAt) {
+              try {
+                dtStr = ' (màj ' + new Date(transposeCtx.cloudUpdatedAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ')';
+              } catch (e) {}
+            }
+            originStatus.textContent = 'Cloud seyaxo-' + srcYear + ' prêt' + dtStr;
+          } else {
+            originStatus.textContent = transposeCtx.cloudError || 'Aucune copie Cloud pour ' + srcYear;
+          }
+        } else {
+          originStatus.textContent = transposeCtx.localState
+            ? 'Mémoire locale ' + srcYear + ' trouvée'
+            : 'Aucune copie locale pour ' + srcYear;
+        }
+      }
+
+      const diffWarn = document.getElementById('tr-diff-warning');
+      if (diffWarn) {
+        if (transposeCtx.localState && transposeCtx.cloudState) {
+          const lm = computeTransposeMetrics(transposeCtx.localState);
+          const cm = computeTransposeMetrics(transposeCtx.cloudState);
+          const differs = lm.fixedCount !== cm.fixedCount
+            || Math.abs(lm.fixedHT - cm.fixedHT) > 0.5
+            || lm.roadCount !== cm.roadCount
+            || Math.abs(lm.holdingTotal - cm.holdingTotal) > 0.5;
+          if (differs) {
+            diffWarn.classList.remove('hidden');
+            diffWarn.innerHTML = '⚠ <strong>Deux versions différentes de ' + srcYear + ' détectées :</strong> '
+              + 'Local (' + lm.fixedCount + ' fixes • ' + fmtEUR(lm.fixedHT, 0) + ' HT/m • Holding ' + fmtEUR(lm.holdingTotal, 0) + '/an) '
+              + 'vs Cloud (' + cm.fixedCount + ' fixes • ' + fmtEUR(cm.fixedHT, 0) + ' HT/m • Holding ' + fmtEUR(cm.holdingTotal, 0) + '/an). '
+              + 'Choisissez la bonne source ci-dessus.';
+          } else {
+            diffWarn.classList.add('hidden');
+          }
+        } else {
+          diffWarn.classList.add('hidden');
+        }
+      }
+
+      const srcState = getActiveTransposeSourceState();
+      const srcM = computeTransposeMetrics(srcState);
+      const tgtM = computeTransposeMetrics(state);
+
+      const stFixed = document.getElementById('tr-stats-fixed');
+      const stRoad = document.getElementById('tr-stats-road');
+      const stHold = document.getElementById('tr-stats-holding');
+
+      if (!srcState) {
+        const msgNoSrc = transposeCtx.cloudLoading
+          ? 'Chargement des données ' + srcYear + '…'
+          : 'Donnée ' + srcYear + ' introuvable sur cette source. Essayez l\'autre onglet (Local / Cloud) ou ouvrez d\'abord l\'Exercice ' + srcYear + ' une fois.';
+        if (stFixed) stFixed.textContent = msgNoSrc;
+        if (stRoad) stRoad.textContent = msgNoSrc;
+        if (stHold) stHold.textContent = msgNoSrc;
+      } else {
+        if (stFixed) {
+          stFixed.textContent = 'Source ' + srcYear + ' : ' + srcM.fixedCount + ' ligne(s) (' + srcM.fixedActiveCount + ' active(s)) • '
+            + fmtEUR(srcM.fixedHT, 0) + ' HT/m (' + fmtEUR(srcM.fixedTTC, 0) + ' TTC/m)  |  '
+            + 'Actuel ' + activeYear + ' : ' + tgtM.fixedCount + ' ligne(s) • ' + fmtEUR(tgtM.fixedHT, 0) + ' HT/m';
+        }
+        if (stRoad) {
+          stRoad.textContent = 'Source ' + srcYear + ' : ' + srcM.roadCount + ' ligne(s) (' + srcM.roadActiveCount + ' active(s)) • '
+            + fmtEUR(srcM.roadHT, 0) + ' HT/m (' + fmtEUR(srcM.roadTTC, 0) + ' TTC/m)  |  '
+            + 'Actuel ' + activeYear + ' : ' + tgtM.roadCount + ' ligne(s) • ' + fmtEUR(tgtM.roadHT, 0) + ' HT/m';
+        }
+        if (stHold) {
+          const natShort = srcM.holdingNature === 'cash_transfer' ? 'Trésorerie' : 'Management fees';
+          stHold.textContent = 'Source ' + srcYear + ' (' + natShort + ') : Payan ' + fmtEUR(srcM.holdingPayan, 0)
+            + ' + ACM ' + fmtEUR(srcM.holdingAcm, 0) + ' = ' + fmtEUR(srcM.holdingTotal, 0) + '/an  |  '
+            + 'Actuel ' + activeYear + ' : ' + fmtEUR(tgtM.holdingTotal, 0) + '/an';
+        }
+      }
+
+      const incFixed = Boolean(document.getElementById('tr-inc-fixed') && document.getElementById('tr-inc-fixed').checked);
+      const incRoad = Boolean(document.getElementById('tr-inc-road') && document.getElementById('tr-inc-road').checked);
+      const incHolding = Boolean(document.getElementById('tr-inc-holding') && document.getElementById('tr-inc-holding').checked);
+      const modeWrap = document.getElementById('tr-charge-mode-wrap');
+      const notesWrap = document.getElementById('tr-holding-notes-wrap');
+      if (modeWrap) modeWrap.classList.toggle('hidden', !(incFixed || incRoad));
+      if (notesWrap) notesWrap.classList.toggle('hidden', !incHolding);
+
+      const checkedModeEl = document.querySelector('input[name="tr-charge-mode"]:checked');
+      const chargeMode = checkedModeEl ? checkedModeEl.value : 'replace';
+
+      const extraWarn = document.getElementById('tr-extra-warning');
+      const warnLines = [];
+      if (srcState) {
+        if (incFixed && chargeMode === 'replace' && srcM.fixedCount === 0 && tgtM.fixedCount > 0) {
+          warnLines.push('La source ' + srcYear + ' contient 0 charge fixe : remplacer viderait les ' + tgtM.fixedCount + ' ligne(s) fixes de ' + activeYear + '.');
+        }
+        if (incRoad && chargeMode === 'replace' && srcM.roadCount === 0 && tgtM.roadCount > 0) {
+          warnLines.push('La source ' + srcYear + ' contient 0 frais de route : remplacer viderait les ' + tgtM.roadCount + ' ligne(s) route de ' + activeYear + '.');
+        }
+        if ((incFixed || incRoad) && chargeMode === 'replace') {
+          const srcIds = new Set((srcState.fixedCharges || []).filter(function (c) {
+            if (!c) return false;
+            const isR = c.chargeType === 'road';
+            return (isR && incRoad) || (!isR && incFixed);
+          }).map(function (c) { return c.id; }));
+          const orphanCount = (state.fixedInvoices || []).filter(function (inv) {
+            if (!inv || !inv.recurringChargeId) return false;
+            const isR = inv.chargeType === 'road';
+            const inReplacedCat = (isR && incRoad) || (!isR && incFixed);
+            return inReplacedCat && !srcIds.has(inv.recurringChargeId);
+          }).length;
+          if (orphanCount > 0) {
+            warnLines.push(orphanCount + ' facture(s) réelle(s) déjà saisie(s) sur ' + activeYear + ' étaient liées à une ancienne charge récurrente qui n\'existe plus sous le même identifiant dans ' + srcYear + ' : ces factures seront conservées en mode « Ponctuelle ».');
+          }
+        }
+        if (incHolding && srcM.holdingTotal === 0 && tgtM.holdingTotal > 0) {
+          warnLines.push('La source ' + srcYear + ' a des remontées Holding à 0 €/an : appliquer remettrait les ' + fmtEUR(tgtM.holdingTotal, 0) + ' de ' + activeYear + ' à 0 €.');
+        }
+      }
+      if (extraWarn) {
+        if (warnLines.length) {
+          extraWarn.classList.remove('hidden');
+          extraWarn.innerHTML = warnLines.map(function (w) { return '<div>⚠ ' + escHTML(w) + '</div>'; }).join('');
+        } else {
+          extraWarn.classList.add('hidden');
+          extraWarn.innerHTML = '';
+        }
+      }
+
+      const applyBtn = document.getElementById('tr-apply-btn');
+      const applyLbl = document.getElementById('tr-apply-btn-label');
+      if (applyLbl) applyLbl.textContent = 'Transposer vers ' + activeYear;
+      if (applyBtn) {
+        applyBtn.disabled = !srcState || !(incFixed || incRoad || incHolding);
+      }
+    }
+
+    function applyTransposeFromModal() {
+      const srcState = getActiveTransposeSourceState();
+      const srcYear = transposeCtx.sourceYear;
+      if (!srcState) {
+        showToast('Aucune donnée source ' + srcYear + ' chargée.', 'warning');
+        return;
+      }
+
+      const incFixed = Boolean(document.getElementById('tr-inc-fixed') && document.getElementById('tr-inc-fixed').checked);
+      const incRoad = Boolean(document.getElementById('tr-inc-road') && document.getElementById('tr-inc-road').checked);
+      const incHolding = Boolean(document.getElementById('tr-inc-holding') && document.getElementById('tr-inc-holding').checked);
+      const incNotes = Boolean(document.getElementById('tr-inc-holding-notes') && document.getElementById('tr-inc-holding-notes').checked);
+      const checkedModeEl = document.querySelector('input[name="tr-charge-mode"]:checked');
+      const chargeMode = checkedModeEl ? checkedModeEl.value : 'replace';
+
+      if (!(incFixed || incRoad || incHolding)) {
+        showToast('Cochez au moins un élément à transposer.', 'warning');
+        return;
+      }
+
+      const summaryParts = [];
+      const referencedSupplierIds = new Set();
+
+      // 1. Transposition des charges récurrentes (fixes et/ou route)
+      if (incFixed || incRoad) {
+        const shouldCopyType = function (ch) {
+          if (!ch) return false;
+          return ch.chargeType === 'road' ? incRoad : incFixed;
+        };
+
+        const srcToCopy = (srcState.fixedCharges || []).filter(shouldCopyType);
+        const cloneChargeForTarget = function (ch, usedIds) {
+          const clone = JSON.parse(JSON.stringify(ch));
+          clone.chargeType = ch.chargeType === 'road' ? 'road' : 'fixed';
+          clone.monthlyOverrides = {};
+          // Effacer startMonth s'il pointe hors de l'année cible (ex. 2027-02 -> invisible sur tout 2026)
+          if (clone.startMonth && String(clone.startMonth).slice(0, 4) !== String(activeYear)) {
+            delete clone.startMonth;
+          }
+          if (!clone.id || usedIds.has(clone.id)) {
+            clone.id = 'fx-' + activeYear + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+          }
+          usedIds.add(clone.id);
+          if (clone.supplierId) referencedSupplierIds.add(clone.supplierId);
+          return clone;
+        };
+
+        if (chargeMode === 'replace') {
+          const kept = (state.fixedCharges || []).filter(function (ch) { return !shouldCopyType(ch); });
+          const usedIds = new Set(kept.map(function (ch) { return ch && ch.id; }).filter(Boolean));
+          const clonedList = srcToCopy.map(function (ch) { return cloneChargeForTarget(ch, usedIds); });
+          state.fixedCharges = kept.concat(clonedList);
+
+          const cats = [];
+          if (incFixed) cats.push('fixes');
+          if (incRoad) cats.push('route');
+          summaryParts.push(clonedList.length + ' charge(s) ' + cats.join(' & ') + ' remplacée(s)');
+        } else {
+          const keyOf = function (x) {
+            return normalizeNameKey(x.label || '') + '|' + String(x.entity || '') + '|' + String(x.chargeType === 'road' ? 'road' : 'fixed');
+          };
+          const existingKeys = new Set((state.fixedCharges || []).map(keyOf));
+          const usedIds = new Set((state.fixedCharges || []).map(function (ch) { return ch && ch.id; }).filter(Boolean));
+          let added = 0;
+          srcToCopy.forEach(function (ch) {
+            const k = keyOf(ch);
+            if (!existingKeys.has(k)) {
+              state.fixedCharges.push(cloneChargeForTarget(ch, usedIds));
+              existingKeys.add(k);
+              added += 1;
+            }
+          });
+          summaryParts.push(added + ' charge(s) ajoutée(s)');
+        }
+
+        // Synchroniser uniquement les prestataires référencés par les charges copiées
+        if (referencedSupplierIds.size && Array.isArray(srcState.fixedSuppliers)) {
+          const tgtSupIds = new Set((state.fixedSuppliers || []).map(function (s) { return s && s.id; }));
+          let deletedChanged = false;
+          const delLocal = new Set(loadDeletedFixedSupplierIds());
+          const delState = new Set(Array.isArray(state.deletedSupplierIds) ? state.deletedSupplierIds : []);
+
+          referencedSupplierIds.forEach(function (sid) {
+            if (delLocal.has(sid)) { delLocal.delete(sid); deletedChanged = true; }
+            if (delState.has(sid)) { delState.delete(sid); deletedChanged = true; }
+            if (!tgtSupIds.has(sid)) {
+              const found = srcState.fixedSuppliers.find(function (s) { return s && s.id === sid; });
+              if (found) {
+                state.fixedSuppliers.push(JSON.parse(JSON.stringify(found)));
+                tgtSupIds.add(sid);
+              }
+            }
+          });
+
+          if (deletedChanged) {
+            saveDeletedFixedSupplierIds(Array.from(delLocal));
+            state.deletedSupplierIds = Array.from(delState);
+          }
+        }
+      }
+
+      // 2. Transposition des remontées Holding (Payan & ACM -> SEYAXO)
+      if (incHolding) {
+        normalizeStateData(state);
+        const srcHF = srcState.holdingFlows || {};
+        state.holdingFlows.nature = srcHF.nature === 'cash_transfer' ? 'cash_transfer' : 'management_fees';
+        state.holdingFlows.defaultPayan = Math.max(0, Number(srcHF.defaultPayan) || 0);
+        state.holdingFlows.defaultAcm = Math.max(0, Number(srcHF.defaultAcm) || 0);
+        let totCopiedHF = 0;
+        for (let i = 0; i < 12; i++) {
+          const sm = (srcHF.months && srcHF.months[i]) || { payan: 0, acm: 0, note: '' };
+          const pVal = Math.max(0, Number(sm.payan) || 0);
+          const aVal = Math.max(0, Number(sm.acm) || 0);
+          const keptNote = (state.holdingFlows.months[i] && state.holdingFlows.months[i].note) || '';
+          state.holdingFlows.months[i] = {
+            payan: pVal,
+            acm: aVal,
+            note: incNotes ? (typeof sm.note === 'string' ? sm.note : '') : keptNote
+          };
+          totCopiedHF += pVal + aVal;
+        }
+        summaryParts.push('Holding ' + fmtEUR(totCopiedHF, 0) + '/an');
+      }
+
+      normalizeStateData(state);
+      persistState(true);
+      closeTransposeYearModal();
+      renderAll();
+      showToast('Transposé ' + srcYear + ' → ' + activeYear + ' : ' + summaryParts.join(' • ') + ' (CA, km, salaires et factures réelles intacts).', 'success');
+    }
+
     function importMissingFixedCharges2026() {
-      if (activeYear !== 2027) { showToast('La reprise proposée concerne uniquement 2026 vers 2027.', 'warning'); return; }
-      const raw = localStorage.getItem(getYearStorageKey(2026)); if (!raw) { showToast('Aucune base locale 2026 trouvée.', 'warning'); return; }
-      let source; try { source = normalizeStateData(JSON.parse(raw)); } catch (e) { showToast('Lecture de la base 2026 impossible.', 'error'); return; }
-      const current = state.fixedCharges || [];
-      const keyOf = function (x) { return String(x.label || '').trim().toLowerCase() + '|' + String(x.entity || '') + '|' + String(x.chargeType || 'fixed'); };
-      const candidates = (source.fixedCharges || []).filter(function (x) { return !current.some(function (y) { return keyOf(y) === keyOf(x); }); });
-      const conflicts = (source.fixedCharges || []).filter(function (x) { return current.some(function (y) { return keyOf(y) === keyOf(x) && (Math.abs((Number(y.amount)||0)-(Number(x.amount)||0)) > 0.01 || Number(y.tvaRate||0) !== Number(x.tvaRate||0)); }); });
-      if (conflicts.length) showToast(conflicts.length + ' charge(s) au même intitulé existent déjà avec un montant ou une TVA différents : vérifiez-les manuellement. Aucune ne sera écrasée.', 'warning');
-      if (!candidates.length) { showToast('Aucune charge manquante à importer. Les éventuels écarts ont été signalés.', 'success'); return; }
-      if (!confirm(candidates.length + ' charge(s) absente(s) seront ajoutées à 2027. ' + conflicts.length + ' charge(s) similaire(s) avec des paramètres différents seront laissées intactes pour vérification. Continuer ?')) return;
-      candidates.forEach(function (x) { const clone = JSON.parse(JSON.stringify(x)); clone.id = 'fx-2027-' + Date.now() + '-' + Math.random().toString(36).slice(2,7); clone.monthlyOverrides = {}; state.fixedCharges.push(clone); });
-      persistState(true); renderFixedTab(); renderAll(); showToast(candidates.length + ' charge(s) importée(s) sans écraser 2027.', 'success');
+      openTransposeYearModal(getDefaultTransposeSourceYear(), 'fixed');
     }
 
     function updateInvoiceRecurringHint() {
@@ -7728,6 +8339,7 @@ create policy "seyaxo_public_rw"
       if (cloudRes2026) {
         cloudRes2026.classList.toggle('hidden', activeYear !== 2026);
       }
+      updateTransposeButtons();
       refreshUndoButton();
     }
 
