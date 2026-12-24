@@ -574,6 +574,22 @@
     <!-- =================================================================== -->
     <!-- ONGLET 1 : VUE D'ENSEMBLE ("QU'EST-CE QUI RESTE ?")                 -->
     <!-- =================================================================== -->
+    <!-- Bandeau récupération CA 2026 si tombés à 0 -->
+    <div id="overview-empty-2026-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm text-amber-950">
+        <span class="font-extrabold">Alerte : tous les CA 2026 sont à 0 €.</span>
+        Cliquez sur <strong>Annuler</strong> (dans l'onglet 2, 3 ou 5) pour revenir à l'état local précédent, ou restaurez en 1 clic la <strong>base CA &amp; Km 2026 d'origine (3 139 937 € HT)</strong> — vos charges, factures, prestataires, salaires et flux Holding resteront intacts.
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button type="button" onclick="undoLastChange()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white text-amber-900 border border-amber-300 hover:bg-amber-100 transition">
+          Annuler dernière modif.
+        </button>
+        <button type="button" onclick="restore2026DefaultRevenue()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition">
+          Restaurer CA &amp; Km 2026
+        </button>
+      </div>
+    </div>
+
     <section id="view-overview" class="space-y-6">
 
       <!-- Carte Verdict Principal -->
@@ -804,6 +820,14 @@
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button id="revenue-undo-button" onclick="undoLastChange()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 text-amber-900 hover:bg-amber-200 text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed transition" disabled title="Annuler la dernière modification enregistrée">
+              <i data-lucide="undo-2" class="w-4 h-4"></i>
+              Annuler
+            </button>
+            <button id="btn-restore-2026-ca" onclick="restore2026DefaultRevenue()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition" title="Restaurer uniquement les CA, transports et km 2026 de la base d'origine sans toucher à vos charges, factures, salaires ni flux Holding">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              Restaurer CA 2026
+            </button>
             <button onclick="openQuickImport('ocr')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold shadow-sm transition">
               <i data-lucide="camera" class="w-4 h-4"></i>
               Importer Photo (OCR)
@@ -819,6 +843,25 @@
               <option value="fin">Financière / Autres (Payan)</option>
               <option value="taxi">Taxi (ACM)</option>
             </select>
+          </div>
+        </div>
+
+        <!-- Bandeau d'alerte & récupération 1 clic si les CA 2026 sont à 0 -->
+        <div id="rev-empty-2026-banner" class="hidden mb-4 p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="space-y-1 text-xs sm:text-sm text-amber-950">
+            <div class="font-extrabold flex items-center gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-700 shrink-0"></i>
+              <span>Vos CA 2026 sont actuellement à 0 €</span>
+            </div>
+            <p class="text-xs text-amber-900">
+              Vous pouvez tenter d'abord le bouton <strong>Annuler</strong> (jusqu'à 12 états précédents gardés dans ce navigateur), ou restaurer en 1 clic les <strong>CA &amp; Km 2026 de la base d'origine (3 139 937 € HT / 928 619 km)</strong> sans toucher à vos charges fixes, frais de route, factures, prestataires, salaires ni flux Holding.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="restore2026DefaultRevenue()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-sm transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              Restaurer CA &amp; Km 2026 (base d'origine)
+            </button>
           </div>
         </div>
 
@@ -943,11 +986,11 @@
                   <tbody id="qi-ocr-verify-tbody" class="divide-y divide-slate-100"></tbody>
                 </table>
               </div>
-              <div id="qi-ocr-totals-strip" class="px-4 py-2.5 bg-blue-50/80 border-t border-blue-100 flex flex-wrap items-center justify-between gap-2 text-xs font-bold tabular"></div>
+              <div id="qi-ocr-totals-strip" class="px-4 py-2.5 bg-blue-50/80 border-t border-blue-100 flex flex-col gap-1.5 text-xs font-bold tabular"></div>
             </div>
 
             <details id="qi-raw-text-details" class="hidden text-xs bg-white border border-slate-200 rounded-xl p-3">
-              <summary class="cursor-pointer font-bold text-slate-600">Voir le texte brut lu par l'OCR</summary>
+              <summary class="cursor-pointer font-bold text-slate-600">Voir le texte brut lu par l'OCR <span id="qi-ocr-mode-tag" class="ml-2 text-[10px] font-semibold text-indigo-700"></span></summary>
               <pre id="qi-raw-text-pre" class="mt-2 p-2.5 rounded-lg bg-slate-900 text-emerald-300 text-[11px] overflow-x-auto whitespace-pre-wrap"></pre>
             </details>
           </div>
@@ -1583,6 +1626,10 @@ create policy "seyaxo_public_rw"
                 Importer un fichier JSON
                 <input type="file" accept=".json" onchange="importStateJSON(event)" class="hidden" />
               </label>
+              <button type="button" onclick="restore2026DefaultRevenue()" id="cloud-restore-2026-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 text-emerald-900 text-xs font-bold transition">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                Restaurer CA &amp; Km 2026 (base d'origine)
+              </button>
             </div>
           </div>
         </div>
@@ -1730,10 +1777,64 @@ create policy "seyaxo_public_rw"
       catch (e) { return []; }
     }
 
+    function saveUndoSnapshot(yr, rawSnapshot) {
+      if (!rawSnapshot) return;
+      try {
+        const key = getUndoStorageKey(yr);
+        const history = JSON.parse(localStorage.getItem(key) || '[]');
+        if (!Array.isArray(history)) return;
+        if (history[history.length - 1] !== rawSnapshot) {
+          history.push(rawSnapshot);
+          localStorage.setItem(key, JSON.stringify(history.slice(-12)));
+        }
+      } catch (e) {}
+    }
+
+    function getTotalRevenueHT(st) {
+      if (!st || !Array.isArray(st.months)) return 0;
+      return st.months.reduce(function (sum, m) {
+        if (!m) return sum;
+        return sum
+          + (Number(m.amb && m.amb.ht) || 0)
+          + (Number(m.vsl && m.vsl.ht) || 0)
+          + (Number(m.fin && m.fin.ht) || 0)
+          + (Number(m.taxi && m.taxi.ht) || 0);
+      }, 0);
+    }
+
+    function restore2026DefaultRevenue() {
+      if (activeYear !== 2026) {
+        showToast('Basculez d\'abord sur l\'exercice 2026 pour restaurer ses CA d\'origine.', 'warning');
+        return;
+      }
+      const def = getDefaultState();
+      const defHT = getTotalRevenueHT(def);
+      const curHT = getTotalRevenueHT(state);
+      const msg = curHT > 0
+        ? 'Attention : vos CA 2026 actuels (' + fmtEUR(curHT, 2) + ' HT) seront remplacés par la base d\'origine 2026 (' + fmtEUR(defHT, 2) + ' HT, 928 619 km). Vos charges fixes, frais de route, factures, prestataires, salaires et flux Holding resteront intacts. Vous pourrez annuler via « Annuler ».'
+        : 'Les 12 mois de CA, nombre de transports et kilomètres facturés 2026 seront restaurés depuis la base d\'origine (' + fmtEUR(defHT, 2) + ' HT, 55 876 courses, 928 619 km). Vos charges fixes, frais de route, factures, prestataires, salaires et flux Holding resteront intacts.';
+      openConfirmModal('Restaurer les CA & Km 2026 (base d\'origine) ?', msg, function () {
+        def.months.forEach(function (dm, idx) {
+          if (!state.months[idx]) return;
+          state.months[idx].amb = JSON.parse(JSON.stringify(dm.amb));
+          state.months[idx].vsl = JSON.parse(JSON.stringify(dm.vsl));
+          state.months[idx].fin = JSON.parse(JSON.stringify(dm.fin));
+          state.months[idx].taxi = JSON.parse(JSON.stringify(dm.taxi));
+          state.months[idx].tracking = { startDate: '', endDate: '', daysCovered: 0, daysInMonth: 0, history: [] };
+        });
+        persistState(true);
+        renderAll();
+        showToast('CA & Km 2026 restaurés (' + fmtEUR(defHT, 2) + ' HT) ! Charges, factures et salaires conservés.', 'success');
+      });
+    }
+
     function refreshUndoButton() {
       const available = getUndoHistory().length > 0;
-      const title = available ? 'Annuler la dernière modification enregistrée' : 'Aucune modification précédente à annuler';
-      ['fixed-undo-button', 'holding-undo-button'].forEach(function (id) {
+      const count = getUndoHistory().length;
+      const title = available
+        ? 'Annuler la dernière modification (' + count + ' sauvegarde(s) locale(s) disponible(s))'
+        : 'Aucune modification précédente à annuler';
+      ['fixed-undo-button', 'holding-undo-button', 'revenue-undo-button'].forEach(function (id) {
         const button = document.getElementById(id);
         if (!button) return;
         button.disabled = !available;
@@ -2201,9 +2302,7 @@ create policy "seyaxo_public_rw"
         const nextSnapshot = JSON.stringify(state);
         const previousSnapshot = localStorage.getItem(storageKey);
         if (previousSnapshot && previousSnapshot !== nextSnapshot) {
-          const history = getUndoHistory();
-          history.push(previousSnapshot);
-          localStorage.setItem(getUndoStorageKey(activeYear), JSON.stringify(history.slice(-12)));
+          saveUndoSnapshot(activeYear, previousSnapshot);
         }
         localStorage.setItem(storageKey, nextSnapshot);
         refreshUndoButton();
@@ -2220,12 +2319,27 @@ create policy "seyaxo_public_rw"
     }
 
     function switchYear(newYear) {
-      persistState(true);
-      activeYear = Number(newYear) || 2026;
+      const targetYear = Number(newYear) || 2026;
+      if (targetYear === activeYear) return;
+
+      // Annuler tout timer d'auto-sync en attente avant de changer d'année
+      // pour éviter d'envoyer les données de la NOUVELLE année dans le dossier de l'ANCIENNE !
+      clearTimeout(autoSyncTimer);
+      autoSyncTimer = null;
+      const oldYear = activeYear;
+      const oldWsId = sbConfig.workspaceId || ('seyaxo-' + oldYear);
+      const oldSnapshot = JSON.parse(JSON.stringify(state));
+      persistState(false);
+      if (supabaseClient && sbConfig.autoSync && oldWsId.endsWith('-' + oldYear)) {
+        pushStateToSupabase(true, oldWsId, oldSnapshot);
+      }
+
+      activeYear = targetYear;
       localStorage.setItem(ACTIVE_YEAR_KEY, String(activeYear));
       state = loadLocalState(activeYear, false);
 
-      if (!sbConfig.workspaceId || /^(seyaxo|almae)-20\d\d$/.test(sbConfig.workspaceId)) {
+      const trimmedWs = String(sbConfig.workspaceId || '').trim();
+      if (!trimmedWs || /^(seyaxo|almae)-20\d\d$/.test(trimmedWs)) {
         sbConfig.workspaceId = 'seyaxo-' + activeYear;
         const wsInput = document.getElementById('sb-workspace');
         if (wsInput) wsInput.value = sbConfig.workspaceId;
@@ -2242,10 +2356,18 @@ create policy "seyaxo_public_rw"
     }
 
     function clearCurrentYearRevenue() {
+      const targetYear = activeYear;
       openConfirmModal(
-        'Vider les CA & Km de ' + activeYear + ' ?',
-        'Les CA et kilomètres de ' + activeYear + ' seront remis à 0 pour votre saisie réelle mois par mois. Vos charges fixes (32 000 €/mois), vos frais de route (32 000 €/mois), vos salaires et votre exercice 2026 resteront intacts.',
+        'Vider les CA & Km de ' + targetYear + ' ?',
+        'Les CA et kilomètres de ' + targetYear + ' seront remis à 0 pour votre saisie réelle mois par mois. Vos charges fixes, frais de route, salaires et les autres exercices resteront intacts.',
         function () {
+          if (targetYear === 2026) {
+            const check = prompt('Sécurité anti-erreur : pour vider l\'exercice historique 2026, tapez exactement EFFACER 2026 :');
+            if (check !== 'EFFACER 2026') {
+              showToast('Annulé : les CA 2026 sont conservés.', 'info');
+              return;
+            }
+          }
           state.months.forEach(function (m) {
             m.amb = { nb: 0, ht: 0, ttc: 0, km: 0 };
             m.vsl = { nb: 0, ht: 0, ttc: 0, km: 0 };
@@ -2254,7 +2376,7 @@ create policy "seyaxo_public_rw"
           });
           persistState(true);
           renderAll();
-          showToast('CA & Km de ' + activeYear + ' remis à 0 (charges conservées).');
+          showToast('CA & Km de ' + targetYear + ' remis à 0 (charges conservées).');
         }
       );
     }
@@ -3208,6 +3330,7 @@ create policy "seyaxo_public_rw"
       fin: { nb: 0, ht: 0, ttc: 0, km: 0, found: false },
       taxi: { nb: 0, ht: 0, ttc: 0, km: 0, found: false }
     };
+    let ocrExpectedTotals = { found: false, nb: 0, ht: 0, ttc: 0, km: 0 };
     let tesseractLoadPromise = null;
 
     function openPhotoImportShortcut() {
@@ -3382,29 +3505,84 @@ create policy "seyaxo_public_rw"
           const img = new Image();
           img.onerror = function () { reject(new Error('Format image non pris en charge par ce navigateur.')); };
           img.onload = function () {
-            // Agrandissement + contraste doux + bordure blanche pour maximiser la précision OCR sur les tableaux
-            const targetScale = img.width < 1600 ? Math.min(2.6, 2200 / Math.max(1, img.width)) : 1.4;
-            const pad = 28;
-            const w = Math.round(img.width * targetScale);
-            const h = Math.round(img.height * targetScale);
+            // Mise à l'échelle optimale pour Tesseract (hauteur de caractère ~22-30 px, plafonné pour iPhone/Safari)
+            let targetScale = img.width < 1800 ? Math.min(2.6, 3200 / Math.max(1, img.width)) : 1.5;
+            let w = Math.round(img.width * targetScale);
+            let h = Math.round(img.height * targetScale);
+            const maxPixels = 8000000;
+            if (w * h > maxPixels) {
+              const shrink = Math.sqrt(maxPixels / (w * h));
+              w = Math.max(1, Math.round(w * shrink));
+              h = Math.max(1, Math.round(h * shrink));
+            }
+            const pad = 32;
             const canvas = document.createElement('canvas');
             canvas.width = w + pad * 2;
             canvas.height = h + pad * 2;
             const ctx = canvas.getContext('2d');
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(img, pad, pad, w, h);
 
             try {
               const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
               const d = imgData.data;
-              for (let i = 0; i < d.length; i += 4) {
-                const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                // Contraste renforcé pour séparer texte sombre et lignes de grille claires
-                let v = (gray - 150) * 1.45 + 150;
-                if (v > 235) v = 255;
-                if (v < 0) v = 0;
-                d[i] = d[i + 1] = d[i + 2] = v;
+              const cw = canvas.width;
+              const gray = new Float32Array(w * h);
+              const hist = new Uint32Array(256);
+
+              for (let y = 0; y < h; y++) {
+                const rowBase = (y + pad) * cw;
+                const gBase = y * w;
+                for (let x = 0; x < w; x++) {
+                  const idx = (rowBase + x + pad) * 4;
+                  const gv = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
+                  gray[gBase + x] = gv;
+                  hist[Math.max(0, Math.min(255, Math.round(gv)))] += 1;
+                }
+              }
+
+              // Estimation du niveau de fond (80e percentile) pour gérer captures écran et photos mobiles sombres
+              let acc = 0, p80 = 255;
+              const targetCount = w * h * 0.8;
+              for (let v = 0; v < 256; v++) {
+                acc += hist[v];
+                if (acc >= targetCount) { p80 = v; break; }
+              }
+
+              const isCleanScreenshot = p80 >= 225;
+              const center = isCleanScreenshot ? 165 : Math.max(60, Math.min(180, p80 * 0.72));
+              const factor = isCleanScreenshot ? 1.9 : 1.55;
+              const whiteCut = isCleanScreenshot ? 230 : Math.max(185, p80 - 15);
+
+              for (let y = 0; y < h; y++) {
+                const gBase = y * w;
+                let sum = 0, sumSq = 0, nonWhite = 0;
+                for (let x = 0; x < w; x++) {
+                  const gv = gray[gBase + x];
+                  sum += gv;
+                  sumSq += gv * gv;
+                  if (gv < 245) nonWhite += 1;
+                }
+                const mean = sum / w;
+                const variance = Math.max(0, (sumSq / w) - mean * mean);
+                const std = Math.sqrt(variance);
+                // Suppression uniquement des lignes de grille horizontales uniformes (std faible = pas de texte)
+                const isBorderLine = (nonWhite / w) > 0.70 && std < 18;
+
+                const rowBase = (y + pad) * cw;
+                for (let x = 0; x < w; x++) {
+                  const idx = (rowBase + x + pad) * 4;
+                  let v = 255;
+                  if (!isBorderLine) {
+                    v = (gray[gBase + x] - center) * factor + center;
+                    if (v > whiteCut) v = 255;
+                    else if (v < 0) v = 0;
+                  }
+                  d[idx] = d[idx + 1] = d[idx + 2] = v;
+                }
               }
               ctx.putImageData(imgData, 0, 0);
             } catch (e) {}
@@ -3420,21 +3598,181 @@ create policy "seyaxo_public_rw"
       });
     }
 
-    function parseOCRLineValues(afterActivityStr) {
-      const cleaned = String(afterActivityStr || '')
+    function cleanOCRNumericText(raw) {
+      return String(raw || '')
         .replace(/[\u00a0\u202f]/g, ' ')
-        .replace(/[|;\t]/g, '  ')
+        .replace(/([\d.,])\s*[€$£]+/g, '$1')
+        .replace(/([.,]\d{2})\s*[eEcC]\b/g, '$1')
+        .replace(/\bkm\b/gi, '')
+        .replace(/[€$£|;]+/g, ' ')
         .replace(/O(?=\d)/g, '0')
-        .replace(/(\d)O/g, '$10');
+        .replace(/(\d)[Oo]/g, '$10')
+        .replace(/(\d)[lI](?=\d)/g, '$11')
+        .replace(/\b[lI](?=\d{1,2}\b)/g, '1')
+        .replace(/['’]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
 
-      // 1. Repérer les montants avec 2 décimales (CA HT & CA TTC)
-      const decRegex = /\d{1,3}(?:[\s.'’]\d{3})*[.,]\d{2}|\d+[.,]\d{2}/g;
+    function parseFrenchNumber(raw) {
+      if (raw == null) return NaN;
+      let cleaned = cleanOCRNumericText(raw).replace(/\s+/g, '');
+      if (!cleaned || !/\d/.test(cleaned)) return NaN;
+      // Si point ET virgule présents (ex. 135.334,12 ou 135,334.12), le dernier est le séparateur décimal
+      const lastComma = cleaned.lastIndexOf(',');
+      const lastDot = cleaned.lastIndexOf('.');
+      if (lastComma !== -1 && lastDot !== -1) {
+        if (lastComma > lastDot) {
+          cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+        } else {
+          cleaned = cleaned.replace(/,/g, '');
+        }
+      } else if (lastComma !== -1) {
+        cleaned = cleaned.replace(',', '.');
+      } else if (lastDot !== -1) {
+        // Ex. 135.334 (milliers sans décimales) vs 135.33 (décimales)
+        const parts = cleaned.split('.');
+        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3 && /^\d{1,3}$/.test(parts[0]))) {
+          cleaned = cleaned.replace(/\./g, '');
+        }
+      }
+      // Retirer les éventuels caractères non numériques résiduels
+      cleaned = cleaned.replace(/[^\d.-]/g, '');
+      const val = parseFloat(cleaned);
+      return isNaN(val) ? NaN : val;
+    }
+
+    function isLikelyValidVATPair(htVal, ttcVal) {
+      if (!(htVal > 0 && ttcVal > 0)) return false;
+      const rates = [0, 0.055, 0.10, 0.20];
+      for (let i = 0; i < rates.length; i++) {
+        const expected = htVal * (1 + rates[i]);
+        const tol = Math.max(1.5, ttcVal * 0.005);
+        if (Math.abs(expected - ttcVal) <= tol) return true;
+      }
+      return false;
+    }
+
+    // Corrige automatiquement le cas où « Nb transports » et « Total HT » se retrouvent collés
+    // (ex. "1 352 135 334,12" face à TTC "135 334,12" -> nb=1352, ht=135334.12)
+    function splitGluedNbAndHT(nbCandidate, htRawStr, ttcVal) {
+      const htVal = parseFrenchNumber(htRawStr);
+      if (!(ttcVal > 0 && htVal > ttcVal * 1.05)) {
+        return { nb: nbCandidate, ht: htVal, fixed: false };
+      }
+
+      const cleanedHT = cleanOCRNumericText(htRawStr);
+      const groups = cleanedHT.split(/[\s.]+/).filter(Boolean);
+      if (groups.length < 2) {
+        return { nb: nbCandidate, ht: htVal, fixed: false };
+      }
+
+      // Concaténer un éventuel fragment de nbAlreadylu devant le premier groupe (ex. nb=1 + "352 135 334,12")
+      const prefixBase = (nbCandidate > 0 ? String(Math.round(nbCandidate)) : '');
+      let best = null;
+      let fallbackBest = null;
+
+      for (let k = 1; k < groups.length; k++) {
+        const leftDigits = (prefixBase + groups.slice(0, k).join('')).replace(/\D/g, '');
+        const rightStr = groups.slice(k).join(' ');
+        const candHT = parseFrenchNumber(rightStr);
+        const candNb = leftDigits ? parseInt(leftDigits, 10) : 0;
+        if (!(candHT > 0) || isNaN(candNb)) continue;
+
+        if (isLikelyValidVATPair(candHT, ttcVal)) {
+          // Privilégier l'écart TVA le plus précis (ex. 0 % exact pour Ambulance, 10 % exact pour VSL/Taxi)
+          const minErr = Math.min(
+            Math.abs(candHT - ttcVal),
+            Math.abs(candHT * 1.055 - ttcVal),
+            Math.abs(candHT * 1.10 - ttcVal),
+            Math.abs(candHT * 1.20 - ttcVal)
+          );
+          if (!best || minErr < best.err) {
+            best = { nb: candNb, ht: candHT, err: minErr, fixed: true };
+          }
+        } else if (candHT <= ttcVal + 0.05 && candHT >= ttcVal * 0.75) {
+          if (!fallbackBest || candHT > fallbackBest.ht) {
+            fallbackBest = { nb: candNb, ht: candHT, fixed: true };
+          }
+        }
+      }
+
+      if (best) return { nb: best.nb, ht: best.ht, fixed: true };
+      if (fallbackBest) return fallbackBest;
+      return { nb: nbCandidate, ht: htVal, fixed: false };
+    }
+
+    function sanitizeParsedRow(row, htRawStr) {
+      if (!row) return row;
+      if (row.ttc > 0 && row.ht > row.ttc * 1.05 && htRawStr) {
+        const split = splitGluedNbAndHT(row.nb, htRawStr, row.ttc);
+        if (split.fixed) {
+          row.nb = split.nb;
+          row.ht = split.ht;
+        }
+      }
+      return row;
+    }
+
+    function extractNumericCellsFromList(cellTexts) {
+      const cleaned = [];
+      for (let i = 0; i < cellTexts.length; i++) {
+        const c = cleanOCRNumericText(cellTexts[i]);
+        if (!c || !/\d/.test(c)) continue;
+        cleaned.push(c);
+      }
+      return cleaned;
+    }
+
+    function detectActivityKey(rawText) {
+      const norm = String(rawText || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      let m = null;
+      if ((m = norm.match(/ambulan[a-z]*/))) return { key: 'amb', match: m };
+      if ((m = norm.match(/\bv[s5][l1i]\b/))) return { key: 'vsl', match: m };
+      if ((m = norm.match(/\btax[i1l]\b/))) return { key: 'taxi', match: m };
+      if ((m = norm.match(/financ[a-z]*/))) return { key: 'fin', match: m };
+      // Ligne Totaux (exclure les en-têtes contenant "Total HT" / "Total TTC" / "Distance")
+      if (!/type de fact|mois du|distance/.test(norm) && (m = norm.match(/\btot(?:aux|al)\b/))) {
+        return { key: 'tot', match: m };
+      }
+      return null;
+    }
+
+    function parseOCRLineValues(afterActivityStr) {
+      const raw = String(afterActivityStr || '').replace(/[\u00a0\u202f]/g, ' ');
+
+      // 1. Si séparateurs de colonnes clairs (|, tab, ; ou au moins 2 espaces consécutifs), découper par colonne
+      if (/\s{2,}|[|;\t]/.test(raw)) {
+        const rawCells = raw.split(/\s{2,}|[|;\t]+/);
+        const numCells = extractNumericCellsFromList(rawCells);
+        if (numCells.length >= 3) {
+          const nbRaw = parseFrenchNumber(numCells[0]);
+          const htStr = numCells[1];
+          const htRaw = parseFrenchNumber(htStr);
+          const ttcRaw = parseFrenchNumber(numCells[2]);
+          const kmRaw = numCells.length >= 4 ? parseFrenchNumber(numCells[3]) : 0;
+          if (!isNaN(htRaw) && !isNaN(ttcRaw)) {
+            const row = {
+              nb: isNaN(nbRaw) ? 0 : Math.round(nbRaw),
+              ht: htRaw,
+              ttc: ttcRaw,
+              km: isNaN(kmRaw) ? 0 : Math.round(kmRaw)
+            };
+            return sanitizeParsedRow(row, htStr);
+          }
+        }
+      }
+
+      const cleaned = cleanOCRNumericText(raw);
+
+      // 2. Repérer les montants avec 2 décimales (CA HT & CA TTC)
+      const decRegex = /\d{1,3}(?:[\s.]\d{3})*[.,]\d{2}|\d+[.,]\d{2}/g;
       const decMatches = [];
       let m;
       while ((m = decRegex.exec(cleaned)) !== null) {
-        const val = parseFrenchNumber(m[0].replace(/['’]/g, ''));
+        const val = parseFrenchNumber(m[0]);
         if (!isNaN(val)) {
-          decMatches.push({ val: val, start: m.index, end: m.index + m[0].length });
+          decMatches.push({ raw: m[0], val: val, start: m.index, end: m.index + m[0].length });
         }
       }
 
@@ -3445,41 +3783,319 @@ create policy "seyaxo_public_rw"
         // Nombre de transports : dernier entier AVANT le CA HT
         const beforeHT = cleaned.slice(0, htM.start);
         const beforeInts = beforeHT.match(/\d{1,3}(?:[\s.]\d{3})+|\d+/g) || [];
-        const nbVal = beforeInts.length ? Math.round(parseFrenchNumber(beforeInts[beforeInts.length - 1])) : 0;
+        let nbVal = beforeInts.length ? Math.round(parseFrenchNumber(beforeInts[beforeInts.length - 1])) : 0;
+        let htVal = htM.val;
 
-        // Kilomètres facturés : premier entier APRÈS le CA TTC (en ignorant €, C, E, km)
-        const afterTTC = cleaned.slice(ttcM.end).replace(/[€$£]/g, ' ');
+        // Garde-fou décisif : si Nb transports a été absorbé dans Total HT (ex. "1 352 135 334,12" face à TTC "135 334,12")
+        if (ttcM.val > 0 && htVal > ttcM.val * 1.05) {
+          const split = splitGluedNbAndHT(nbVal, htM.raw, ttcM.val);
+          if (split.fixed) {
+            nbVal = split.nb;
+            htVal = split.ht;
+          }
+        }
+
+        // Kilomètres facturés : premier entier APRÈS le CA TTC
+        const afterTTC = cleaned.slice(ttcM.end);
         const afterInts = afterTTC.match(/\d{1,3}(?:[\s.]\d{3})+|\d+/g) || [];
         const kmVal = afterInts.length ? Math.round(parseFrenchNumber(afterInts[0])) : 0;
 
         return {
           nb: isNaN(nbVal) ? 0 : nbVal,
-          ht: htM.val,
+          ht: htVal,
           ttc: ttcM.val,
           km: isNaN(kmVal) ? 0 : kmVal
         };
       }
 
-      // 2. Repli si les montants sont arrondis sans décimales
+      // 3. Repli si les montants sont arrondis sans décimales
       const allNums = (cleaned.match(/\d{1,3}(?:[\s]\d{3})*(?:[.,]\d+)?|\d+(?:[.,]\d+)?/g) || [])
         .map(parseFrenchNumber)
         .filter(function (v) { return !isNaN(v); });
       if (allNums.length >= 3) {
-        return {
+        const row = {
           nb: Math.round(allNums[0] || 0),
           ht: allNums[1] || 0,
           ttc: allNums[2] || 0,
           km: Math.round(allNums[3] || 0)
         };
+        return row;
       }
       return null;
+    }
+
+    function extractWordsFromOcrData(data) {
+      if (!data) return [];
+      const out = [];
+      const pushWord = function (txt, x0, y0, x1, y1, conf) {
+        const clean = String(txt || '').trim();
+        if (!clean || /^[\|│┃_—–]+$/.test(clean)) return;
+        const w = x1 - x0;
+        const h = y1 - y0;
+        if (w <= 0 || h <= 0) return;
+        out.push({
+          text: clean,
+          x0: x0,
+          y0: y0,
+          x1: x1,
+          y1: y1,
+          cx: (x0 + x1) / 2,
+          cy: (y0 + y1) / 2,
+          h: h,
+          conf: Number(conf) || 0
+        });
+      };
+
+      if (Array.isArray(data.words) && data.words.length) {
+        data.words.forEach(function (w) {
+          if (w && w.bbox) {
+            pushWord(w.text, w.bbox.x0, w.bbox.y0, w.bbox.x1, w.bbox.y1, w.confidence);
+          }
+        });
+        if (out.length) return out;
+      }
+
+      if (Array.isArray(data.blocks) && data.blocks.length) {
+        data.blocks.forEach(function (bl) {
+          (bl.paragraphs || []).forEach(function (p) {
+            (p.lines || []).forEach(function (ln) {
+              (ln.words || []).forEach(function (w) {
+                if (w && w.bbox) {
+                  pushWord(w.text, w.bbox.x0, w.bbox.y0, w.bbox.x1, w.bbox.y1, w.confidence);
+                }
+              });
+            });
+          });
+        });
+        if (out.length) return out;
+      }
+
+      if (typeof data.tsv === 'string' && data.tsv.trim()) {
+        const tsvLines = data.tsv.split(/\r?\n/);
+        for (let i = 1; i < tsvLines.length; i++) {
+          const cols = tsvLines[i].split('\t');
+          if (cols.length >= 12 && cols[0] === '5') {
+            const left = Number(cols[6]);
+            const top = Number(cols[7]);
+            const width = Number(cols[8]);
+            const height = Number(cols[9]);
+            const conf = Number(cols[10]);
+            const text = cols.slice(11).join(' ');
+            pushWord(text, left, top, left + width, top + height, conf);
+          }
+        }
+      }
+      return out;
+    }
+
+    function mapCellsToHeaderAnchors(numCells, anchors) {
+      if (!anchors) return null;
+      const slots = ['nb', 'ht', 'ttc', 'km'];
+      const available = slots.filter(function (k) { return Number.isFinite(anchors[k]); });
+      if (available.length < 3 || !numCells.length) return null;
+      const out = { nb: 0, ht: 0, ttc: 0, km: 0, htRaw: '' };
+      const used = {};
+      numCells.forEach(function (cell) {
+        let bestKey = null;
+        let bestDist = Infinity;
+        available.forEach(function (k) {
+          if (used[k]) return;
+          const dist = Math.abs(cell.x1 - anchors[k]);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestKey = k;
+          }
+        });
+        if (bestKey) {
+          used[bestKey] = true;
+          const val = parseFrenchNumber(cell.text);
+          if (!isNaN(val)) {
+            if (bestKey === 'nb' || bestKey === 'km') out[bestKey] = Math.round(val);
+            else {
+              out[bestKey] = val;
+              if (bestKey === 'ht') out.htRaw = cell.text;
+            }
+          }
+        }
+      });
+      return out;
+    }
+
+    // Parseur géométrique par coordonnées pixel (insensible au nombre de chiffres entre colonnes !)
+    function parseOCRWordsByGeometry(words) {
+      if (!Array.isArray(words) || words.length < 4) return null;
+
+      const heights = words.map(function (w) { return w.h; }).sort(function (a, b) { return a - b; });
+      const medH = heights[Math.floor(heights.length / 2)] || 16;
+      const rowTol = Math.max(8, medH * 0.65);
+      const cellGap = Math.max(18, medH * 2.0);
+
+      // 1. Regrouper les mots par ligne horizontale
+      const sorted = words.slice().sort(function (a, b) { return a.cy - b.cy || a.x0 - b.x0; });
+      const rows = [];
+      sorted.forEach(function (w) {
+        let target = null;
+        let bestDy = Infinity;
+        for (let i = rows.length - 1; i >= Math.max(0, rows.length - 4); i--) {
+          const dy = Math.abs(w.cy - rows[i].cy);
+          if (dy <= rowTol && dy < bestDy) {
+            bestDy = dy;
+            target = rows[i];
+          }
+        }
+        if (target) {
+          target.words.push(w);
+          const n = target.words.length;
+          target.cy = ((target.cy * (n - 1)) + w.cy) / n;
+        } else {
+          rows.push({ cy: w.cy, words: [w] });
+        }
+      });
+
+      // 2. Découper chaque ligne en cellules visuelles selon l'écart horizontal entre mots
+      const rowCellsList = rows.map(function (r) {
+        const ws = r.words.slice().sort(function (a, b) { return a.x0 - b.x0; });
+        const cells = [];
+        ws.forEach(function (w) {
+          const prev = cells[cells.length - 1];
+          if (prev && (w.x0 - prev.x1) <= cellGap) {
+            prev.text += ' ' + w.text;
+            prev.x1 = Math.max(prev.x1, w.x1);
+            prev.cx = (prev.x0 + prev.x1) / 2;
+          } else {
+            cells.push({ text: w.text, x0: w.x0, x1: w.x1, cx: w.cx, cy: w.cy });
+          }
+        });
+        return cells;
+      });
+
+      // 3. Repérer les positions X des colonnes dans la ligne d'en-tête (si présente)
+      let headerAnchors = null;
+      rowCellsList.forEach(function (cells) {
+        const fullNorm = cells.map(function (c) { return c.text; }).join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (/\bht\b/.test(fullNorm) && /\bttc\b/.test(fullNorm)) {
+          const anc = {};
+          cells.forEach(function (c) {
+            const cn = c.text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            if (/transport|\bnb\b/.test(cn) && !anc.nb) anc.nb = c.x1;
+            if (/\bht\b/.test(cn) && !anc.ht) anc.ht = c.x1;
+            if (/\bttc\b/.test(cn) && !anc.ttc) anc.ttc = c.x1;
+            if (/distance|\bkm\b/.test(cn) && !anc.km) anc.km = c.x1;
+          });
+          if (anc.ht && anc.ttc) headerAnchors = anc;
+        }
+      });
+
+      const result = {
+        mode: 'colonnes géométriques',
+        detectedMonthIdx: -1,
+        foundCount: 0,
+        expectedTotals: { found: false, nb: 0, ht: 0, ttc: 0, km: 0 },
+        rows: {
+          amb: { nb: 0, ht: 0, ttc: 0, km: 0, found: false },
+          vsl: { nb: 0, ht: 0, ttc: 0, km: 0, found: false },
+          fin: { nb: 0, ht: 0, ttc: 0, km: 0, found: false },
+          taxi: { nb: 0, ht: 0, ttc: 0, km: 0, found: false }
+        }
+      };
+
+      rowCellsList.forEach(function (cells) {
+        const fullLine = cells.map(function (c) { return c.text; }).join('  ');
+        if (result.detectedMonthIdx === -1) {
+          const dm = detectMonthIndex(fullLine);
+          if (dm >= 0) result.detectedMonthIdx = dm;
+        }
+
+        // Chercher la cellule qui contient l'activité ou Totaux
+        let actInfo = null;
+        let actCellIdx = -1;
+        for (let ci = 0; ci < cells.length; ci++) {
+          const info = detectActivityKey(cells[ci].text);
+          if (info) {
+            // Vérifier sur la ligne complète qu'on n'est pas sur la ligne d'en-tête
+            if (info.key === 'tot' && /type de fact|mois du|distance/.test(fullLine.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) {
+              continue;
+            }
+            actInfo = info;
+            actCellIdx = ci;
+            break;
+          }
+        }
+        if (!actInfo) return;
+
+        // Cellules numériques strictement à droite du libellé d'activité
+        const rightCells = [];
+        const actCell = cells[actCellIdx];
+        const actEndNorm = actCell.text.slice(actInfo.match.index + actInfo.match[0].length);
+        if (/\d/.test(actEndNorm)) {
+          rightCells.push({ text: actEndNorm, x0: actCell.x0, x1: actCell.x1, cx: actCell.cx });
+        }
+        for (let ci = actCellIdx + 1; ci < cells.length; ci++) {
+          rightCells.push(cells[ci]);
+        }
+
+        const numCells = rightCells.filter(function (c) {
+          const cleaned = cleanOCRNumericText(c.text);
+          return cleaned && /\d/.test(cleaned);
+        });
+
+        let vals = null;
+        if (numCells.length === 4) {
+          const nbRaw = parseFrenchNumber(numCells[0].text);
+          const htStr = numCells[1].text;
+          const htRaw = parseFrenchNumber(htStr);
+          const ttcRaw = parseFrenchNumber(numCells[2].text);
+          const kmRaw = parseFrenchNumber(numCells[3].text);
+          if (!isNaN(htRaw) && !isNaN(ttcRaw)) {
+            vals = sanitizeParsedRow({
+              nb: isNaN(nbRaw) ? 0 : Math.round(nbRaw),
+              ht: htRaw,
+              ttc: ttcRaw,
+              km: isNaN(kmRaw) ? 0 : Math.round(kmRaw)
+            }, htStr);
+          }
+        } else if (numCells.length >= 2 && headerAnchors) {
+          const mapped = mapCellsToHeaderAnchors(numCells, headerAnchors);
+          if (mapped && (mapped.ht > 0 || mapped.ttc > 0)) {
+            vals = sanitizeParsedRow({
+              nb: mapped.nb,
+              ht: mapped.ht,
+              ttc: mapped.ttc,
+              km: mapped.km
+            }, mapped.htRaw);
+          }
+        }
+
+        if (!vals) {
+          const fallbackStr = numCells.map(function (c) { return c.text; }).join('  ');
+          vals = parseOCRLineValues(fallbackStr);
+        }
+
+        if (!vals) return;
+        if (actInfo.key === 'tot') {
+          result.expectedTotals = { found: true, nb: vals.nb, ht: vals.ht, ttc: vals.ttc, km: vals.km };
+        } else {
+          result.rows[actInfo.key] = {
+            nb: vals.nb,
+            ht: vals.ht,
+            ttc: vals.ttc,
+            km: vals.km,
+            found: true
+          };
+          result.foundCount += 1;
+        }
+      });
+
+      return result.foundCount > 0 ? result : null;
     }
 
     function parseOCRTextSmart(rawText) {
       const lines = String(rawText || '').split(/\r?\n/);
       const result = {
+        mode: 'texte',
         detectedMonthIdx: -1,
         foundCount: 0,
+        expectedTotals: { found: false, nb: 0, ht: 0, ttc: 0, km: 0 },
         rows: {
           amb: { nb: 0, ht: 0, ttc: 0, km: 0, found: false },
           vsl: { nb: 0, ht: 0, ttc: 0, km: 0, found: false },
@@ -3497,27 +4113,27 @@ create policy "seyaxo_public_rw"
           if (dm >= 0) result.detectedMonthIdx = dm;
         }
 
-        const norm = line.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-        let actKey = null;
-        let actMatch = null;
-        if ((actMatch = norm.match(/ambulan[a-z]*/))) actKey = 'amb';
-        else if ((actMatch = norm.match(/\bv[s5][l1i]\b/))) actKey = 'vsl';
-        else if ((actMatch = norm.match(/\btax[i1l]\b/))) actKey = 'taxi';
-        else if ((actMatch = norm.match(/financ[a-z]*/))) actKey = 'fin';
+        const actInfo = detectActivityKey(line);
+        if (!actInfo) return;
 
-        if (!actKey || !actMatch) return;
+        const normLine = line.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (actInfo.key === 'tot' && /type de fact|mois du|distance/.test(normLine)) return;
 
-        const afterAct = line.slice(actMatch.index + actMatch[0].length);
+        const afterAct = line.slice(actInfo.match.index + actInfo.match[0].length);
         const vals = parseOCRLineValues(afterAct);
         if (vals) {
-          result.rows[actKey] = {
-            nb: vals.nb,
-            ht: vals.ht,
-            ttc: vals.ttc,
-            km: vals.km,
-            found: true
-          };
-          result.foundCount += 1;
+          if (actInfo.key === 'tot') {
+            result.expectedTotals = { found: true, nb: vals.nb, ht: vals.ht, ttc: vals.ttc, km: vals.km };
+          } else {
+            result.rows[actInfo.key] = {
+              nb: vals.nb,
+              ht: vals.ht,
+              ttc: vals.ttc,
+              km: vals.km,
+              found: true
+            };
+            result.foundCount += 1;
+          }
         }
       });
 
@@ -3535,11 +4151,12 @@ create policy "seyaxo_public_rw"
       const badgeEl = document.getElementById('qi-ocr-detect-badge');
       const rawDetails = document.getElementById('qi-raw-text-details');
       const rawPre = document.getElementById('qi-raw-text-pre');
+      const modeTag = document.getElementById('qi-ocr-mode-tag');
 
       try {
         if (emptyHint) emptyHint.classList.add('hidden');
         if (progWrap) progWrap.classList.remove('hidden');
-        if (statusEl) statusEl.textContent = 'Amélioration de la netteté de la capture...';
+        if (statusEl) statusEl.textContent = 'Nettoyage des lignes de grille & amélioration...';
         if (pctEl) pctEl.textContent = '10 %';
         if (barEl) barEl.style.width = '10%';
 
@@ -3554,26 +4171,64 @@ create policy "seyaxo_public_rw"
         if (barEl) barEl.style.width = '20%';
 
         const Tesseract = await loadTesseractLib();
-        const ocrRes = await Tesseract.recognize(imgs.processedDataUrl, 'fra', {
-          logger: function (m) {
-            if (!m || !statusEl) return;
-            if (m.status === 'recognizing text') {
-              const p = Math.round(25 + (m.progress || 0) * 75);
-              statusEl.textContent = 'Lecture des chiffres de votre tableau...';
-              if (pctEl) pctEl.textContent = p + ' %';
-              if (barEl) barEl.style.width = p + '%';
-            } else if (m.status === 'loading language traineddata') {
-              statusEl.textContent = 'Téléchargement dictionnaire français (1re fois uniquement)...';
+        const ocrLogger = function (m) {
+          if (!m || !statusEl) return;
+          if (m.status === 'recognizing text') {
+            const p = Math.round(25 + (m.progress || 0) * 75);
+            statusEl.textContent = 'Analyse des colonnes et chiffres du tableau...';
+            if (pctEl) pctEl.textContent = p + ' %';
+            if (barEl) barEl.style.width = p + '%';
+          } else if (m.status === 'loading language traineddata') {
+            statusEl.textContent = 'Téléchargement dictionnaire français (1re fois uniquement)...';
+          }
+        };
+
+        let ocrRes = null;
+        if (typeof Tesseract.createWorker === 'function') {
+          let worker = null;
+          try {
+            worker = await Tesseract.createWorker('fra', 1, { logger: ocrLogger });
+            await worker.setParameters({
+              tessedit_pageseg_mode: '6',
+              preserve_interword_spaces: '1'
+            });
+            ocrRes = await worker.recognize(imgs.processedDataUrl, {}, { text: true, blocks: true, tsv: true });
+          } catch (workerErr) {
+            console.warn('Repli sur Tesseract.recognize standard:', workerErr);
+            ocrRes = await Tesseract.recognize(imgs.processedDataUrl, 'fra', { logger: ocrLogger });
+          } finally {
+            if (worker) {
+              try { await worker.terminate(); } catch (e) {}
             }
           }
-        });
+        } else {
+          ocrRes = await Tesseract.recognize(imgs.processedDataUrl, 'fra', { logger: ocrLogger });
+        }
 
-        const rawText = (ocrRes && ocrRes.data && ocrRes.data.text) ? ocrRes.data.text : '';
+        const data = (ocrRes && ocrRes.data) ? ocrRes.data : {};
+        const rawText = data.text || '';
         if (rawPre) rawPre.textContent = rawText || '(Aucun texte détecté)';
         if (rawDetails) rawDetails.classList.remove('hidden');
 
-        const parsed = parseOCRTextSmart(rawText);
+        // 1. Priorité au parseur géométrique (coordonnées X/Y des cellules)
+        const words = extractWordsFromOcrData(data);
+        let parsed = parseOCRWordsByGeometry(words);
+        // 2. Repli automatique sur le parseur texte sécurisé (avec séparation Nb/HT intelligente)
+        if (!parsed) {
+          parsed = parseOCRTextSmart(rawText);
+        } else if (!parsed.expectedTotals || !parsed.expectedTotals.found) {
+          const textFallback = parseOCRTextSmart(rawText);
+          if (textFallback.expectedTotals && textFallback.expectedTotals.found) {
+            parsed.expectedTotals = textFallback.expectedTotals;
+          }
+        }
+
         ocrDraftRows = parsed.rows;
+        ocrExpectedTotals = parsed.expectedTotals || { found: false, nb: 0, ht: 0, ttc: 0, km: 0 };
+
+        if (modeTag) {
+          modeTag.textContent = '• Analyse : ' + parsed.mode;
+        }
 
         if (parsed.detectedMonthIdx >= 0) {
           const mSel = document.getElementById('qi-month-select');
@@ -3583,9 +4238,16 @@ create policy "seyaxo_public_rw"
           }
         }
 
-        if (statusEl) statusEl.textContent = parsed.foundCount > 0
-          ? 'Lecture terminée : ' + parsed.foundCount + ' ligne(s) reconnue(s) ! Vérifiez ci-dessous.'
-          : 'Image lue, mais aucune ligne Ambulance/VSL/Taxi reconnue automatiquement.';
+        const anomalies = getOCRAnomalies();
+        if (statusEl) {
+          if (parsed.foundCount > 0 && anomalies.length === 0) {
+            statusEl.textContent = 'Lecture terminée : ' + parsed.foundCount + ' ligne(s) cohérente(s) ! Vérifiez ci-dessous.';
+          } else if (parsed.foundCount > 0) {
+            statusEl.textContent = 'Lecture terminée avec ' + anomalies.length + ' point(s) à vérifier en rouge ci-dessous.';
+          } else {
+            statusEl.textContent = 'Image lue, mais aucune ligne Ambulance/VSL/Taxi reconnue automatiquement.';
+          }
+        }
         if (pctEl) pctEl.textContent = '100 %';
         if (barEl) barEl.style.width = '100%';
 
@@ -3597,8 +4259,10 @@ create policy "seyaxo_public_rw"
         }
 
         renderOCRVerificationRows();
-        if (parsed.foundCount > 0) {
-          showToast('OCR réussi : ' + parsed.foundCount + ' activité(s) lue(s) ! Vérifiez les dates puis validez.');
+        if (parsed.foundCount > 0 && anomalies.length === 0) {
+          showToast('OCR réussi : ' + parsed.foundCount + ' activité(s) lue(s)' + (ocrExpectedTotals.found ? ' et totaux vérifiés !' : ' !'));
+        } else if (anomalies.length > 0) {
+          showToast('Attention : ' + anomalies.length + ' anomalie(s) détectée(s) — vérifiez les cases surlignées avant de valider.', 'warning');
         } else {
           showToast('OCR terminé : ajustez les chiffres dans le tableau ou utilisez une capture plus nette.', 'warning');
         }
@@ -3629,6 +4293,46 @@ create policy "seyaxo_public_rw"
       renderOCRVerificationRows();
     }
 
+    function getOCRAnomalies() {
+      const issues = [];
+      const keys = [
+        { k: 'amb', label: 'Ambulance' },
+        { k: 'vsl', label: 'VSL' },
+        { k: 'fin', label: 'Financière' },
+        { k: 'taxi', label: 'Taxi' }
+      ];
+      let sumNb = 0, sumHT = 0, sumTTC = 0, sumKm = 0;
+      keys.forEach(function (d) {
+        const r = ocrDraftRows[d.k] || { nb: 0, ht: 0, ttc: 0, km: 0 };
+        const nb = Number(r.nb) || 0;
+        const ht = Number(r.ht) || 0;
+        const ttc = Number(r.ttc) || 0;
+        const km = Number(r.km) || 0;
+        sumNb += nb; sumHT += ht; sumTTC += ttc; sumKm += km;
+        if (ttc > 0 && ht > ttc + 0.05) {
+          issues.push(d.label + ' : HT (' + fmtEUR(ht, 2) + ') supérieur au TTC (' + fmtEUR(ttc, 2) + ')');
+        } else if (ht > 1000000 || ttc > 1000000) {
+          issues.push(d.label + ' : montant très élevé (' + fmtEUR(Math.max(ht, ttc), 2) + '), à vérifier');
+        }
+      });
+
+      if (ocrExpectedTotals && ocrExpectedTotals.found) {
+        if (Math.round(sumNb) !== Math.round(ocrExpectedTotals.nb)) {
+          issues.push('Total Nb transports : ' + fmtNum(sumNb) + ' lus vs ' + fmtNum(ocrExpectedTotals.nb) + ' sur la capture');
+        }
+        if (Math.abs(sumHT - ocrExpectedTotals.ht) > 0.05) {
+          issues.push('Total HT : ' + fmtEUR(sumHT, 2) + ' lus vs ' + fmtEUR(ocrExpectedTotals.ht, 2) + ' sur la capture');
+        }
+        if (Math.abs(sumTTC - ocrExpectedTotals.ttc) > 0.05) {
+          issues.push('Total TTC : ' + fmtEUR(sumTTC, 2) + ' lus vs ' + fmtEUR(ocrExpectedTotals.ttc, 2) + ' sur la capture');
+        }
+        if (Math.round(sumKm) !== Math.round(ocrExpectedTotals.km)) {
+          issues.push('Total Km : ' + fmtNum(sumKm) + ' lus vs ' + fmtNum(ocrExpectedTotals.km) + ' sur la capture');
+        }
+      }
+      return issues;
+    }
+
     function renderOCRVerificationRows() {
       const tbody = document.getElementById('qi-ocr-verify-tbody');
       const strip = document.getElementById('qi-ocr-totals-strip');
@@ -3644,19 +4348,30 @@ create policy "seyaxo_public_rw"
       let totNb = 0, totHT = 0, totTTC = 0, totKm = 0;
       tbody.innerHTML = defs.map(function (d) {
         const row = ocrDraftRows[d.key] || { nb: 0, ht: 0, ttc: 0, km: 0, found: false };
-        totNb += Number(row.nb) || 0;
-        totHT += Number(row.ht) || 0;
-        totTTC += Number(row.ttc) || 0;
-        totKm += Number(row.km) || 0;
+        const nb = Math.round(Number(row.nb) || 0);
+        const ht = Number(row.ht) || 0;
+        const ttc = Number(row.ttc) || 0;
+        const km = Math.round(Number(row.km) || 0);
+        totNb += nb;
+        totHT += ht;
+        totTTC += ttc;
+        totKm += km;
 
-        return '<tr class="' + (row.found ? 'bg-emerald-50/40' : '') + '">' +
-          '<td class="py-2 px-3 font-bold text-slate-900">' +
-            d.label + ' <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold ' + d.badge + '">' + d.ent + '</span>' +
+        const rowHasError = (ttc > 0 && ht > ttc + 0.05) || ht > 1000000 || ttc > 1000000;
+        const warnPill = rowHasError
+          ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9.5px] font-extrabold">À vérifier</span>'
+          : '';
+        const trClass = rowHasError ? 'bg-rose-50/70' : (row.found ? 'bg-emerald-50/40' : '');
+        const htBorder = rowHasError ? 'border-rose-400 text-rose-700' : 'border-blue-200 text-slate-900';
+
+        return '<tr class="' + trClass + '">' +
+          '<td class="py-2 px-3 font-bold text-slate-900 whitespace-nowrap">' +
+            d.label + ' <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold ' + d.badge + '">' + d.ent + '</span>' + warnPill +
           '</td>' +
-          '<td class="py-1.5 px-2 text-right"><input type="number" step="1" value="' + row.nb + '" onchange="updateOCRDraftCell(\'' + d.key + '\',\'nb\',this.value)" class="num-input w-20 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold" /></td>' +
-          '<td class="py-1.5 px-2 text-right"><input type="number" step="0.01" value="' + row.ht + '" onchange="updateOCRDraftCell(\'' + d.key + '\',\'ht\',this.value)" class="num-input w-28 text-right px-2 py-1 rounded-lg border border-blue-200 bg-white font-extrabold text-slate-900" /></td>' +
-          '<td class="py-1.5 px-2 text-right"><input type="number" step="0.01" value="' + row.ttc + '" onchange="updateOCRDraftCell(\'' + d.key + '\',\'ttc\',this.value)" class="num-input w-28 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700" /></td>' +
-          '<td class="py-1.5 px-3 text-right"><input type="number" step="1" value="' + row.km + '" onchange="updateOCRDraftCell(\'' + d.key + '\',\'km\',this.value)" class="num-input w-24 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold text-blue-800" /></td>' +
+          '<td class="py-1.5 px-2 text-right"><input type="number" step="1" value="' + nb + '" onchange="updateOCRDraftCell(\'' + d.key + '\',\'nb\',this.value)" class="num-input w-24 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold" /></td>' +
+          '<td class="py-1.5 px-2 text-right"><input type="number" step="0.01" value="' + ht.toFixed(2) + '" onchange="updateOCRDraftCell(\'' + d.key + '\',\'ht\',this.value)" class="num-input w-36 text-right px-2 py-1 rounded-lg border bg-white font-extrabold ' + htBorder + '" /></td>' +
+          '<td class="py-1.5 px-2 text-right"><input type="number" step="0.01" value="' + ttc.toFixed(2) + '" onchange="updateOCRDraftCell(\'' + d.key + '\',\'ttc\',this.value)" class="num-input w-36 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold text-slate-700" /></td>' +
+          '<td class="py-1.5 px-3 text-right"><input type="number" step="1" value="' + km + '" onchange="updateOCRDraftCell(\'' + d.key + '\',\'km\',this.value)" class="num-input w-28 text-right px-2 py-1 rounded-lg border border-slate-200 bg-white font-semibold text-blue-800" /></td>' +
         '</tr>';
       }).join('');
 
@@ -3664,24 +4379,28 @@ create policy "seyaxo_public_rw"
         const cov = getSelectedImportCoverage();
         const mult = getEmptyMultiplier();
         const projHT = cov.isPartial && cov.daysCovered > 0 ? (totHT / (cov.daysCovered / cov.daysInMonth)) : totHT;
-        strip.innerHTML =
-          '<div class="text-slate-800">Total capture : <span class="text-blue-800">' + fmtEUR(totHT, 2) + ' HT</span> • ' + fmtEUR(totTTC, 2) + ' TTC • ' + fmtNum(totNb) + ' courses • ' + fmtNum(totKm) + ' km (' + fmtNum(Math.round(totKm * mult)) + ' réels)</div>' +
-          (cov.isPartial && totHT > 0
-            ? '<div class="text-indigo-700">Projection fin de mois (' + cov.daysCovered + '/' + cov.daysInMonth + 'j) : ' + fmtEUR(projHT, 0) + ' HT</div>'
-            : '<div class="text-emerald-700">Mois cible : ' + state.months[cov.monthIdx].name + ' ' + activeYear + '</div>');
-      }
-    }
+        const anomalies = getOCRAnomalies();
 
-    function parseFrenchNumber(raw) {
-      if (raw == null) return NaN;
-      const cleaned = String(raw)
-        .replace(/[\u00a0\u202f]/g, ' ')
-        .replace(/€/g, '')
-        .replace(/km/gi, '')
-        .replace(/\s+/g, '')
-        .replace(',', '.');
-      const val = parseFloat(cleaned);
-      return isNaN(val) ? NaN : val;
+        let checkBannerHTML = '';
+        if (anomalies.length > 0) {
+          strip.className = 'px-4 py-2.5 bg-rose-50 border-t border-rose-200 flex flex-col gap-1.5 text-xs font-bold tabular';
+          checkBannerHTML = '<div class="text-rose-700 text-[11px] leading-snug">⚠ Vérification : ' + anomalies.map(escHTML).join(' • ') + '</div>';
+        } else if (ocrExpectedTotals && ocrExpectedTotals.found) {
+          strip.className = 'px-4 py-2.5 bg-emerald-50 border-t border-emerald-200 flex flex-col gap-1.5 text-xs font-bold tabular';
+          checkBannerHTML = '<div class="text-emerald-800 text-[11px]">✓ Totaux 100 % conformes à la ligne « Totaux » de votre capture (' + fmtNum(ocrExpectedTotals.nb) + ' courses • ' + fmtEUR(ocrExpectedTotals.ht, 2) + ' HT • ' + fmtEUR(ocrExpectedTotals.ttc, 2) + ' TTC • ' + fmtNum(ocrExpectedTotals.km) + ' km).</div>';
+        } else {
+          strip.className = 'px-4 py-2.5 bg-blue-50/80 border-t border-blue-100 flex flex-col gap-1.5 text-xs font-bold tabular';
+        }
+
+        strip.innerHTML =
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<div class="text-slate-800">Total capture : <span class="text-blue-800">' + fmtEUR(totHT, 2) + ' HT</span> • ' + fmtEUR(totTTC, 2) + ' TTC • ' + fmtNum(totNb) + ' courses • ' + fmtNum(totKm) + ' km (' + fmtNum(Math.round(totKm * mult)) + ' réels)</div>' +
+            (cov.isPartial && totHT > 0
+              ? '<div class="text-indigo-700">Projection fin de mois (' + cov.daysCovered + '/' + cov.daysInMonth + 'j) : ' + fmtEUR(projHT, 0) + ' HT</div>'
+              : '<div class="text-emerald-700">Mois cible : ' + state.months[cov.monthIdx].name + ' ' + activeYear + '</div>') +
+          '</div>' +
+          checkBannerHTML;
+      }
     }
 
     function detectMonthIndex(text) {
@@ -3793,7 +4512,18 @@ create policy "seyaxo_public_rw"
       preview.classList.remove('hidden');
     }
 
-    function applyQuickImport() {
+    function applyQuickImport(skipAnomalyCheck) {
+      if (!skipAnomalyCheck && quickImportSubTab === 'ocr') {
+        const anomalies = getOCRAnomalies();
+        if (anomalies.length > 0) {
+          openConfirmModal(
+            'Incohérence détectée dans la lecture OCR',
+            'Certains montants semblent incohérents (' + anomalies.join(' ; ') + '). Voulez-vous quand même enregistrer ces chiffres ? (Recommandé : annuler et corriger la ligne surlignée.)',
+            function () { applyQuickImport(true); }
+          );
+          return;
+        }
+      }
       const modeSel = document.getElementById('qi-mode-select');
       const resetMissingEl = document.getElementById('qi-reset-missing');
       const isAdd = modeSel && modeSel.value === 'add';
@@ -3899,6 +4629,7 @@ create policy "seyaxo_public_rw"
         fin: { nb: 0, ht: 0, ttc: 0, km: 0, found: false },
         taxi: { nb: 0, ht: 0, ttc: 0, km: 0, found: false }
       };
+      ocrExpectedTotals = { found: false, nb: 0, ht: 0, ttc: 0, km: 0 };
       const ta = document.getElementById('qi-textarea');
       if (ta) ta.value = '';
       updateQuickImportPreview();
@@ -6075,7 +6806,8 @@ create policy "seyaxo_public_rw"
           const storedKey = (parsed.anonKey || '').trim();
           sbConfig.url = storedUrl.startsWith('http') ? storedUrl : DEFAULT_SB_URL;
           sbConfig.anonKey = storedKey.length > 15 ? storedKey : DEFAULT_SB_ANON_KEY;
-          sbConfig.workspaceId = (parsed.workspaceId || ('seyaxo-' + activeYear)).replace(/^almae-/, 'seyaxo-');
+          const rawWs = String(parsed.workspaceId || ('seyaxo-' + activeYear)).trim().replace(/^almae-/, 'seyaxo-');
+          sbConfig.workspaceId = /^seyaxo-20\d\d$/.test(rawWs) ? ('seyaxo-' + activeYear) : rawWs;
           sbConfig.autoSync = parsed.autoSync !== false;
         } else {
           sbConfig.url = DEFAULT_SB_URL;
@@ -6163,15 +6895,24 @@ create policy "seyaxo_public_rw"
       await pushStateToSupabase(false);
     }
 
-    async function pushStateToSupabase(silent) {
+    async function pushStateToSupabase(silent, overrideWsId, overrideState) {
       if (!supabaseClient) return;
       try {
-        const wsId = sbConfig.workspaceId || ('seyaxo-' + activeYear);
+        const wsId = overrideWsId || sbConfig.workspaceId || ('seyaxo-' + activeYear);
+        const payloadToPush = overrideState || state;
+        // Protection ultime : ne jamais pousser un payload dont l'année interne ne correspond pas au dossier seyaxo-YYYY
+        const wsYearMatch = String(wsId).match(/^seyaxo-(20\d\d)$/);
+        if (wsYearMatch && payloadToPush && payloadToPush.year && Number(payloadToPush.year) !== Number(wsYearMatch[1])) {
+          console.warn('Synchronisation bloquée : incohérence année', payloadToPush.year, 'vs', wsId);
+          updateSyncBadge('error', 'Blocage sécurité année');
+          if (!silent) showToast('Sécurité : envoi bloqué (données ' + payloadToPush.year + ' ≠ dossier ' + wsId + ').', 'error');
+          return;
+        }
         const res = await supabaseClient
           .from('seyaxo_pilotage')
           .upsert({
             workspace_id: wsId,
-            payload: state,
+            payload: payloadToPush,
             updated_at: new Date().toISOString()
           }, { onConflict: 'workspace_id' });
 
@@ -6204,20 +6945,46 @@ create policy "seyaxo_public_rw"
 
         if (res.error) throw res.error;
         if (res.data && res.data.payload && Array.isArray(res.data.payload.months)) {
-          // Fusionner le répertoire partagé après chaque chargement Cloud.
-          // Sans cette étape, le chargement Supabase de l'exercice cible pouvait
-          // remplacer l'état local et faire disparaître les prestataires partagés.
-          state = mergeSharedFixedSuppliers(normalizeStateData(res.data.payload));
-          saveSharedFixedSuppliers();
-          if (state.security && typeof state.security.enabled === 'boolean') {
-            accessCfg.enabled = state.security.enabled;
-            if (state.security.hash) accessCfg.hash = state.security.hash;
-            saveAccessConfig();
+          const incomingPayload = res.data.payload;
+          const incomingYear = Number(incomingPayload.year);
+          // Protection 1 : bloquer le chargement si le payload Cloud appartient à une autre année
+          if (Number.isFinite(incomingYear) && incomingYear >= 2026 && incomingYear !== activeYear) {
+            showToast('Sécurité : le dossier Cloud "' + wsId + '" contient des données ' + incomingYear + ' (exercice affiché : ' + activeYear + '). Chargement ignoré.', 'warning');
+            return;
           }
-          localStorage.setItem(getYearStorageKey(activeYear), JSON.stringify(state));
-          applyTaxBasisUI(state.settings.taxBasis || 'ht');
-          renderAll();
-          if (!silentIfMissing) showToast('Données du dossier "' + wsId + '" chargées depuis Supabase !');
+          const localCA = getTotalRevenueHT(state);
+          const remoteCA = getTotalRevenueHT(incomingPayload);
+          const applyCloudPayload = function () {
+            const prevLocalRaw = localStorage.getItem(getYearStorageKey(activeYear));
+            if (prevLocalRaw) saveUndoSnapshot(activeYear, prevLocalRaw);
+            // Fusionner le répertoire partagé après chaque chargement Cloud.
+            state = mergeSharedFixedSuppliers(normalizeStateData(incomingPayload));
+            state.year = activeYear;
+            saveSharedFixedSuppliers();
+            if (state.security && typeof state.security.enabled === 'boolean') {
+              accessCfg.enabled = state.security.enabled;
+              if (state.security.hash) accessCfg.hash = state.security.hash;
+              saveAccessConfig();
+            }
+            localStorage.setItem(getYearStorageKey(activeYear), JSON.stringify(state));
+            applyTaxBasisUI(state.settings.taxBasis || 'ht');
+            renderAll();
+            if (!silentIfMissing) showToast('Données du dossier "' + wsId + '" chargées depuis Supabase !');
+          };
+          // Protection 2 : ne jamais écraser silencieusement un CA local > 0 par un CA Cloud à 0 €
+          if (localCA > 0 && remoteCA === 0) {
+            if (silentIfMissing) {
+              showToast('Sécurité : le Cloud contient des CA à 0 € alors que cet appareil possède ' + fmtEUR(localCA, 0) + ' HT. Données locales conservées.', 'warning');
+              return;
+            }
+            openConfirmModal(
+              'Le Cloud a des CA à 0 € !',
+              'Cet appareil contient ' + fmtEUR(localCA, 0) + ' HT de CA, alors que le dossier Cloud "' + wsId + '" est à 0 €. Remplacer vos données locales quand même ? (Un instantané sera gardé dans Annuler.)',
+              applyCloudPayload
+            );
+            return;
+          }
+          applyCloudPayload();
         } else if (!silentIfMissing) {
           showToast('Aucune donnée encore enregistrée sous "' + wsId + '" (cliquez sur Sauvegarder vers Supabase)', 'info');
         }
@@ -6314,11 +7081,36 @@ create policy "seyaxo_public_rw"
         try {
           const parsed = JSON.parse(e.target.result);
           if (parsed && Array.isArray(parsed.months) && parsed.months.length === 12) {
-            state = normalizeStateData(parsed);
-            state.version = 2;
-            persistState(true);
-            renderAll();
-            showToast('Données JSON restaurées sur l\'exercice ' + activeYear);
+            const fileYear = Number(parsed.year) || null;
+            const curCA = getTotalRevenueHT(state);
+            const fileCA = getTotalRevenueHT(parsed);
+            const doImport = function () {
+              state = normalizeStateData(parsed);
+              state.version = 2;
+              state.year = activeYear;
+              persistState(true);
+              renderAll();
+              showToast('Données JSON restaurées sur l\'exercice ' + activeYear);
+            };
+            if (fileYear && fileYear !== activeYear) {
+              openConfirmModal(
+                'Année différente détectée (' + fileYear + ' → ' + activeYear + ')',
+                'Ce fichier JSON provient de l\'exercice ' + fileYear + ' (CA : ' + fmtEUR(fileCA, 0) + ' HT), alors que vous êtes sur ' + activeYear + ' (CA actuel : ' + fmtEUR(curCA, 0) + ' HT). Importer quand même sur ' + activeYear + ' ?',
+                doImport
+              );
+              event.target.value = '';
+              return;
+            }
+            if (curCA > 0 && fileCA === 0) {
+              openConfirmModal(
+                'Fichier JSON sans chiffre d\'affaires !',
+                'Ce fichier JSON contient 0 € de CA alors que votre exercice ' + activeYear + ' contient ' + fmtEUR(curCA, 0) + ' HT. Remplacer vos données actuelles quand même ?',
+                doImport
+              );
+              event.target.value = '';
+              return;
+            }
+            doImport();
           } else {
             showToast('Fichier JSON invalide', 'error');
           }
@@ -6916,6 +7708,27 @@ create policy "seyaxo_public_rw"
         banner.classList.add('hidden');
         banner.classList.remove('flex');
       }
+
+      const is2026Empty = activeYear === 2026 && getTotalRevenueHT(state) <= 0.01;
+      const ovEmpty = document.getElementById('overview-empty-2026-banner');
+      if (ovEmpty) {
+        ovEmpty.classList.toggle('hidden', !is2026Empty);
+        ovEmpty.classList.toggle('flex', is2026Empty);
+      }
+      const revEmpty = document.getElementById('rev-empty-2026-banner');
+      if (revEmpty) {
+        revEmpty.classList.toggle('hidden', !is2026Empty);
+        revEmpty.classList.toggle('flex', is2026Empty);
+      }
+      const btnRes2026 = document.getElementById('btn-restore-2026-ca');
+      if (btnRes2026) {
+        btnRes2026.classList.toggle('hidden', activeYear !== 2026);
+      }
+      const cloudRes2026 = document.getElementById('cloud-restore-2026-btn');
+      if (cloudRes2026) {
+        cloudRes2026.classList.toggle('hidden', activeYear !== 2026);
+      }
+      refreshUndoButton();
     }
 
     function renderAll() {
